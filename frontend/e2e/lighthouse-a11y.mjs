@@ -13,14 +13,17 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { resolveChromeExecutable } from "./wcag-audit.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_URL = (process.env.FRONTEND_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
-const REPORT_PATH = process.env.REPORT_PATH || path.resolve(process.cwd(), "reports/lighthouse_a11y_report.json");
+const REPORT_PATH =
+  process.env.REPORT_PATH || path.resolve(SCRIPT_DIR, "../../reports/lighthouse_a11y_report.json");
 const MIN_SCORE = Number(process.env.MIN_SCORE || 95);
 
 const ROUTES = [

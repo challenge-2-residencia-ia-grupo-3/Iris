@@ -190,6 +190,16 @@ async function main() {
     // Etapa 4: executar multiagentes em modo extractive (determinístico) e avançar
     const btnExecutar = page.getByRole("button", { name: /Executar Sistema Multiagentes/i });
     await btnExecutar.waitFor({ state: "visible", timeout: 10_000 });
+    await page.waitForFunction(
+      () => {
+        const b = Array.from(document.querySelectorAll("button")).find((el) =>
+          /Executar Sistema Multiagentes/i.test(el.textContent || "")
+        );
+        return Boolean(b && !b.disabled);
+      },
+      null,
+      { timeout: 10_000 }
+    );
     await runAxeWithContrast(page, "etapa-4", { strictContrast: true });
     await btnExecutar.click();
 

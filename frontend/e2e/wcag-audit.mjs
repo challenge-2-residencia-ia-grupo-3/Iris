@@ -27,16 +27,17 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const axeSource = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_URL = (process.env.FRONTEND_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
-const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || path.resolve(process.cwd(), "frontend/e2e/artifacts");
+const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || path.resolve(SCRIPT_DIR, "artifacts");
 const REPORT_PATH = process.env.REPORT_PATH || "";
 const DIAGNOSTIC_MODE = process.env.WCAG_DIAGNOSTIC === "1";
 
@@ -118,19 +119,54 @@ const ALL_ROUTES = [
   {
     id: "etapa-1",
     path: "/etapa-1",
-    label: "Etapa 1 (/etapa-1)",
+    label: "Etapa 1 (/etapa-1 — preenchida)",
+    seedSession: true,
     waitForReady: async (page) => {
       await page.locator("#conteudo-principal textarea").first().waitFor({ state: "visible", timeout: 30_000 });
+      await page.getByRole("button", { name: /Avançar para Etapa 2/i }).waitFor({ state: "visible", timeout: 15_000 });
     },
     extraViewports: [],
   },
   {
     id: "etapa-2",
     path: "/etapa-2",
-    label: "Etapa 2 (/etapa-2)",
+    label: "Etapa 2 (/etapa-2 — Passo A)",
     seedSession: true,
     waitForReady: async (page) => {
       await page.locator('[role="checkbox"]').first().waitFor({ state: "visible", timeout: 30_000 });
+    },
+    extraViewports: [],
+  },
+  {
+    id: "etapa-2-b",
+    path: "/etapa-2",
+    label: "Etapa 2 (/etapa-2 — Passo B: Interesses)",
+    seedSession: true,
+    waitForReady: async (page) => {
+      const firstCb = page.locator('[role="checkbox"]').first();
+      await firstCb.waitFor({ state: "visible", timeout: 30_000 });
+      if ((await firstCb.getAttribute("aria-checked")) !== "true") {
+        await firstCb.click();
+      }
+      await page.getByRole("button", { name: /Adicionar Interesses/i }).click();
+      await page.getByRole("heading", { name: /Escolha temas, canais preferenciais/i }).waitFor({ state: "visible", timeout: 15_000 });
+    },
+    extraViewports: [],
+  },
+  {
+    id: "etapa-2-c",
+    path: "/etapa-2",
+    label: "Etapa 2 (/etapa-2 — Passo C: Resumo)",
+    seedSession: true,
+    waitForReady: async (page) => {
+      const firstCb = page.locator('[role="checkbox"]').first();
+      await firstCb.waitFor({ state: "visible", timeout: 30_000 });
+      if ((await firstCb.getAttribute("aria-checked")) !== "true") {
+        await firstCb.click();
+      }
+      await page.getByRole("button", { name: /Adicionar Interesses/i }).click();
+      await page.getByRole("button", { name: /Ver Resumo/i }).click();
+      await page.getByRole("heading", { name: /Resumo do perfil funcional/i }).waitFor({ state: "visible", timeout: 15_000 });
     },
     extraViewports: [],
   },
@@ -487,7 +523,7 @@ function buildMarkdownReport(summary) {
   lines.push("");
   lines.push(`- **Executado em:** ${summary.generatedAt}`);
   lines.push(`- **Frontend:** \`${summary.frontendUrl}\``);
-  lines.push(`- **Combinações auditadas:** ${summary.totals.combinations} (7 rotas × 3 temas × viewports mobile/desktop)`);
+  lines.push(`- **Combinações auditadas:** ${summary.totals.combinations} (7 rotas + subetapas B/C da Etapa 2 × 3 temas × viewports mobile/desktop)`);
   lines.push(`- **Score médio axe-core (WCAG 2.1 AA):** **${summary.totals.averageAxeScore}/100** (mínimo observado: **${summary.totals.minAxeScore}/100**)`);
   lines.push(`- **Violações WCAG 2.1 AA (incluindo \`color-contrast\`):** **${summary.totals.totalViolations}**`);
   lines.push(`- **Estouros horizontais (responsividade):** **${summary.totals.totalOverflows}**`);
@@ -501,7 +537,7 @@ function buildMarkdownReport(summary) {
   lines.push("|---|---|---|---:|---:|---:|---|---:|");
   for (const r of summary.byRoute) {
     lines.push(
-      `| \`${r.path}\` | ${r.themes.join(", ")} | ${r.viewports.join(", ")}px | ${r.violations} | ${r.overflows} | ${r.smallTargets} | ${r.keyboardFailures === 0 ? "OK" : `${r.keyboardFailures} falha(s)`} | **${r.minAxeScore}/100** |`
+      `| ${r.label} | ${r.themes.join(", ")} | ${r.viewports.join(", ")}px | ${r.violations} | ${r.overflows} | ${r.smallTargets} | ${r.keyboardFailures === 0 ? "OK" : `${r.keyboardFailures} falha(s)`} | **${r.minAxeScore}/100** |`
     );
   }
   lines.push("");
@@ -601,7 +637,7 @@ async function main() {
             keyboard = await checkKeyboardNavigation(page);
           }
 
-          const comboTag = `${route.path} [${theme} @ ${width}px]`;
+          const comboTag = `${route.label} [${theme} @ ${width}px]`;
           const comboFailures = [];
 
           if (pageErrors.length > 0) {

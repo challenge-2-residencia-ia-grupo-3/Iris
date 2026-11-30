@@ -516,7 +516,7 @@ export function Step2FunctionalProfile({
               type="button"
               onClick={() => setFeedbackBanner(null)}
               aria-label="Fechar aviso"
-              className="text-xs font-bold opacity-60 hover:opacity-100 flex-shrink-0 px-1.5 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold opacity-75 hover:opacity-100 flex-shrink-0 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity"
             >
               ✕
             </button>
@@ -853,7 +853,7 @@ export function Step2FunctionalProfile({
                 <button
                   type="button"
                   onClick={handleClearEngagement}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10 hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300 transition-colors self-start sm:self-auto flex-shrink-0"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10 hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300 transition-colors self-start sm:self-auto flex-shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Limpar Engajamento</span>
@@ -1013,7 +1013,7 @@ export function Step2FunctionalProfile({
               <button
                 type="button"
                 onClick={() => navigateToSubStep("a")}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Voltar</span>
@@ -1023,7 +1023,7 @@ export function Step2FunctionalProfile({
                 <button
                   type="button"
                   onClick={() => navigateToSubStep("c")}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
                 >
                   Ver Resumo
                 </button>
@@ -1031,7 +1031,7 @@ export function Step2FunctionalProfile({
                   type="button"
                   disabled={selectedCount === 0 || isSubmitting}
                   onClick={handleConfirmAndAdvance}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#E35336] hover:bg-[#c94429] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-all"
+                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-all"
                 >
                   {isSubmitting ? (
                     <>
@@ -1073,15 +1073,15 @@ export function Step2FunctionalProfile({
               <div className="rounded-2xl p-4 bg-[#E35336]/10 dark:bg-[#E35336]/20 border border-[#E35336]/35 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#E35336]" aria-hidden="true" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#E35336]">
+                    <CheckCircle2 className="w-5 h-5 text-[#A93118] dark:text-[#FF9E88]" aria-hidden="true" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#A93118] dark:text-[#FF9E88]">
                       Adaptar
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateToSubStep("a")}
-                    className="text-xs font-bold text-[#E35336] hover:underline"
+                    className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-[#A93118] dark:text-[#FF9E88] hover:underline"
                   >
                     Editar
                   </button>
@@ -1095,14 +1095,14 @@ export function Step2FunctionalProfile({
                     return (
                       <span
                         key={id}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white dark:bg-[#0D0221] border border-[#E35336]/30"
+                        className="inline-flex min-h-[44px] items-center gap-1 pl-3 pr-1 rounded-md text-[11px] font-semibold bg-white dark:bg-[#0D0221] border border-[#E35336]/30"
                       >
                         <span className="truncate max-w-[180px]">{item?.nome || id}</span>
                         <button
                           type="button"
                           onClick={() => handleToggleCharacteristic(id)}
                           aria-label={`Remover característica ${item?.nome || id}`}
-                          className="font-bold text-[#E35336] hover:underline"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-bold text-[#B53319] dark:text-[#FF9E88] hover:underline"
                         >
                           ×
                         </button>
@@ -1140,7 +1140,7 @@ export function Step2FunctionalProfile({
                   <button
                     type="button"
                     onClick={() => navigateToSubStep("b")}
-                    className="text-xs font-bold text-[#335C67] dark:text-[#9fd0de] hover:underline"
+                    className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-[#335C67] dark:text-[#9fd0de] hover:underline"
                   >
                     Editar
                   </button>
@@ -1183,7 +1183,7 @@ export function Step2FunctionalProfile({
                 <button
                   type="button"
                   onClick={() => navigateToSubStep("a")}
-                  className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors flex-shrink-0 self-start sm:self-auto"
+                  className="min-h-[44px] px-3 py-2 rounded-lg bg-[#9A4E00] hover:bg-[#7d3f00] text-white text-xs font-bold transition-colors flex-shrink-0 self-start sm:self-auto"
                 >
                   Voltar ao Passo A
                 </button>
@@ -1196,7 +1196,7 @@ export function Step2FunctionalProfile({
                 <button
                   type="button"
                   onClick={() => navigateToSubStep(selectedCount === 0 ? "a" : "b")}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
+                  className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Voltar</span>
@@ -1207,7 +1207,7 @@ export function Step2FunctionalProfile({
                 type="button"
                 disabled={selectedCount === 0 || isSubmitting}
                 onClick={handleConfirmAndAdvance}
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#E35336] hover:bg-[#c94429] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(227,83,54,0.45)] transition-all"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-all"
               >
                 {isSubmitting ? (
                   <>
