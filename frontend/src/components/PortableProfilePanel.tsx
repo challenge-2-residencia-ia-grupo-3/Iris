@@ -118,7 +118,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
           type="button"
           onClick={gerar}
           disabled={selectedIds.length === 0}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#335C67] hover:bg-[#274851] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#335C67] hover:bg-[#274851] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           {perfil ? "Gerar novo código" : "Salvar perfil"}
@@ -153,7 +153,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
             </div>
 
             {desatualizado && (
-              <p role="status" className="font-bold text-amber-700 dark:text-amber-300">
+              <p role="status" className="font-bold text-amber-900 dark:text-amber-200">
                 A seleção mudou. Gere um novo código antes de baixar.
               </p>
             )}
@@ -163,7 +163,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
                 type="button"
                 onClick={() => exportarArquivo(perfil)}
                 disabled={desatualizado}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E35336] hover:bg-[#c94429] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#C9411F] hover:bg-[#b03618] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Baixar para reutilizar
@@ -172,7 +172,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
                 type="button"
                 onClick={() => exportarPdf(perfil)}
                 disabled={desatualizado || gerandoPdf}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#335C67] hover:bg-[#274851] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#335C67] hover:bg-[#274851] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
               >
                 {gerandoPdf ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
                 {gerandoPdf ? "Gerando PDF..." : "Baixar PDF (PDI)"}
               </button>
             </div>
-            <p className="text-[11px] text-[#0D0221]/65 dark:text-white/65">
+            <p className="text-[11px] text-[#0D0221]/75 dark:text-white/75">
               Para o PDF, o perfil é enviado ao servidor só para montar o relatório e não é guardado.
             </p>
           </div>
@@ -228,7 +228,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
                         <button
                           type="button"
                           onClick={() => aplicarSalvo(salvo)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#335C67] hover:bg-[#274851] text-white transition-colors"
+                          className="inline-flex min-h-[44px] items-center gap-1 px-3 py-2 rounded-md text-[11px] font-bold bg-[#335C67] hover:bg-[#274851] text-white transition-colors"
                         >
                           <Check className="w-3 h-3" aria-hidden="true" />
                           Aplicar
@@ -238,7 +238,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
                         type="button"
                         onClick={() => exportarArquivo(salvo)}
                         aria-label={`Baixar arquivo do perfil ${salvo.codigo_anonimo}`}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-black/5 dark:bg-white/10 hover:bg-[#E35336]/15 transition-colors"
+                        className="inline-flex min-h-[44px] items-center gap-1 px-3 py-2 rounded-md text-[11px] font-bold bg-black/5 dark:bg-white/10 hover:bg-[#E35336]/15 transition-colors"
                       >
                         <Download className="w-3 h-3" aria-hidden="true" />
                         Baixar
@@ -247,7 +247,7 @@ export function PortableProfilePanel({ selectedIds, validIds, nomesCaracteristic
                         type="button"
                         onClick={() => excluirSalvo(salvo.codigo_anonimo)}
                         aria-label={`Remover perfil ${salvo.codigo_anonimo}`}
-                        className="p-1 rounded-md text-[#0D0221]/65 dark:text-white/65 hover:text-red-700 dark:hover:text-red-300 transition-colors"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-[#0D0221]/65 dark:text-white/65 hover:text-red-700 dark:hover:text-red-300 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

@@ -812,7 +812,7 @@ export function Step2FunctionalProfile({
                   type="button"
                   disabled={selectedCount === 0 || isSubmitting}
                   onClick={handleConfirmAndAdvance}
-                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-all"
+                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-colors"
                 >
                   {isSubmitting ? (
                     <>
@@ -1031,7 +1031,7 @@ export function Step2FunctionalProfile({
                   type="button"
                   disabled={selectedCount === 0 || isSubmitting}
                   onClick={handleConfirmAndAdvance}
-                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-all"
+                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-colors"
                 >
                   {isSubmitting ? (
                     <>
@@ -1207,7 +1207,7 @@ export function Step2FunctionalProfile({
                 type="button"
                 disabled={selectedCount === 0 || isSubmitting}
                 onClick={handleConfirmAndAdvance}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-all"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-colors"
               >
                 {isSubmitting ? (
                   <>

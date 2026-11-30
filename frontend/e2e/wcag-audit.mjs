@@ -73,31 +73,49 @@ const SEED_STEP1_STATE = {
 
 const SEED_SURGICAL_SELECTION = {
   status: "ok",
+  id_catalogo: "tdah_funcoes_executivas_v1",
   message: "Seleção cirúrgica validada.",
   selected_ids: [
     "sobrecarga_memoria_trabalho_comandos_multiplos",
     "retencao_dados_intermediarios_problemas_multietapas",
   ],
   selected_count: 2,
-  total_catalog_count: 8,
-  untouched_dimensions_count: 6,
+  total_catalog_count: 10,
+  untouched_dimensions_count: 8,
   untouched_characteristic_ids: [],
   scope_isolation_enforced: true,
-  dominant_barriers: ["memoria_de_trabalho"],
+  dominant_barriers: ["memoria_trabalho"],
   dua_principles: ["acao_e_expressao"],
   selected_characteristics: [],
 };
 
 const SEED_SCAFFOLDING = {
+  status: "ok",
   nivel: 2,
-  selected_ids: SEED_SURGICAL_SELECTION.selected_ids,
-  conceitos_obrigatorios: ["fotossíntese", "cloroplastos", "glicose"],
-  objetivo_avaliativo: "Explicar o processo de fotossíntese e fatores ambientais (EF06CI05).",
+  rotulo_nivel: "Nível 2 — Moderado",
+  nome_curto: "Moderado",
+  objetivo_geral: "Dividir a atividade em etapas explícitas e checklists mantendo o rigor curricular.",
+  foco_pedagogico: "Fragmentação estruturada e apoio visual.",
+  transformacoes_estruturais: [],
+  salvaguardas_antimuleta: [],
+  total_caracteristicas_afetadas: 2,
+  caracteristicas_afetadas: [],
+  caracteristicas_bloqueadas_ids: [],
+  aviso_antimuleta: "O sistema não fornece respostas prontas nem reduz os conceitos obrigatórios.",
+  trava_curricular: {
+    conceitos_obrigatorios: ["fotossíntese", "cloroplastos", "glicose"],
+    termos_tecnicos_intocaveis: ["cloroplastos"],
+    objetivo_avaliativo: "Explicar o processo de fotossíntese e fatores ambientais (EF06CI05).",
+  },
   invariantes_auditor: {
     blindagem_ativa: true,
     conceitos_obrigatorios: ["fotossíntese", "cloroplastos", "glicose"],
     termos_tecnicos_intocaveis: ["cloroplastos"],
+    verbo_comando_bncc: "explicar",
     habilidade_bncc: "EF06CI05",
+    objetivo_avaliativo: "Explicar o processo de fotossíntese e fatores ambientais (EF06CI05).",
+    operacao_cognitiva: "explicar",
+    trcc_minimo_exigido: 0.95,
     alerta_anti_muleta_auditor: "Não fornecer a explicação pronta ao aluno.",
   },
 };
@@ -123,33 +141,80 @@ const ALL_ROUTES = [
     seedSession: true,
     waitForReady: async (page) => {
       await page.locator("#conteudo-principal textarea").first().waitFor({ state: "visible", timeout: 30_000 });
-      await page.getByRole("button", { name: /Avançar para Etapa 2/i }).waitFor({ state: "visible", timeout: 15_000 });
+      await page.waitForFunction(
+        () => {
+          const ta = document.querySelector("#conteudo-principal textarea");
+          const btnAvancar = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Avançar para Etapa 2/i.test(b.textContent || "")
+          );
+          const btnLimpar = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Limpar/i.test(b.textContent || "")
+          );
+          return Boolean(
+            ta &&
+              ta instanceof HTMLTextAreaElement &&
+              ta.value.trim().length >= 50 &&
+              btnAvancar &&
+              !btnAvancar.disabled &&
+              btnLimpar
+          );
+        },
+        null,
+        { timeout: 15_000 }
+      );
     },
     extraViewports: [],
   },
   {
     id: "etapa-2",
     path: "/etapa-2",
-    label: "Etapa 2 (/etapa-2 — Passo A)",
+    label: "Etapa 2 (/etapa-2 — Passo A + Perfil Portátil)",
     seedSession: true,
     waitForReady: async (page) => {
       await page.locator('[role="checkbox"]').first().waitFor({ state: "visible", timeout: 30_000 });
+      await page.waitForFunction(
+        () => {
+          const checked = document.querySelector('[role="checkbox"][aria-checked="true"]');
+          const btnConfirmar = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Confirmar e Ir para Etapa 3/i.test(b.textContent || "")
+          );
+          const btnSalvarPerfil = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Salvar perfil/i.test(b.textContent || "")
+          );
+          return Boolean(checked && btnConfirmar && !btnConfirmar.disabled && btnSalvarPerfil && !btnSalvarPerfil.disabled);
+        },
+        null,
+        { timeout: 20_000 }
+      );
+      // Gera perfil portátil local para auditar também os botões ativos e o formulário de eficácia
+      await page.getByRole("button", { name: /Salvar perfil/i }).click();
+      await page.getByRole("button", { name: /Baixar para reutilizar/i }).waitFor({ state: "visible", timeout: 10_000 });
     },
     extraViewports: [],
   },
   {
     id: "etapa-2-b",
     path: "/etapa-2",
-    label: "Etapa 2 (/etapa-2 — Passo B: Interesses)",
+    label: "Etapa 2 (/etapa-2 — Passo B: Interesses ativos)",
     seedSession: true,
     waitForReady: async (page) => {
-      const firstCb = page.locator('[role="checkbox"]').first();
-      await firstCb.waitFor({ state: "visible", timeout: 30_000 });
-      if ((await firstCb.getAttribute("aria-checked")) !== "true") {
-        await firstCb.click();
-      }
+      await page.waitForFunction(
+        () => {
+          const checked = document.querySelector('[role="checkbox"][aria-checked="true"]');
+          const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Adicionar Interesses/i.test(b.textContent || "")
+          );
+          return Boolean(checked && btn && !btn.disabled);
+        },
+        null,
+        { timeout: 20_000 }
+      );
       await page.getByRole("button", { name: /Adicionar Interesses/i }).click();
       await page.getByRole("heading", { name: /Escolha temas, canais preferenciais/i }).waitFor({ state: "visible", timeout: 15_000 });
+      // Ativa ao menos 1 interesse temático e 1 canal para auditar chips ativos (#C9411F) e "Limpar Engajamento"
+      await page.locator('[aria-label="Seletores de interesses temáticos"] button').first().click();
+      await page.locator('[aria-label="Canais preferenciais de engajamento"] button').first().click();
+      await page.getByRole("button", { name: /Limpar Engajamento/i }).waitFor({ state: "visible", timeout: 10_000 });
     },
     extraViewports: [],
   },
@@ -159,14 +224,31 @@ const ALL_ROUTES = [
     label: "Etapa 2 (/etapa-2 — Passo C: Resumo)",
     seedSession: true,
     waitForReady: async (page) => {
-      const firstCb = page.locator('[role="checkbox"]').first();
-      await firstCb.waitFor({ state: "visible", timeout: 30_000 });
-      if ((await firstCb.getAttribute("aria-checked")) !== "true") {
-        await firstCb.click();
-      }
+      await page.waitForFunction(
+        () => {
+          const checked = document.querySelector('[role="checkbox"][aria-checked="true"]');
+          const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Adicionar Interesses/i.test(b.textContent || "")
+          );
+          return Boolean(checked && btn && !btn.disabled);
+        },
+        null,
+        { timeout: 20_000 }
+      );
       await page.getByRole("button", { name: /Adicionar Interesses/i }).click();
+      await page.locator('[aria-label="Seletores de interesses temáticos"] button').first().click();
       await page.getByRole("button", { name: /Ver Resumo/i }).click();
       await page.getByRole("heading", { name: /Resumo do perfil funcional/i }).waitFor({ state: "visible", timeout: 15_000 });
+      await page.waitForFunction(
+        () => {
+          const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Confirmar e Ir para Etapa 3/i.test(b.textContent || "")
+          );
+          return Boolean(btn && !btn.disabled);
+        },
+        null,
+        { timeout: 10_000 }
+      );
     },
     extraViewports: [],
   },
@@ -177,6 +259,25 @@ const ALL_ROUTES = [
     seedSession: true,
     waitForReady: async (page) => {
       await page.getByRole("button", { name: /Confirmar nível e travas/i }).waitFor({ state: "visible", timeout: 30_000 });
+      await page.waitForFunction(
+        () => {
+          const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Confirmar nível e travas/i.test(b.textContent || "")
+          );
+          const accordion = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Ver diretrizes detalhadas/i.test(b.textContent || "")
+          );
+          return Boolean(
+            btn &&
+              !btn.disabled &&
+              accordion &&
+              document.body.innerText.toLowerCase().includes("fotossíntese")
+          );
+        },
+        null,
+        { timeout: 20_000 }
+      );
+      await page.getByRole("button", { name: /Ver diretrizes detalhadas/i }).click();
     },
     extraViewports: [],
   },
@@ -187,6 +288,19 @@ const ALL_ROUTES = [
     seedSession: true,
     waitForReady: async (page) => {
       await page.getByRole("button", { name: /Executar Sistema Multiagentes/i }).waitFor({ state: "visible", timeout: 30_000 });
+      await page.waitForFunction(
+        () => {
+          const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /Executar Sistema Multiagentes/i.test(b.textContent || "")
+          );
+          const ta = document.querySelector("#conteudo-principal textarea");
+          const hasSeed =
+            ta instanceof HTMLTextAreaElement && ta.value.toLowerCase().includes("fotossíntese");
+          return Boolean(btn && !btn.disabled && hasSeed);
+        },
+        null,
+        { timeout: 15_000 }
+      );
     },
     extraViewports: [],
   },
@@ -269,10 +383,10 @@ async function applyThemeAndSeed(context, theme, seedSession) {
         window.sessionStorage.setItem("iris.theme.dark_mode", themeName === "escuro" ? "true" : "false");
         window.sessionStorage.setItem("iris.theme.high_contrast", themeName === "alto-contraste" ? "true" : "false");
         if (shouldSeed) {
-          window.sessionStorage.setItem("iris_step1_material_text", material);
-          window.sessionStorage.setItem("iris_step1_state_v1", JSON.stringify(step1));
-          window.sessionStorage.setItem("iris_step2_surgical_selection", JSON.stringify(surgical));
-          window.sessionStorage.setItem("iris_step3_scaffolding_v1", JSON.stringify(scaffolding));
+          window.sessionStorage.setItem("iris_session_step1_material_v1", material);
+          window.sessionStorage.setItem("iris_session_step1_state_v1", JSON.stringify(step1));
+          window.sessionStorage.setItem("iris_session_surgical_vector_v1", JSON.stringify(surgical));
+          window.sessionStorage.setItem("iris_session_scaffolding_v1", JSON.stringify(scaffolding));
         }
       } catch {
         // Ignora se storage estiver restrito
@@ -300,19 +414,6 @@ async function verifyThemeClasses(page, theme) {
     theme,
     { timeout: 20_000 }
   );
-}
-
-async function runAxeAudit(page) {
-  await page.evaluate(axeSource);
-  return await page.evaluate(async () => {
-    // @ts-ignore - injetado dinamicamente
-    return await window.axe.run(document, {
-      runOnly: {
-        type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-      },
-    });
-  });
 }
 
 async function checkLayoutAndTargets(page, { width, checkEtapa5Layout = false }) {
@@ -458,14 +559,19 @@ async function checkKeyboardNavigation(page) {
       return {
         isBody: false,
         tag: el.tagName.toLowerCase(),
+        href: el.getAttribute("href") || "",
         label,
         sig,
+        width: rect.width,
+        height: rect.height,
         hasVisibleFocus: hasOutline || hasBoxShadow,
         outlineStyle: style.outlineStyle,
         outlineWidth,
         boxShadow: style.boxShadow,
       };
     });
+
+  let skipLinkTooSmall = false;
 
   for (let step = 0; step < maxTabs; step += 1) {
     await page.keyboard.press("Tab");
@@ -474,6 +580,10 @@ async function checkKeyboardNavigation(page) {
     if (info.isBody) {
       if (visited.length >= 3) break;
       continue;
+    }
+
+    if (info.href === "#conteudo-principal" && (info.height < 43.5 || info.width < 43.5)) {
+      skipLinkTooSmall = true;
     }
 
     if (lastSig && info.sig === lastSig) {
@@ -503,6 +613,13 @@ async function checkKeyboardNavigation(page) {
     }
   }
 
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    window.scrollTo(0, 0);
+  });
+
   const uniqueVisited = new Set(visited).size;
   if (!shiftTabChecked) {
     shiftTabMoved = uniqueVisited < 2;
@@ -512,8 +629,9 @@ async function checkKeyboardNavigation(page) {
     uniqueVisited,
     trapped,
     shiftTabMoved,
+    skipLinkTooSmall,
     missingFocusRing: Array.from(new Set(missingFocusRing)),
-    ok: !trapped && uniqueVisited >= 3 && missingFocusRing.length === 0 && shiftTabMoved,
+    ok: !trapped && !skipLinkTooSmall && uniqueVisited >= 3 && missingFocusRing.length === 0 && shiftTabMoved,
   };
 }
 
@@ -669,6 +787,7 @@ async function main() {
           if (keyboard && !keyboard.ok) {
             const reasons = [];
             if (keyboard.trapped) reasons.push("armadilha de foco detectada");
+            if (keyboard.skipLinkTooSmall) reasons.push("skip link focado menor que 44px");
             if (keyboard.uniqueVisited < 3) reasons.push(`apenas ${keyboard.uniqueVisited} elemento(s) alcançados por Tab`);
             if (!keyboard.shiftTabMoved) reasons.push("Shift+Tab não retornou o foco");
             if (keyboard.missingFocusRing.length > 0) {

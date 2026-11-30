@@ -1,14 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { resolveChromeExecutable } from "./wcag-audit.mjs";
 
 const require = createRequire(import.meta.url);
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 const FRONTEND_URL = (process.env.FRONTEND_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
-const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || path.resolve(process.cwd(), "frontend/e2e/artifacts");
+const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || path.resolve(SCRIPT_DIR, "artifacts");
 
 fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
 
@@ -230,6 +232,7 @@ async function main() {
 
     await page.getByRole("button", { name: /Revisão confirmada/i }).waitFor({ state: "visible", timeout: 10_000 });
     assert(await btnExportarPdf.isEnabled(), "Exportar PDF deve habilitar após confirmar revisão final");
+    await runAxeWithContrast(page, "etapa-5-homologada", { strictContrast: true });
     console.log("[4/5] Etapas 2 -> 3 -> 4 -> 5 (HITL real) OK.");
 
     // 5. Persistência real no Histórico + Exclusão LGPD (quando authEnabled) + auditoria WCAG em /historico

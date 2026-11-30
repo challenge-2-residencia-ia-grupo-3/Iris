@@ -165,7 +165,7 @@ export function IrisSidebar({
                           <span
                             className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-extrabold ${
                               activeSub
-                                ? "bg-white text-[#E35336]"
+                                ? "bg-white text-[#B53319]"
                                 : "bg-[#335C67]/15 dark:bg-white/15 text-[#335C67] dark:text-white"
                             }`}
                           >

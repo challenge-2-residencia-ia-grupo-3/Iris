@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T00:02:10.702Z",
+  "generatedAt": "2026-11-30T01:15:34.570Z",
   "frontendUrl": "http://127.0.0.1:3000",
   "passed": true,
   "totals": {
@@ -59,7 +59,7 @@
     {
       "routeId": "etapa-2",
       "path": "/etapa-2",
-      "label": "Etapa 2 (/etapa-2 — Passo A)",
+      "label": "Etapa 2 (/etapa-2 — Passo A + Perfil Portátil)",
       "themes": [
         "claro",
         "escuro",
@@ -80,7 +80,7 @@
     {
       "routeId": "etapa-2-b",
       "path": "/etapa-2",
-      "label": "Etapa 2 (/etapa-2 — Passo B: Interesses)",
+      "label": "Etapa 2 (/etapa-2 — Passo B: Interesses ativos)",
       "themes": [
         "claro",
         "escuro",
@@ -243,6 +243,7 @@
         "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -267,6 +268,7 @@
         "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -309,6 +311,7 @@
         "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -333,6 +336,7 @@
         "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -375,6 +379,7 @@
         "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -399,6 +404,7 @@
         "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -438,9 +444,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 9,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -462,9 +469,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 9,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -504,9 +512,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 9,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -528,9 +537,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 9,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -570,9 +580,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 9,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -594,9 +605,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 9,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -609,7 +621,7 @@
       "theme": "claro",
       "width": 320,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -627,7 +639,32 @@
       "theme": "claro",
       "width": 375,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 28,
+      "violationsCount": 0,
+      "violations": [],
+      "overflowPx": 0,
+      "hasHorizontalOverflow": false,
+      "etapa5Layout": null,
+      "smallTargetsCount": 0,
+      "smallTargets": [],
+      "keyboard": {
+        "uniqueVisited": 12,
+        "trapped": false,
+        "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
+        "missingFocusRing": [],
+        "ok": true
+      },
+      "pageErrors": [],
+      "passed": true
+    },
+    {
+      "routeId": "etapa-2",
+      "path": "/etapa-2",
+      "theme": "claro",
+      "width": 1280,
+      "axeScore": 100,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -639,30 +676,7 @@
         "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
-        "missingFocusRing": [],
-        "ok": true
-      },
-      "pageErrors": [],
-      "passed": true
-    },
-    {
-      "routeId": "etapa-2",
-      "path": "/etapa-2",
-      "theme": "claro",
-      "width": 1280,
-      "axeScore": 100,
-      "passesCount": 25,
-      "violationsCount": 0,
-      "violations": [],
-      "overflowPx": 0,
-      "hasHorizontalOverflow": false,
-      "etapa5Layout": null,
-      "smallTargetsCount": 0,
-      "smallTargets": [],
-      "keyboard": {
-        "uniqueVisited": 11,
-        "trapped": false,
-        "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -675,7 +689,7 @@
       "theme": "escuro",
       "width": 320,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -693,7 +707,7 @@
       "theme": "escuro",
       "width": 375,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -702,9 +716,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 20,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -717,7 +732,7 @@
       "theme": "escuro",
       "width": 1280,
       "axeScore": 100,
-      "passesCount": 25,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -726,9 +741,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 11,
+        "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -741,7 +757,7 @@
       "theme": "alto-contraste",
       "width": 320,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -759,7 +775,7 @@
       "theme": "alto-contraste",
       "width": 375,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -768,9 +784,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 20,
+        "uniqueVisited": 12,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -783,7 +800,7 @@
       "theme": "alto-contraste",
       "width": 1280,
       "axeScore": 100,
-      "passesCount": 25,
+      "passesCount": 28,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -792,9 +809,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 11,
+        "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -834,9 +852,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 9,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -861,6 +880,7 @@
         "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -900,9 +920,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 9,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -927,6 +948,7 @@
         "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -966,9 +988,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 9,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -993,6 +1016,7 @@
         "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1032,9 +1056,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 5,
+        "uniqueVisited": 6,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1056,9 +1081,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 15,
+        "uniqueVisited": 16,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1098,9 +1124,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 5,
+        "uniqueVisited": 6,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1122,9 +1149,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 15,
+        "uniqueVisited": 16,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1164,9 +1192,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 5,
+        "uniqueVisited": 6,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1188,9 +1217,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 15,
+        "uniqueVisited": 16,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1203,7 +1233,7 @@
       "theme": "claro",
       "width": 320,
       "axeScore": 100,
-      "passesCount": 23,
+      "passesCount": 25,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1221,7 +1251,7 @@
       "theme": "claro",
       "width": 375,
       "axeScore": 100,
-      "passesCount": 23,
+      "passesCount": 25,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1230,9 +1260,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1245,7 +1276,7 @@
       "theme": "claro",
       "width": 1280,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 26,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1254,9 +1285,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1269,7 +1301,7 @@
       "theme": "escuro",
       "width": 320,
       "axeScore": 100,
-      "passesCount": 23,
+      "passesCount": 25,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1287,7 +1319,7 @@
       "theme": "escuro",
       "width": 375,
       "axeScore": 100,
-      "passesCount": 23,
+      "passesCount": 25,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1296,9 +1328,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1311,7 +1344,7 @@
       "theme": "escuro",
       "width": 1280,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 26,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1320,9 +1353,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1335,7 +1369,7 @@
       "theme": "alto-contraste",
       "width": 320,
       "axeScore": 100,
-      "passesCount": 23,
+      "passesCount": 25,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1353,7 +1387,7 @@
       "theme": "alto-contraste",
       "width": 375,
       "axeScore": 100,
-      "passesCount": 23,
+      "passesCount": 25,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1362,9 +1396,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 10,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1377,7 +1412,7 @@
       "theme": "alto-contraste",
       "width": 1280,
       "axeScore": 100,
-      "passesCount": 24,
+      "passesCount": 26,
       "violationsCount": 0,
       "violations": [],
       "overflowPx": 0,
@@ -1386,9 +1421,10 @@
       "smallTargetsCount": 0,
       "smallTargets": [],
       "keyboard": {
-        "uniqueVisited": 18,
+        "uniqueVisited": 20,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1431,6 +1467,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1455,6 +1492,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1497,6 +1535,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1521,6 +1560,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1563,6 +1603,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1587,6 +1628,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1639,6 +1681,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1691,6 +1734,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1743,6 +1787,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1795,6 +1840,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1847,6 +1893,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1899,6 +1946,7 @@
         "uniqueVisited": 19,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1941,6 +1989,7 @@
         "uniqueVisited": 14,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -1965,6 +2014,7 @@
         "uniqueVisited": 14,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -2007,6 +2057,7 @@
         "uniqueVisited": 14,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -2031,6 +2082,7 @@
         "uniqueVisited": 14,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -2073,6 +2125,7 @@
         "uniqueVisited": 14,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },
@@ -2097,6 +2150,7 @@
         "uniqueVisited": 14,
         "trapped": false,
         "shiftTabMoved": true,
+        "skipLinkTooSmall": false,
         "missingFocusRing": [],
         "ok": true
       },

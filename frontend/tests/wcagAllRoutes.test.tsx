@@ -8,6 +8,8 @@ import { ThemeProvider } from "../src/contexts/ThemeContext";
 import { Step1MaterialIntake } from "../src/components/Step1MaterialIntake";
 import { Step2FunctionalProfile } from "../src/components/Step2FunctionalProfile";
 import { Step4AgentAdaptation } from "../src/components/Step4AgentAdaptation";
+import { PortableProfilePanel } from "../src/components/PortableProfilePanel";
+import { MaterialExportButtons } from "../src/components/MaterialExportButtons";
 import HistoricoPage from "../src/app/historico/page";
 
 const pushMock = vi.fn();
@@ -133,5 +135,29 @@ describe("Auditoria WCAG 2.1 AA nas Etapas 1, 2, 4 e /historico (Issue #149 / RN
     const btnAltoContraste = screen.getByRole("button", { name: /Alternar modo de alto contraste/i });
     expect(btnAltoContraste.className).toContain("min-h-[44px]");
     expect(btnAltoContraste.className).toContain("min-w-[44px]");
+  });
+
+  it("PortableProfilePanel (ativo) e MaterialExportButtons passam no axe-core com alvos >= 44px e contraste AA", async () => {
+    const validIds = ["sobrecarga_memoria_trabalho_comandos_multiplos"];
+    const { container } = render(
+      <div>
+        <PortableProfilePanel selectedIds={validIds} validIds={validIds} />
+        <MaterialExportButtons texto="Questão 1 adaptada para revisão docente." titulo="Atividade Ciências" />
+      </div>
+    );
+
+    const btnSalvar = screen.getByRole("button", { name: /Salvar perfil/i });
+    expect(btnSalvar.className).toContain("min-h-[44px]");
+    fireEvent.click(btnSalvar);
+
+    const btnBaixarJson = await screen.findByRole("button", { name: /Baixar para reutilizar/i });
+    expect(btnBaixarJson.className).toContain("min-h-[44px]");
+    expect(btnBaixarJson.className).toContain("bg-[#C9411F]");
+
+    const btnDocx = screen.getByRole("button", { name: /Exportar DOCX/i });
+    expect(btnDocx.className).toContain("min-h-[44px]");
+    expect(btnDocx.className).toContain("bg-[#C9411F]");
+
+    expect(await runAxeNoViolations(container)).toEqual([]);
   });
 });

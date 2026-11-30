@@ -421,7 +421,7 @@ export function Step3ScaffoldingLevel({
               type="button"
               onClick={() => setFeedbackBanner(null)}
               aria-label="Fechar aviso"
-              className="text-xs font-bold opacity-60 hover:opacity-100 px-1.5 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity flex-shrink-0"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold opacity-75 hover:opacity-100 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity flex-shrink-0"
             >
               ✕
             </button>
@@ -659,7 +659,7 @@ export function Step3ScaffoldingLevel({
 
                   <div className="flex items-center gap-3">
                     {isCalibrating && (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[#E35336]">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[#B53319] dark:text-[#FF9E88]">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         <span>Calibrando...</span>
                       </span>

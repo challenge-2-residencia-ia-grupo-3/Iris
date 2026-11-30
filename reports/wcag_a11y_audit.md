@@ -1,6 +1,6 @@
 # Auditoria WCAG 2.1 AA e Responsividade — Plataforma Íris (Issue #149 / RNF-09)
 
-- **Executado em:** 2026-11-30T00:02:10.702Z
+- **Executado em:** 2026-11-30T01:15:34.570Z
 - **Frontend:** `http://127.0.0.1:3000`
 - **Combinações auditadas:** 84 (7 rotas + subetapas B/C da Etapa 2 × 3 temas × viewports mobile/desktop)
 - **Score médio axe-core (WCAG 2.1 AA):** **100/100** (mínimo observado: **100/100**)
@@ -16,8 +16,8 @@
 |---|---|---|---:|---:|---:|---|---:|
 | Tela de Acesso (/) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
 | Etapa 1 (/etapa-1 — preenchida) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
-| Etapa 2 (/etapa-2 — Passo A) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
-| Etapa 2 (/etapa-2 — Passo B: Interesses) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
+| Etapa 2 (/etapa-2 — Passo A + Perfil Portátil) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
+| Etapa 2 (/etapa-2 — Passo B: Interesses ativos) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
 | Etapa 2 (/etapa-2 — Passo C: Resumo) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
 | Etapa 3 (/etapa-3) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
 | Etapa 4 (/etapa-4) | claro, escuro, alto-contraste | 320, 375, 1280px | 0 | 0 | 0 | OK | **100/100** |
@@ -26,7 +26,7 @@
 
 ## Auditoria Google Lighthouse (Accessibility — Meta >= 95/100)
 
-- **Executado em:** 2026-11-29T23:40:38.800Z (via `npm --prefix frontend run a11y:lighthouse`)
+- **Executado em:** 2026-11-30T01:17:20.606Z (via `npm --prefix frontend run a11y:lighthouse`)
 - **Evidência JSON:** `reports/lighthouse_a11y_report.json`
 - **Score médio:** **100/100** (mínimo observado: **100/100**)
 
@@ -39,4 +39,3 @@
 | Etapa 4 (/etapa-4) | **100/100** | 0 | APROVADO |
 | Etapa 5 (/etapa-5?demo=1) | **100/100** | 0 | APROVADO |
 | Histórico (/historico) | **100/100** | 0 | APROVADO |
-

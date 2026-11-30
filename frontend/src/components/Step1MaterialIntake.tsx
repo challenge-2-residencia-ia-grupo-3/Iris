@@ -746,7 +746,7 @@ export function Step1MaterialIntake({
               type="button"
               disabled={!metrics.meetsMinimum || metrics.exceedsSafeContext || isProcessing}
               onClick={handleValidateAndAdvance}
-              className="sm:ml-auto inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-all flex-shrink-0"
+              className="sm:ml-auto inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-colors flex-shrink-0"
             >
               {isProcessing ? (
                 <>
