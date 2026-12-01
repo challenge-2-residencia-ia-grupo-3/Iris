@@ -528,7 +528,7 @@ export function Step1MaterialIntake({
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-2xl border-2 border-dashed px-5 py-5 cursor-pointer transition-all flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left ${
+                className={`rounded-2xl border-2 border-dashed px-5 py-5 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#160A30] flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left ${
                   isDragging
                     ? "border-[#E35336] bg-[#E35336]/10 scale-[1.005]"
                     : selectedFile?.status === "rejected"
