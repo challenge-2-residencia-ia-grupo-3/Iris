@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1.7
 FROM node:24-alpine AS deps
-WORKDIR /app
-COPY package.json package-lock.json ./
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 FROM node:24-alpine AS builder
-WORKDIR /app
+WORKDIR /app/frontend
 ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ARG INTERNAL_API_BASE_URL=http://backend:8000
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
@@ -13,8 +13,9 @@ ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
     NEXT_OUTPUT_STANDALONE=true \
     NEXT_TELEMETRY_DISABLED=1
 
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY --from=deps /app/frontend/node_modules ./node_modules
+COPY rag/catalogs/tdah_caracteristicas_funcionais.json /app/rag/catalogs/tdah_caracteristicas_funcionais.json
+COPY frontend/ ./
 RUN npm run build
 
 FROM node:24-alpine AS runner
@@ -27,9 +28,9 @@ ENV NODE_ENV=production \
 RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 --ingroup nodejs nextjs
 
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/frontend/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/frontend/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/frontend/.next/static ./.next/static
 
 USER nextjs
 

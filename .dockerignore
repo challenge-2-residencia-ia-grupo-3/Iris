@@ -12,7 +12,12 @@
 *.py[cod]
 frontend/node_modules
 frontend/.next
-frontend/e2e/artifacts
+frontend/e2e
+frontend/tests
+frontend/coverage
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 site
 reports
 notebooks
