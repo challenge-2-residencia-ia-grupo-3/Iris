@@ -1,6 +1,6 @@
 # Métricas finais (Semana 7)
 
-Bateria consolidada dos requisitos RNF-04 a RNF-08. Página **gerada** por `python -m iris.eval.bateria_final` em 2026-12-02T20:23:51+00:00 (UTC); não edite à mão.
+Bateria consolidada dos requisitos RNF-04 a RNF-08. Página **gerada** por `python -m iris.eval.bateria_final` em 2026-12-02T20:35:14+00:00 (UTC); não edite à mão.
 
 Cada linha diz de onde vem o número: **reexecutado** (calculado de novo por este script, sem rede), **relatório** (lido de um relatório versionado em `reports/`, que esta bateria não refaz) ou **não medido**.
 
@@ -9,8 +9,8 @@ Cada linha diz de onde vem o número: **reexecutado** (calculado de novo por est
 | RNF-04 — Retenção de conceitos-chave (TRCC ≥ 95%) | conforme | reexecutado |
 | RNF-05 — Complexidade sintática (Flesch PT-BR; redução do ASL nos Níveis 2 e 3) | conforme | reexecutado |
 | RNF-06 — Qualidade do RAG (Faithfulness ≥ 0,90; Context Precision ≥ 0,85; Answer Relevancy ≥ 0,88) | **não conforme** | relatorio |
-| RNF-07 — Latência da prova (15 s / 40 s) | **não medido** | relatorio |
-| RNF-08 — Tokens por ciclo de 5 questões (8.000) | **não medido** | relatorio |
+| RNF-07 — Latência da prova (15 s / 40 s) | **não conforme** | relatorio |
+| RNF-08 — Tokens por ciclo de 5 questões (8.000) | **não conforme** | relatorio |
 
 ## RNF-04 — Retenção de conceitos-chave (TRCC ≥ 95%)
 
@@ -100,28 +100,47 @@ Answer Relevancy (meta 0.88; notas por pergunta em `rag/iris-rag/pacote/avaliaca
 
 ## RNF-07 — Latência da prova (15 s / 40 s)
 
-**Situação:** **não medido**
+**Situação:** **não conforme**
 
 **Como reproduzir:** `python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2`
 
+`prova_5_questoes_ollama.json` — ollama/llama3.1:8b:
+
+- Repetições por nível: 2
+- Nível 1: p95 236.9 s (limite 15 s)
+- Nível 2: p95 241.6 s (limite 40 s)
+- Nível 3: p95 463.8 s (limite 40 s)
+
 **Limitações:**
 
-- Nenhum relatório de prova de 5 questões com modelo em reports/.
+- Poucas repetições: o p95 é praticamente o máximo.
+- Uma só característica; a medição atual cobre apenas modelo local (falta API externa).
 
 
 ## RNF-08 — Tokens por ciclo de 5 questões (8.000)
 
-**Situação:** **não medido**
+**Situação:** **não conforme**
 
 **Como reproduzir:** `python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2`
 
+`prova_5_questoes_ollama.json` — ollama/llama3.1:8b:
+
+- Nível 1: máx. 31957 tokens (limite 8000); por agente {'extrator': 5178.0, 'estrategista': 19634.0, 'adaptador': 0.0, 'auditor': 7145.0}
+- Nível 2: máx. 31680 tokens (limite 8000); por agente {'extrator': 5178.0, 'estrategista': 20057.0, 'adaptador': 0.0, 'auditor': 6445.0}
+- Nível 3: máx. 31517 tokens (limite 8000); por agente {'extrator': 5178.0, 'estrategista': 19801.0, 'adaptador': 0.0, 'auditor': 6538.0}
+
 **Limitações:**
 
-- Nenhum relatório de prova de 5 questões com modelo em reports/.
+- Poucas repetições: o p95 é praticamente o máximo.
+- Uma só característica; a medição atual cobre apenas modelo local (falta API externa).
 
 ## Âncora de concordância humana (#108)
 
-- Frases rotuladas por pessoas: **0 de 86** (0 pessoa(s)); mínimo para calcular concordância: 20.
-- Concordância calculada: não (faltam rótulos).
+- Frases rotuladas por pessoas: **32 de 86** (1 pessoa(s)); mínimo para calcular concordância: 20.
+- Concordância calculada: sim.
+- Juiz `A`: kappa -0.118 em 32 frases (19 iguais).
+- Juiz `B`: kappa -0.118 em 32 frases (19 iguais).
+- Juiz `X`: kappa 0.007 em 31 frases (22 iguais).
+- Juiz `final`: kappa 0.133 em 32 frases (23 iguais).
 - Até haver rótulos de mais de uma pessoa, nenhuma métrica de juiz desta página tem conferência humana completa.
 

@@ -1,5 +1,5 @@
 {
-  "gerado_em_utc": "2026-12-02T20:23:51+00:00",
+  "gerado_em_utc": "2026-12-02T20:35:14+00:00",
   "metricas": [
     {
       "rnf": "RNF-04",
@@ -51,7 +51,13 @@
           }
         }
       },
-      "prova_5_questoes": [],
+      "prova_5_questoes": [
+        {
+          "arquivo": "prova_5_questoes_ollama.json",
+          "provedor": "ollama",
+          "modelo": "llama3.1:8b"
+        }
+      ],
       "limitacoes": [
         "O TRCC acima é do texto de reserva (regras), que mantém todas as palavras do original por construção; com o modelo `llama3.1:8b` o escopo reprovou boa parte das saídas e a reserva entregou o texto (ver `com_modelo`). A garantia de entrega vem do Auditor fail-closed, não do modelo gerador.",
         "A trava curricular do gabarito foi marcada pela equipe; não há conferência de especialista externo."
@@ -217,9 +223,30 @@
       "titulo": "Latência da prova (15 s / 40 s)",
       "origem": "relatorio",
       "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2",
-      "status": "NAO_MEDIDO",
+      "status": "NAO_CONFORME",
+      "medicoes": {
+        "prova_5_questoes_ollama.json": {
+          "modelo": "ollama/llama3.1:8b",
+          "repeticoes": 2,
+          "por_nivel": {
+            "1": {
+              "p95_s": 236.9,
+              "limite_s": 15.0
+            },
+            "2": {
+              "p95_s": 241.6,
+              "limite_s": 40.0
+            },
+            "3": {
+              "p95_s": 463.8,
+              "limite_s": 40.0
+            }
+          }
+        }
+      },
       "limitacoes": [
-        "Nenhum relatório de prova de 5 questões com modelo em reports/."
+        "Poucas repetições: o p95 é praticamente o máximo.",
+        "Uma só característica; a medição atual cobre apenas modelo local (falta API externa)."
       ]
     },
     {
@@ -227,18 +254,74 @@
       "titulo": "Tokens por ciclo de 5 questões (8.000)",
       "origem": "relatorio",
       "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2",
-      "status": "NAO_MEDIDO",
+      "status": "NAO_CONFORME",
+      "medicoes": {
+        "prova_5_questoes_ollama.json": {
+          "modelo": "ollama/llama3.1:8b",
+          "por_nivel": {
+            "1": {
+              "max": 31957,
+              "por_agente": {
+                "extrator": 5178.0,
+                "estrategista": 19634.0,
+                "adaptador": 0.0,
+                "auditor": 7145.0
+              }
+            },
+            "2": {
+              "max": 31680,
+              "por_agente": {
+                "extrator": 5178.0,
+                "estrategista": 20057.0,
+                "adaptador": 0.0,
+                "auditor": 6445.0
+              }
+            },
+            "3": {
+              "max": 31517,
+              "por_agente": {
+                "extrator": 5178.0,
+                "estrategista": 19801.0,
+                "adaptador": 0.0,
+                "auditor": 6538.0
+              }
+            }
+          }
+        }
+      },
       "limitacoes": [
-        "Nenhum relatório de prova de 5 questões com modelo em reports/."
+        "Poucas repetições: o p95 é praticamente o máximo.",
+        "Uma só característica; a medição atual cobre apenas modelo local (falta API externa)."
       ]
     }
   ],
   "ancora_humana": {
-    "avaliadas": 0,
+    "avaliadas": 32,
     "total_amostra": 86,
-    "pessoas": 0,
+    "pessoas": 1,
     "minimo": 20,
-    "concordancia_calculada": false,
-    "juizes": {}
+    "concordancia_calculada": true,
+    "juizes": {
+      "A": {
+        "kappa": -0.118,
+        "frases": 32,
+        "iguais": 19
+      },
+      "B": {
+        "kappa": -0.118,
+        "frases": 32,
+        "iguais": 19
+      },
+      "X": {
+        "kappa": 0.007,
+        "frases": 31,
+        "iguais": 22
+      },
+      "final": {
+        "kappa": 0.133,
+        "frases": 32,
+        "iguais": 23
+      }
+    }
   }
 }
