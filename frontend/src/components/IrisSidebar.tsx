@@ -140,7 +140,7 @@ export function IrisSidebar({
                   key={step.id}
                   className="rounded-xl bg-[#E35336]/10 dark:bg-[#E35336]/15 border border-[#E35336]/30 p-2.5 space-y-2"
                 >
-                  <div className="flex items-center gap-2 text-xs font-extrabold text-[#E35336]">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-[#A93118] dark:text-[#FF9E88]">
                     <Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                     <span>{step.label}</span>
                   </div>
@@ -165,7 +165,7 @@ export function IrisSidebar({
                           <span
                             className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-extrabold ${
                               activeSub
-                                ? "bg-white text-[#E35336]"
+                                ? "bg-white text-[#B53319]"
                                 : "bg-[#335C67]/15 dark:bg-white/15 text-[#335C67] dark:text-white"
                             }`}
                           >

@@ -50,7 +50,7 @@ export function MaterialExportButtons({ texto, titulo, disabled = false }: Props
 
   const ocupado = formatoAtivo !== null;
   const botao =
-    "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors";
+    "inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors";
 
   return (
     <section aria-label="Exportar material adaptado" className="space-y-3">
@@ -72,7 +72,7 @@ export function MaterialExportButtons({ texto, titulo, disabled = false }: Props
           type="button"
           onClick={() => exportar("docx")}
           disabled={disabled || ocupado || !texto.trim()}
-          className={`${botao} bg-[#E35336] hover:bg-[#c94429]`}
+          className={`${botao} bg-[#C9411F] hover:bg-[#b03618]`}
         >
           {formatoAtivo === "docx" ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -110,7 +110,7 @@ export function MaterialExportButtons({ texto, titulo, disabled = false }: Props
               <button
                 type="button"
                 onClick={() => setAvisos(null)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10"
               >
                 Voltar e revisar
               </button>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
+  Contrast,
   Eye,
   EyeOff,
   FolderClock,
@@ -36,11 +37,11 @@ interface FormErrors {
  * Tela de Login / Autenticação da Plataforma Íris
  * - Abertura cinematográfica da marca Íris (Preloader, PR #143): revelação suave da interface.
  * - Lado Esquerdo: Identidade visual com fundo roxo profundo, composição orbital e destaque em coral.
- * - Lado Direito: Autenticação local (e-mail/senha) e alternância acessível de tema.
+ * - Lado Direito: Autenticação local (e-mail/senha), Google OAuth 2.0 (PKCE), Modo Convidado stateless e alternância acessível de tema e alto contraste.
  */
 export default function HomePage() {
   const router = useRouter();
-  const { darkMode, toggleDarkMode } = useTheme();
+  const { darkMode, toggleDarkMode, highContrast, toggleHighContrast } = useTheme();
   const { teacher, isAuthenticated, isLoading: authLoading, providers, login, register, logout } = useAuth();
 
   const [showIntro, setShowIntro] = useState(true);
@@ -156,14 +157,14 @@ export default function HomePage() {
 
       <div
         aria-hidden={showIntro}
-        className="relative overflow-hidden min-h-screen lg:h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#FDF6F6] dark:bg-[#150429] text-[#16062C] dark:text-[#F5EDF0] antialiased selection:bg-[#EC5325]/20 selection:text-[#EC5325]"
+        className="relative overflow-hidden min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#FDF6F6] dark:bg-[#150429] text-[#16062C] dark:text-[#F5EDF0] antialiased selection:bg-[#D13B1E]/20 selection:text-[#D13B1E]"
       >
         {/* ========================================================================= */}
         {/* LADO ESQUERDO: Apresentação da Íris (Identidade Visual & Órbitas)           */}
         {/* ========================================================================= */}
         <aside
           aria-label="Apresentação da plataforma Íris"
-          className="relative flex flex-col justify-center bg-[#150429] text-white px-8 py-12 sm:px-14 lg:px-16 xl:px-20 overflow-hidden dark:lg:overflow-visible min-h-[460px] lg:h-screen select-none"
+          className="relative flex flex-col justify-center bg-[#150429] text-white px-8 py-12 sm:px-14 lg:px-16 xl:px-20 overflow-hidden dark:lg:overflow-visible min-h-[460px] lg:min-h-screen select-none"
         >
           {/* Camada gráfica orbital de fundo */}
           <div
@@ -302,14 +303,33 @@ export default function HomePage() {
         {/* ========================================================================= */}
         <main
           id="conteudo-principal"
-          className="relative flex flex-col justify-between p-6 sm:p-8 lg:px-14 lg:py-7 bg-[#FDF6F6] dark:bg-transparent min-h-[540px] lg:h-screen lg:overflow-y-auto transition-colors duration-200"
+          className="relative flex flex-col justify-between p-6 sm:p-8 lg:px-14 lg:py-7 bg-[#FDF6F6] dark:bg-transparent min-h-[540px] lg:min-h-screen transition-colors duration-200"
         >
-          {/* Canto superior direito: Botão acessível de alternância de tema */}
+          {/* Canto superior direito: Botões acessíveis de Alto Contraste e alternância de tema */}
           <div
-            className={`relative z-10 w-full flex justify-end transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
+            className={`relative z-10 w-full flex items-center justify-end gap-2 transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
               loginRevealed ? "opacity-100" : "opacity-0"
             }`}
           >
+            <button
+              type="button"
+              onClick={toggleHighContrast}
+              aria-pressed={highContrast}
+              aria-label="Alternar modo de alto contraste"
+              title="Alternar modo de alto contraste (WCAG 2.1 AA)"
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] cursor-pointer ${
+                highContrast
+                  ? "bg-white text-[#0D0221] border-white"
+                  : "bg-white/90 dark:bg-[#0D0221]/90 text-[#0D0221] dark:text-white border-black/15 dark:border-white/20 hover:border-[#D13B1E]"
+              }`}
+            >
+              <Contrast
+                className={`w-4 h-4 ${highContrast ? "text-[#0D0221]" : "text-[#B53319] dark:text-[#FF8A70]"}`}
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline leading-none">Alto Contraste</span>
+            </button>
+
             <button
               type="button"
               role="switch"
@@ -320,10 +340,10 @@ export default function HomePage() {
                   : "Modo claro ativado. Pressione Enter ou Espaço para mudar para o modo escuro."
               }
               onClick={toggleDarkMode}
-              className="inline-flex items-center p-[3px] rounded-full bg-[#16062C] dark:bg-[#231044] border border-[#16062C] dark:border-white/25 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] focus-visible:ring-offset-2 transition-all cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center p-[4px] rounded-full bg-[#16062C] dark:bg-[#231044] border border-[#16062C] dark:border-white/25 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 transition-all cursor-pointer"
             >
               <span
-                className={`px-2.5 py-1.5 rounded-full transition-all flex items-center justify-center ${
+                className={`px-2.5 py-2 rounded-full transition-all flex items-center justify-center ${
                   !darkMode
                     ? "bg-white text-[#16062C] shadow-sm"
                     : "text-white/75"
@@ -333,7 +353,7 @@ export default function HomePage() {
                 <Sun className="w-4 h-4" />
               </span>
               <span
-                className={`px-2.5 py-1.5 rounded-full transition-all flex items-center justify-center ${
+                className={`px-2.5 py-2 rounded-full transition-all flex items-center justify-center ${
                   darkMode
                     ? "bg-white text-[#16062C] shadow-sm"
                     : "text-white"
@@ -377,7 +397,7 @@ export default function HomePage() {
                 <div className="space-y-3">
                   <Link
                     href="/etapa-1"
-                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#D13B1E] hover:bg-[#B73318] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
+                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#D13B1E] hover:bg-[#B73318] active:bg-[#9E2B14] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
                   >
                     <span>Nova Adaptação (Etapa 1)</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -392,7 +412,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => logout()}
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-[#DDD6DF] dark:border-white/20 text-xs font-bold text-[#16062C] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325]"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-[#DDD6DF] dark:border-white/20 text-xs font-bold text-[#16062C] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E]"
                   >
                     Sair e trocar de conta
                   </button>
@@ -466,11 +486,11 @@ export default function HomePage() {
                           aria-invalid={errors.name ? "true" : "false"}
                           aria-describedby={errors.name ? "register-name-error" : undefined}
                           disabled={isLoading}
-                          className={`w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
+                          className={`w-full min-h-[44px] pl-11 pr-4 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
                             errors.name
                               ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
-                              : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
-                          } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+                              : "border-[#DDD6DF] dark:border-white/20 focus:border-[#D13B1E] focus:ring-[#D13B1E]/20"
+                          } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/65 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                         />
                       </div>
                       {errors.name && (
@@ -511,11 +531,11 @@ export default function HomePage() {
                         aria-invalid={errors.email ? "true" : "false"}
                         aria-describedby={errors.email ? "login-email-error" : undefined}
                         disabled={isLoading}
-                        className={`w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
+                        className={`w-full min-h-[44px] pl-11 pr-4 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
                           errors.email
                             ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
-                            : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
-                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+                            : "border-[#DDD6DF] dark:border-white/20 focus:border-[#D13B1E] focus:ring-[#D13B1E]/20"
+                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/65 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                       />
                     </div>
                     {errors.email && (
@@ -558,11 +578,11 @@ export default function HomePage() {
                         aria-invalid={errors.password ? "true" : "false"}
                         aria-describedby={errors.password ? "login-password-error" : undefined}
                         disabled={isLoading}
-                        className={`w-full pl-11 pr-12 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
+                        className={`w-full min-h-[44px] pl-11 pr-12 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
                           errors.password
                             ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
-                            : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
-                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+                            : "border-[#DDD6DF] dark:border-white/20 focus:border-[#D13B1E] focus:ring-[#D13B1E]/20"
+                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/65 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                       />
 
                       <button
@@ -571,7 +591,7 @@ export default function HomePage() {
                         aria-label={showPassword ? "Ocultar senha" : "Exibir senha em texto claro"}
                         aria-pressed={showPassword}
                         disabled={isLoading}
-                        className="absolute right-3 p-1.5 rounded-lg text-[#5B526B] dark:text-white/60 hover:text-[#16062C] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] transition-colors"
+                        className="absolute right-1 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#5B526B] dark:text-white/60 hover:text-[#16062C] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] transition-colors"
                       >
                         {showPassword ? (
                           <EyeOff className="w-[17px] h-[17px] stroke-[1.6]" aria-hidden="true" />
@@ -602,7 +622,7 @@ export default function HomePage() {
                             "A recuperação automática por e-mail ainda não está configurada. Você pode entrar com Google ou continuar no Modo Convidado."
                           )
                         }
-                        className="text-xs font-medium text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] rounded-sm transition-colors cursor-pointer"
+                        className="min-h-[44px] inline-flex items-center px-2 text-xs font-medium text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] rounded-sm transition-colors cursor-pointer"
                       >
                         Esqueci minha senha
                       </button>
@@ -636,7 +656,7 @@ export default function HomePage() {
                 {/* Separador e Login OAuth Google / Modo Convidado */}
                 <div className="relative flex items-center py-0.5">
                   <div className="flex-grow border-t border-[#DDD6DF] dark:border-white/15" />
-                  <span className="mx-3 text-[11px] font-medium uppercase tracking-wider text-[#6B627D] dark:text-white/55">
+                  <span className="mx-3 text-[11px] font-medium uppercase tracking-wider text-[#6B627D] dark:text-white/70">
                     ou
                   </span>
                   <div className="flex-grow border-t border-[#DDD6DF] dark:border-white/15" />
@@ -648,7 +668,7 @@ export default function HomePage() {
                     disabled={!providers.google_enabled}
                     onClick={handleGoogleLogin}
                     title={!providers.google_enabled ? "Login com Google indisponível neste ambiente" : undefined}
-                    className="w-full min-h-[44px] py-2 px-5 rounded-lg bg-white dark:bg-white/[0.04] border border-[#DDD6DF] dark:border-white/15 hover:bg-[#F7F1F4] dark:hover:bg-white/[0.08] disabled:opacity-55 disabled:cursor-not-allowed text-sm font-semibold text-[#16062C] dark:text-white flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] py-2 px-5 rounded-lg bg-white dark:bg-white/[0.04] border border-[#DDD6DF] dark:border-white/15 hover:bg-[#F7F1F4] dark:hover:bg-white/[0.08] disabled:opacity-55 disabled:cursor-not-allowed text-sm font-semibold text-[#16062C] dark:text-white flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] transition-colors cursor-pointer"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                       <path
@@ -674,7 +694,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => router.push("/etapa-1")}
-                    className="w-full min-h-[40px] py-2 px-4 rounded-lg border border-transparent hover:border-[#4E2BC8]/20 hover:bg-[#4E2BC8]/[0.06] dark:hover:border-white/15 dark:hover:bg-white/[0.06] text-xs sm:text-[13px] font-semibold text-[#4E2BC8] dark:text-[#A894FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] py-2 px-4 rounded-lg border border-transparent hover:border-[#4E2BC8]/20 hover:bg-[#4E2BC8]/[0.06] dark:hover:border-white/15 dark:hover:bg-white/[0.06] text-xs sm:text-[13px] font-semibold text-[#4E2BC8] dark:text-[#A894FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] transition-colors cursor-pointer"
                   >
                     Continuar sem conta (Modo Convidado — 100% em memória)
                   </button>
@@ -688,7 +708,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleSwitchMode("register")}
-                        className="font-bold text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] rounded-sm transition-colors cursor-pointer"
+                        className="min-h-[44px] inline-flex items-center px-2 font-bold text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] rounded-sm transition-colors cursor-pointer"
                       >
                         Criar conta
                       </button>
@@ -699,7 +719,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleSwitchMode("login")}
-                        className="font-bold text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] rounded-sm transition-colors cursor-pointer"
+                        className="min-h-[44px] inline-flex items-center px-2 font-bold text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] rounded-sm transition-colors cursor-pointer"
                       >
                         Entrar
                       </button>

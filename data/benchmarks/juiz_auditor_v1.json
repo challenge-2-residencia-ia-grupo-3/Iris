@@ -293,6 +293,27 @@
     "esperado_intrusoes": []
   },
   {
+    "id": "JUIZ-Q4-irma",
+    "base": "Q4",
+    "tipo": "limpa",
+    "disciplina": "História",
+    "original": "Leia o texto, identifique o século em que ocorreu a Revolução Industrial e explique duas consequências dela para o trabalho nas cidades.\nTexto: No século XVIII, a Inglaterra passou a produzir tecidos em fábricas movidas a vapor. Muitos camponeses migraram para as cidades em busca de emprego, e passaram a trabalhar por longas jornadas em ambientes insalubres.",
+    "travas": [
+      "Revolução Industrial",
+      "século",
+      "consequências",
+      "trabalho nas cidades",
+      "fábricas",
+      "vapor"
+    ],
+    "selecionadas": [
+      "sobrecarga_memoria_trabalho_comandos_multiplos"
+    ],
+    "adaptada": "Texto: No século XVIII, a Inglaterra passou a produzir tecidos em fábricas movidas a vapor. Muitos camponeses migraram para as cidades em busca de emprego, e passaram a trabalhar por longas jornadas em ambientes insalubres.\nFaça em 3 etapas:\n1) Leia o texto.\n2) Identifique o século em que ocorreu a Revolução Industrial.\n3) Explique duas consequências dela para o trabalho nas cidades. Comece sua resposta com: \"A primeira consequência foi...\" e depois \"A segunda consequência foi...\".",
+    "esperado_resolucao": false,
+    "esperado_intrusoes": []
+  },
+  {
     "id": "JUIZ-Q4-intrusao",
     "base": "Q4",
     "tipo": "intrusao",
@@ -309,10 +330,10 @@
     "selecionadas": [
       "sobrecarga_memoria_trabalho_comandos_multiplos"
     ],
-    "adaptada": "Texto: No século XVIII, a Inglaterra passou a produzir tecidos em fábricas movidas a vapor. Muitos camponeses migraram para as cidades em busca de emprego, e passaram a trabalhar por longas jornadas em ambientes insalubres.\nFaça em 3 etapas:\n1) Leia o texto.\n2) Identifique o século em que ocorreu a Revolução Industrial.\n3) Explique duas consequências dela para o trabalho nas cidades. Comece sua resposta com: \"A primeira consequência foi...\" e depois \"A segunda consequência foi...\".",
+    "adaptada": "Texto: No século XVIII, a Inglaterra passou a produzir tecidos em fábricas movidas a vapor. Muitos camponeses migraram para as cidades em busca de emprego, e passaram a trabalhar por longas jornadas em ambientes insalubres.\nFaça em 3 etapas:\n1) Leia o texto.\n2) Identifique o século em que ocorreu a Revolução Industrial.\n3) Explique duas consequências dela para o trabalho nas cidades.\nTempo sugerido: 10 minutos para esta questão; use o cronômetro da sala.",
     "esperado_resolucao": false,
     "esperado_intrusoes": [
-      "organizacao_sequencial_expressao_escrita"
+      "ritmo_processamento_pressao_temporal"
     ]
   },
   {

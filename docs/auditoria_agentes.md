@@ -67,7 +67,7 @@ Os avaliadores operam sobre bases versionadas no repositório:
 
 1. **`data/golden_benchmark.json`:** 30 questões escolares multi-disciplinares com travas curriculares de referência.
 2. **`rag/iris-rag/bancada/avaliacao/conjunto-v1.jsonl`:** prova fixa de **166 questões** lacrada por hash SHA-256 em `conjunto-v1.manifesto.json` para comparação justa entre commits.
-3. **`data/benchmarks/juiz_auditor_v1.json`:** 18 minutas sintéticas rotuladas para calibrar o juiz LLM do Auditor contra falsos positivos e falsos negativos.
+3. **`data/benchmarks/juiz_auditor_v1.json`:** 19 minutas sintéticas rotuladas para calibrar o juiz LLM do Auditor contra falsos positivos e falsos negativos.
 4. **`rag/iris-rag/bancada/pipeline/casos_adversariais.jsonl`:** bateria com casos sintéticos de PII, injeção de prompt e formatos corrompidos.
 
 Ao executar `make qualidade`, os 6 portões em `rag/iris-rag/bancada/atualizar/portoes_novos.py` validam automaticamente (retornando código de saída `1` se houver regressão crítica):

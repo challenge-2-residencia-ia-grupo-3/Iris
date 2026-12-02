@@ -94,6 +94,8 @@ nav:
       - Relatório Técnico: rag/relatorio.md
       - Arquitetura do RAG: rag/arquitetura.md
       - Avaliação do RAG: rag/avaliacao.md
+      - Forma de julgar (juiz): rag/forma_de_julgar.md
+      - Concordância juiz × pessoas: rag/concordancia_juiz_pessoa.md
       - LLM x RAG (Semana 3): rag/semana3/relatorio.md
       - Painel de qualidade (comparativo): rag/painel_qualidade_comparativo.md
   - Metodologia CBL: cbl.md
