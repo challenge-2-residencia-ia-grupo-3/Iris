@@ -282,13 +282,13 @@ describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação 
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it("botão Entrar utiliza #EC5325, foco ring-2 e motion-reduce no loading", async () => {
+  it("botão Entrar utiliza #D13B1E, foco ring-2 e motion-reduce no loading", async () => {
     const { container } = renderHome();
 
     const submitButton = screen.getByRole("button", { name: /^Entrar$/i });
-    expect(submitButton.className).toContain("bg-[#EC5325]");
+    expect(submitButton.className).toContain("bg-[#D13B1E]");
     expect(submitButton.className).toContain("text-white");
-    expect(submitButton.className).toContain("hover:bg-[#D9461B]");
+    expect(submitButton.className).toContain("hover:bg-[#B73318]");
     expect(submitButton.className).toContain("focus-visible:ring-2");
 
     let resolveLogin!: (v: AuthSession) => void;

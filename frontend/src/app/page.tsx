@@ -377,7 +377,7 @@ export default function HomePage() {
                 <div className="space-y-3">
                   <Link
                     href="/etapa-1"
-                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#EC5325] hover:bg-[#D9461B] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
+                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#D13B1E] hover:bg-[#B73318] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
                   >
                     <span>Nova Adaptação (Etapa 1)</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -470,7 +470,7 @@ export default function HomePage() {
                             errors.name
                               ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
                               : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
-                          } text-sm text-[#16062C] dark:text-white placeholder:text-[#8A8296] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+                          } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                         />
                       </div>
                       {errors.name && (
@@ -515,7 +515,7 @@ export default function HomePage() {
                           errors.email
                             ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
                             : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
-                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#8A8296] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                       />
                     </div>
                     {errors.email && (
@@ -562,7 +562,7 @@ export default function HomePage() {
                           errors.password
                             ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
                             : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
-                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#8A8296] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#6E667A] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                       />
 
                       <button
@@ -614,7 +614,7 @@ export default function HomePage() {
                     type="submit"
                     disabled={isLoading}
                     aria-busy={isLoading}
-                    className="w-full min-h-[46px] py-2.5 px-6 rounded-lg bg-[#EC5325] hover:bg-[#D9461B] active:bg-[#C23B14] text-white font-semibold text-base flex items-center justify-center gap-2 shadow-[0_8px_18px_-4px_rgba(236,83,37,0.45)] hover:shadow-[0_10px_22px_-4px_rgba(236,83,37,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#150429] disabled:opacity-75 disabled:cursor-not-allowed transition-all cursor-pointer group"
+                    className="w-full min-h-[46px] py-2.5 px-6 rounded-lg bg-[#D13B1E] hover:bg-[#B73318] active:bg-[#9E2B14] text-white font-semibold text-base flex items-center justify-center gap-2 shadow-[0_8px_18px_-4px_rgba(209,59,30,0.45)] hover:shadow-[0_10px_22px_-4px_rgba(209,59,30,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#150429] disabled:opacity-75 disabled:cursor-not-allowed transition-all cursor-pointer group"
                   >
                     {isLoading ? (
                       <>
