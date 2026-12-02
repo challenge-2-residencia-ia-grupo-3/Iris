@@ -5,6 +5,8 @@
  * Uso:
  *   node frontend/e2e/lighthouse-a11y.mjs
  *
+ * Requisito: 'playwright' instalado no ambiente/NODE_PATH (não listado em frontend/package.json; ex.: instalação global/CI com Chromium).
+ *
  * Variáveis opcionais:
  *   FRONTEND_URL=http://127.0.0.1:3000
  *   REPORT_PATH=reports/lighthouse_a11y_report.json

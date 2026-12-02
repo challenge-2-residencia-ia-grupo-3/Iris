@@ -14,6 +14,8 @@
  * Uso:
  *   node frontend/e2e/wcag-audit.mjs
  *
+ * Requisito: 'playwright' instalado no ambiente/NODE_PATH (não listado em frontend/package.json; ex.: instalação global/CI com Chromium).
+ *
  * Variáveis opcionais:
  *   FRONTEND_URL=http://127.0.0.1:3000
  *   BACKEND_URL=http://127.0.0.1:8000
@@ -644,6 +646,9 @@ function buildMarkdownReport(summary) {
   lines.push(`- **Combinações auditadas:** ${summary.totals.combinations} (7 rotas + subetapas B/C da Etapa 2 × 3 temas × viewports mobile/desktop)`);
   lines.push(`- **Score médio axe-core (WCAG 2.1 AA):** **${summary.totals.averageAxeScore}/100** (mínimo observado: **${summary.totals.minAxeScore}/100**)`);
   lines.push(`- **Violações WCAG 2.1 AA (incluindo \`color-contrast\`):** **${summary.totals.totalViolations}**`);
+  lines.push(
+    `- **Itens \`incomplete\` do axe-core (verificação manual recomendada, ex.: gradientes):** **${summary.totals.totalIncompleteRules}** regra(s) / ${summary.totals.totalIncompleteNodes} nó(s)`
+  );
   lines.push(`- **Estouros horizontais (responsividade):** **${summary.totals.totalOverflows}**`);
   lines.push(`- **Alvos interativos < 44px:** **${summary.totals.totalSmallTargets}**`);
   lines.push(`- **Falhas de navegação por teclado / foco visível:** **${summary.totals.totalKeyboardFailures}**`);
@@ -741,6 +746,14 @@ async function main() {
             })),
           }));
 
+          const incomplete = (axeResult.incomplete || []).map((inc) => ({
+            id: inc.id,
+            impact: inc.impact,
+            help: inc.help,
+            nodesCount: (inc.nodes || []).length,
+          }));
+          const incompleteNodesCount = incomplete.reduce((acc, inc) => acc + inc.nodesCount, 0);
+
           const passesCount = (axeResult.passes || []).length;
           const totalRules = passesCount + violations.length;
           const axeScore = totalRules > 0 ? Math.round((passesCount / totalRules) * 100) : 100;
@@ -816,6 +829,9 @@ async function main() {
             passesCount,
             violationsCount: violations.length,
             violations,
+            incompleteCount: incomplete.length,
+            incompleteNodesCount,
+            incomplete,
             overflowPx: layout.overflowPx,
             hasHorizontalOverflow: layout.hasHorizontalOverflow,
             etapa5Layout: layout.etapa5Layout,
@@ -843,6 +859,7 @@ async function main() {
       themes: Array.from(new Set(subset.map((r) => r.theme))),
       viewports: Array.from(new Set(subset.map((r) => r.width))).sort((a, b) => a - b),
       violations: subset.reduce((acc, r) => acc + r.violationsCount, 0),
+      incomplete: subset.reduce((acc, r) => acc + r.incompleteCount, 0),
       overflows: subset.filter((r) => r.hasHorizontalOverflow).length,
       smallTargets: subset.reduce((acc, r) => acc + r.smallTargetsCount, 0),
       keyboardFailures: subset.filter((r) => r.keyboard && !r.keyboard.ok).length,
@@ -857,6 +874,8 @@ async function main() {
     passedCombinations: results.filter((r) => r.passed).length,
     failedCombinations: results.filter((r) => !r.passed).length,
     totalViolations: results.reduce((acc, r) => acc + r.violationsCount, 0),
+    totalIncompleteRules: results.reduce((acc, r) => acc + r.incompleteCount, 0),
+    totalIncompleteNodes: results.reduce((acc, r) => acc + r.incompleteNodesCount, 0),
     totalOverflows: results.filter((r) => r.hasHorizontalOverflow).length,
     totalSmallTargets: results.reduce((acc, r) => acc + r.smallTargetsCount, 0),
     totalKeyboardFailures: results.filter((r) => r.keyboard && !r.keyboard.ok).length,
@@ -892,7 +911,7 @@ async function main() {
   console.log("\n================================================================================");
   console.log(
     `RESUMO WCAG 2.1 AA: ${totals.passedCombinations}/${totals.combinations} combinações aprovadas | ` +
-      `score mín: ${totals.minAxeScore}/100 | viol.: ${totals.totalViolations} | ` +
+      `score mín: ${totals.minAxeScore}/100 | viol.: ${totals.totalViolations} | incomplete: ${totals.totalIncompleteRules} | ` +
       `overflow: ${totals.totalOverflows} | <44px: ${totals.totalSmallTargets} | teclado: ${totals.totalKeyboardFailures}`
   );
   console.log(`Relatório salvo em: ${artifactJson}`);

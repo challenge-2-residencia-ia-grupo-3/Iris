@@ -39,3 +39,8 @@
 | Etapa 4 (/etapa-4) | **100/100** | 0 | APROVADO |
 | Etapa 5 (/etapa-5?demo=1) | **100/100** | 0 | APROVADO |
 | Histórico (/historico) | **100/100** | 0 | APROVADO |
+
+## Notas de reprodutibilidade e cobertura
+
+- **Pré-requisito de execução local:** os scripts `npm --prefix frontend run a11y:audit` e `npm --prefix frontend run a11y:lighthouse` esperam que o pacote `playwright` (com Chromium disponível) esteja acessível no ambiente ou `NODE_PATH` (fora de `frontend/package.json`, conforme configurado no job `e2e-real` do CI).
+- **Telemetria `incomplete` do axe-core:** a partir desta revisão, `frontend/e2e/wcag-audit.mjs` passa a registrar no JSON/resumo a contagem de itens `incomplete` (ex.: checagens de contraste sobre gradientes que exigem inspeção visual), mantendo o portão bloqueante focado em violações confirmadas (`violations`), overflow, alvos `< 44px` e navegação por teclado.
