@@ -378,4 +378,31 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     });
     expect(results.violations).toEqual([]);
   });
+
+  it("não afirma processamento 100% local quando GET /agents/privacy-status falha", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network error")));
+
+    const { container } = renderStep4();
+    const aviso = screen.getByTestId("aviso-privacidade-llm");
+    expect(aviso.textContent).toContain("Não foi possível confirmar a política de privacidade deste servidor");
+    expect(aviso.textContent).not.toContain("Processamento 100% local");
+
+    const select = screen.getByLabelText(/Provedor de IA/i) as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "ollama" } });
+    expect(screen.getByTestId("aviso-privacidade-llm").textContent).toContain(
+      "Processamento 100% local selecionado"
+    );
+
+    fireEvent.change(select, { target: { value: "anthropic" } });
+    const avisoExterno = screen.getByTestId("aviso-privacidade-llm").textContent ?? "";
+    expect(avisoExterno).toContain("texto de apoio");
+    expect(avisoExterno).toContain("cabeçalho");
+    expect(avisoExterno).not.toContain("apenas do enunciado");
+
+    const results = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] },
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
+    expect(results.violations).toEqual([]);
+  });
 });

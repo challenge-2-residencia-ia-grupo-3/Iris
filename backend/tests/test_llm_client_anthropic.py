@@ -105,6 +105,7 @@ class TestModeloPorAgente(unittest.TestCase):
         self.addCleanup(self._env.stop)
 
     def test_variavel_do_agente_escolhe_provedor_e_modelo(self):
+        os.environ["IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM"] = "true"
         os.environ["IRIS_LLM_PROVIDER"] = "ollama"
         os.environ["IRIS_LLM_PROVIDER_ADAPTADOR"] = "anthropic"
         os.environ["IRIS_LLM_MODEL_ADAPTADOR"] = "claude-haiku-5-5"
@@ -112,6 +113,37 @@ class TestModeloPorAgente(unittest.TestCase):
         self.assertEqual(c.provider_name, "anthropic")
         self.assertIsInstance(c._primary, L.AnthropicLLMProvider)
         self.assertEqual(c._primary.model, "claude-haiku-5-5")
+
+    def test_sem_opt_in_provedor_externo_em_agente_e_bloqueado_diretamente(self):
+        os.environ["IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM"] = "false"
+        os.environ["IRIS_LLM_PROVIDER"] = "ollama"
+        os.environ["IRIS_LLM_PROVIDER_ADAPTADOR"] = "anthropic"
+        with self.assertRaises(L.ExternalLLMDisabledError):
+            L.get_llm_client(agente="adaptador")
+
+        os.environ.pop("IRIS_LLM_PROVIDER_ADAPTADOR", None)
+        os.environ["IRIS_LLM_PROVIDER"] = "anthropic"
+        for nome_agente in L.AGENTES:
+            with self.assertRaises(L.ExternalLLMDisabledError):
+                L.get_llm_client(agente=nome_agente)
+
+        from iris.agents.adapter_agent import AdapterAgent
+        from iris.agents.auditor import get_auditor_agent
+        from iris.agents.curriculum_extractor import CurriculumExtractorAgent
+        from iris.agents.strategist_agent import StrategistAgent
+
+        with self.assertRaises(L.ExternalLLMDisabledError):
+            AdapterAgent()
+        with self.assertRaises(L.ExternalLLMDisabledError):
+            CurriculumExtractorAgent()
+        with self.assertRaises(L.ExternalLLMDisabledError):
+            StrategistAgent()
+        with self.assertRaises(L.ExternalLLMDisabledError):
+            get_auditor_agent()
+
+        os.environ["IRIS_LLM_PROVIDER"] = "groq"
+        with self.assertRaises(L.ExternalLLMDisabledError):
+            L.get_llm_client(agente="extrator")
 
     def test_sem_variavel_do_agente_vale_o_geral(self):
         os.environ["IRIS_LLM_PROVIDER"] = "ollama"

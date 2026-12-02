@@ -30,6 +30,7 @@ from iris.agents.strategist_agent import StrategistAgent
 from iris.core.llm_client import (
     PROVEDORES_EXTERNOS,
     AnthropicLLMProvider,
+    ExternalLLMDisabledError,
     GroqLLMProvider,
     HybridLLMClient,
     LLMResponse,
@@ -58,31 +59,28 @@ PROVEDORES_ACEITOS = frozenset(
 _CONCEITO_GENERICO = "conteudo_curricular"
 
 AVISO_DOCENTE_EXTERNO = (
-    "Processamento com IA externa (Anthropic Claude): para melhorar a qualidade da adaptação, esta escola "
-    "habilitou o envio apenas do enunciado da questão (após remoção automática de nomes, CPFs, telefones e escolas), "
-    "da característica funcional selecionada e do nível de apoio (1 a 3). Nunca são enviados nome do estudante, "
-    "matrícula, laudo clínico ou código do Perfil Portátil. O Íris não grava prompts nem questões nos logs. "
-    "Não digite nomes de alunos no texto ou nas travas manuais. Para manter 100% local, escolha Modelo Local (Ollama) "
-    "ou Modo Determinístico."
+    "Processamento com IA externa (Anthropic Claude): esta escola habilitou o envio do enunciado, "
+    "do texto de apoio, das travas, da disciplina, do ano escolar, da característica funcional selecionada "
+    "e do nível de apoio. CPF, telefone, e-mail e matrícula são trocados por marcadores; nome e escola só "
+    'são removidos quando vêm em cabeçalho ("Nome:", "Aluno:", "Escola:"). Confira o texto antes de enviar '
+    "e não digite nomes de alunos. O Íris não grava prompts nem questões nos logs. Para manter 100% local, "
+    "escolha Modelo Local (Ollama) ou Modo Determinístico."
 )
 AVISO_DOCENTE_LOCAL = (
     "Processamento 100% local (Privacidade por Padrão): nenhum enunciado ou característica funcional sai desta "
     "máquina. O envio a provedores externos está desativado nas configurações deste servidor."
 )
 DADOS_ENVIADOS_QUANDO_EXTERNO = [
-    "Enunciado da questão após sanitização preventiva de PII (nomes, CPFs, e-mails, telefones, escolas)",
-    "Característica funcional selecionada e diretrizes do catálogo (e, no Auditor, lista das não selecionadas)",
-    "Nível de apoio cognitivo (1, 2 ou 3) e travas curriculares sanitizadas",
+    'Enunciado e texto de apoio (CPF, telefone, e-mail e matrícula são trocados por marcadores; nome e escola só são removidos em cabeçalho "Nome:", "Aluno:", "Escola:")',
+    "Travas curriculares (manuais e da Etapa 3), disciplina e ano escolar",
+    "Característica funcional selecionada, nível de apoio (1 a 3), diretrizes do catálogo e diretiva pedagógica (e, no Auditor, lista das características não selecionadas)",
+    "No ciclo de auto-correção, a minuta anterior reprovada e o parecer do Agente Auditor",
 ]
 DADOS_NUNCA_ENVIADOS = [
     "Nome, CPF, matrícula ou endereço do estudante",
     "Código aleatório (id_anonimo) e histórico do Perfil Pedagógico Portátil",
     "Laudos médicos, CID ou medicações (vetados pelo RNF-03)",
 ]
-
-
-class ExternalLLMDisabledError(ValueError):
-    """Provedor externo solicitado com IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false (ADR-11 / #106)."""
 
 
 class AuditAttemptTrace(BaseModel):
@@ -372,7 +370,10 @@ def get_agents_privacy_status() -> dict[str, Any]:
 
     default_providers: dict[str, str] = {}
     for agente in AGENTES_DA_CORRENTE:
-        prov_cfg = str(get_llm_client(agente=agente).provider_name).lower()
+        try:
+            prov_cfg = str(get_llm_client(agente=agente).provider_name).lower()
+        except ExternalLLMDisabledError:
+            prov_cfg = "ollama"
         if _prov_disponivel(prov_cfg):
             default_providers[agente] = prov_cfg
         elif externo_ok and anthropic_ok:

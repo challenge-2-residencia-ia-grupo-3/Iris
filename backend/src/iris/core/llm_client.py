@@ -740,6 +740,10 @@ AGENTES = ("extrator", "estrategista", "adaptador", "auditor")
 PROVEDORES_EXTERNOS = frozenset({"anthropic", "claude", "sonnet", "groq"})
 
 
+class ExternalLLMDisabledError(ValueError):
+    """Provedor externo solicitado com IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false (ADR-11 / #106)."""
+
+
 def external_adaptation_allowed() -> bool:
     """Indica se a escola habilitou o envio de enunciados/perfil funcional a LLMs externos (ADR-11 / #106).
 
@@ -799,6 +803,20 @@ def get_llm_client(
             and AnthropicLLMProvider().is_available()
         ):
             provider = "anthropic"
+        resolved_provider = (
+            provider
+            or os.environ.get("IRIS_LLM_PROVIDER")
+            or os.environ.get("RAG_LLM")
+            or getattr(get_settings(), "llm_provider", None)
+            or "ollama"
+        ).strip().lower()
+        if resolved_provider in PROVEDORES_EXTERNOS and not external_adaptation_allowed():
+            raise ExternalLLMDisabledError(
+                f"Envio do agente {agente!r} para provedor de IA externo ({resolved_provider!r}) "
+                "está desativado pela política de privacidade deste servidor "
+                "(IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false). Use 'ollama', 'extractive' ou habilite a variável "
+                "com ciência institucional."
+            )
     return HybridLLMClient(
         provider=provider,
         model=model,

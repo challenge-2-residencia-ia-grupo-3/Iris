@@ -466,6 +466,37 @@ class TestAgentsFastApiRoute(unittest.TestCase):
             priv_off_json = priv_off.json()
             self.assertFalse(priv_off_json["external_adaptation_allowed"])
             self.assertFalse(priv_off_json["auto_uses_external_llm"])
+            aviso_ext = priv_off_json["aviso_docente_externo"]
+            self.assertIn("texto de apoio", aviso_ext)
+            self.assertIn("travas", aviso_ext)
+            self.assertIn("disciplina", aviso_ext)
+            self.assertIn("ano escolar", aviso_ext)
+            self.assertIn("cabeçalho", aviso_ext)
+            self.assertNotIn("apenas do enunciado", aviso_ext)
+            dados_ext = " ".join(priv_off_json["dados_enviados_quando_externo"])
+            self.assertIn("cabeçalho", dados_ext)
+            self.assertIn("minuta anterior", dados_ext)
+
+        # Mesmo com IRIS_LLM_PROVIDER=anthropic/groq no ambiente e flag false, privacy-status e health permanecem coerentes
+        with patch.dict(
+            os.environ,
+            {
+                "IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM": "false",
+                "IRIS_LLM_PROVIDER": "anthropic",
+                "IRIS_LLM_PROVIDER_ADAPTADOR": "anthropic",
+            },
+        ):
+            priv_forced = self.client.get("/api/v1/agents/privacy-status")
+            self.assertEqual(priv_forced.status_code, 200)
+            priv_forced_json = priv_forced.json()
+            self.assertFalse(priv_forced_json["external_adaptation_allowed"])
+            self.assertFalse(priv_forced_json["auto_uses_external_llm"])
+            for prov in priv_forced_json["default_providers_by_agent"].values():
+                self.assertNotIn(prov, {"anthropic", "groq"})
+
+            health_off = self.client.get("/api/v1/health")
+            self.assertEqual(health_off.status_code, 200)
+            self.assertFalse(health_off.json()["external_adaptation_allowed"])
 
         with patch.dict(
             os.environ,
@@ -482,6 +513,10 @@ class TestAgentsFastApiRoute(unittest.TestCase):
             self.assertTrue(priv_on_json["external_adaptation_allowed"])
             self.assertTrue(priv_on_json["auto_uses_external_llm"])
             self.assertEqual(priv_on_json["default_providers_by_agent"]["adaptador"], "anthropic")
+
+            health_on = self.client.get("/api/v1/health")
+            self.assertEqual(health_on.status_code, 200)
+            self.assertTrue(health_on.json()["external_adaptation_allowed"])
 
 
 if __name__ == "__main__":

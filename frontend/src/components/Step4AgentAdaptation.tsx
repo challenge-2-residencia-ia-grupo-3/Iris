@@ -59,16 +59,20 @@ const PROVIDER_LABELS: Record<AgentProviderOption, string> = {
 const EXTERNAL_PROVIDERS = new Set<AgentProviderOption>(["anthropic", "groq"]);
 
 const DEFAULT_AVISO_EXTERNO =
-  "Processamento com IA externa (Anthropic Claude): para melhorar a qualidade da adaptação, esta escola " +
-  "habilitou o envio apenas do enunciado da questão (após remoção automática de nomes, CPFs, telefones e escolas), " +
-  "da característica funcional selecionada e do nível de apoio (1 a 3). Nunca são enviados nome do estudante, " +
-  "matrícula, laudo clínico ou código do Perfil Portátil. O Íris não grava prompts nem questões nos logs. " +
-  "Não digite nomes de alunos no texto ou nas travas manuais. Para manter 100% local, escolha Modelo Local (Ollama) " +
-  "ou Modo Determinístico.";
+  "Processamento com IA externa (Anthropic Claude): esta escola habilitou o envio do enunciado, " +
+  "do texto de apoio, das travas, da disciplina, do ano escolar, da característica funcional selecionada " +
+  "e do nível de apoio. CPF, telefone, e-mail e matrícula são trocados por marcadores; nome e escola só " +
+  'são removidos quando vêm em cabeçalho ("Nome:", "Aluno:", "Escola:"). Confira o texto antes de enviar ' +
+  "e não digite nomes de alunos. O Íris não grava prompts nem questões nos logs. Para manter 100% local, " +
+  "escolha Modelo Local (Ollama) ou Modo Determinístico.";
 
 const DEFAULT_AVISO_LOCAL =
   "Processamento 100% local (Privacidade por Padrão): nenhum enunciado ou característica funcional sai desta " +
   "máquina. O envio a provedores externos está desativado nas configurações deste servidor.";
+
+const DEFAULT_AVISO_DESCONHECIDO =
+  "Não foi possível confirmar a política de privacidade deste servidor. Para garantir processamento local, " +
+  "escolha Modelo Local (Ollama) ou Modo Determinístico.";
 
 interface Step4AgentAdaptationProps {
   teacherEmail?: string;
@@ -168,6 +172,8 @@ export function Step4AgentAdaptation({
     !externalDisabledByPolicy &&
     (EXTERNAL_PROVIDERS.has(provider) ||
       (provider === "auto" && Boolean(privacyStatus?.auto_uses_external_llm)));
+  const privacyPolicyUnknown =
+    privacyStatus === null && !willUseExternal && provider !== "ollama" && provider !== "extractive";
 
   const catalogMap = new Map<string, CharacteristicItem>(
     FALLBACK_OFFICIAL_CATALOG.caracteristicas.map((c) => [c.id_caracteristica, c])
@@ -385,13 +391,15 @@ export function Step4AgentAdaptation({
               role="note"
               data-testid="aviso-privacidade-llm"
               className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs leading-relaxed ${
-                willUseExternal
+                willUseExternal || privacyPolicyUnknown
                   ? "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/60 text-amber-950 dark:text-amber-100"
                   : "bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-100"
               }`}
             >
               {willUseExternal ? (
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+              ) : privacyPolicyUnknown ? (
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
               ) : (
                 <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
               )}
@@ -402,7 +410,9 @@ export function Step4AgentAdaptation({
                   ? privacyStatus?.aviso_docente_local || DEFAULT_AVISO_LOCAL
                   : provider === "ollama" || provider === "extractive"
                   ? "Processamento 100% local selecionado: nenhum enunciado ou característica funcional sai desta máquina."
-                  : privacyStatus?.aviso_docente_local || DEFAULT_AVISO_LOCAL}
+                  : privacyStatus === null
+                  ? DEFAULT_AVISO_DESCONHECIDO
+                  : privacyStatus.aviso_docente_local || DEFAULT_AVISO_LOCAL}
               </span>
             </div>
 

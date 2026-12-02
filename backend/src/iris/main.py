@@ -101,14 +101,18 @@ def get_health_status() -> dict[str, Any]:
     settings = get_settings()
     active_model = settings.llm_model
     try:
-        from iris.core.llm_client import get_llm_client
+        from iris.core.llm_client import external_adaptation_allowed, get_llm_client
 
         client = get_llm_client()
         llm_info = client.status()
         if llm_info.get("primary_available"):
             active_model = _resolve_active_model(client, settings.llm_model)
+        external_allowed = external_adaptation_allowed()
     except Exception:
+        from iris.core.llm_client import external_adaptation_allowed
+
         llm_info = {"ollama_online": False}
+        external_allowed = external_adaptation_allowed()
 
     vector_online = _is_pgvector_online(settings.rag_pg_dsn) if settings.rag_banco == "pgvector" else False
     vector_deps_ready, vector_deps_missing = _check_dense_rag_dependencies()
@@ -139,7 +143,7 @@ def get_health_status() -> dict[str, Any]:
         "available_search_methods": available_methods,
         "sonnet_judge_ready": sonnet_ready,
         "sonnet_judge_model": settings.judge_model,
-        "external_adaptation_allowed": settings.allow_external_adaptation_llm,
+        "external_adaptation_allowed": external_allowed,
         "total_chunks": _count_local_chunks(),
     }
 
