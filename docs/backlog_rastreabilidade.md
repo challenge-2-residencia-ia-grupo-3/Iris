@@ -70,24 +70,24 @@ Este documento consolida a hierarquia completa do backlog do projeto **Íris** (
 | `#45` | **História 4.2.5** | Curadoria e estruturação do dataset Golden Benchmark de questões escolares (Fundamental II e Médio) | Épico 4.2 / Tema 4 | **RF-08**, **RF-10**, **RNF-04**, **RNF-05** | **História 4.2.1** (`#39`) | `priority: must` | `scope: infra-eval`, `scope: rag` | `CLOSED` | `iancostag`, `Madu030` |
 | `#126` | **História 4.3.1** | Histórico sanitizado de atividades por conta docente no PostgreSQL (Login local + Google OAuth e Gate Anti-PII) | Épico 4.1 / Tema 4 | **RF-16**, **RNF-01**, **RNF-02**, **RNF-03** | **História 2.2.2** (`#22`), **História 4.1.2** (`#35`) | `priority: should` | `scope: api`, `scope: front-web`, `scope: privacy-lgpd`, `documentation` | `CLOSED` | `iancostag` |
 
-#### 2.1.1. Issues Técnicas, Decisões Arquiteturais e Fechamento do Challenge 2 (Abertas)
+#### 2.1.1. Issues Técnicas, Decisões Arquiteturais e Fechamento do Challenge 2
 
 | Issue GitHub | Título / Foco | Requisitos / Referências | Prioridade | Escopo Técnico | Status (GitHub) | Responsável |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- |
 | `#86` | Qualidade do RAG: pontos fracos medidos e plano de melhoria | **RF-10**, **RNF-06**, `#16`, `#18` | `priority: should` | `scope: rag`, `scope: infra-eval` | `OPEN` | `matheushpr94` |
-| `#106` | Adaptador com modelo por API: envio do perfil do aluno e decisão LGPD | **RNF-01**, **RNF-02**, `#18`, `#37` | `priority: must` | `scope: agents`, `scope: privacy-lgpd` | `OPEN` | `iancostag` |
+| `#106` | Adaptador com modelo por API: envio do perfil do aluno e decisão LGPD (**ADR-11**) | **RNF-01**, **RNF-02**, `#18`, `#37`, `ADR-11` | `priority: must` | `scope: agents`, `scope: privacy-lgpd` | `OPEN` | `iancostag` |
 | `#108` | Avaliação: conferência humana das medidas de qualidade ("Juízes x pessoas") | **RNF-06**, `#40`, `#86` | `priority: should` | `scope: infra-eval` | `OPEN` | `matheushpr94`, `Madu030` |
 | `#111` | Catálogo: três características com mesma forma de adaptação no Auditor | **RF-04**, **RF-12**, `#18`, `#19`, `#39` | `priority: should` | `scope: agents` | `OPEN` | `Madu030` |
-| `#116` | Orquestração dos agentes em LangGraph: decisão arquitetural | **RF-11**, **RNF-01**, `#15`, `#18` | `priority: could` | `scope: agents` | `OPEN` | `iancostag` |
+| `#116` | Orquestração dos agentes em LangGraph: decisão arquitetural (ADR-12 — manter sequencial no MVP) | **RF-11**, **RNF-01**, `#15`, `#18` | `priority: could` | `scope: agents` | `CLOSED` | `iancostag` |
 | `#133` | Adaptador: exemplos aprovados no lugar da orientação do RAG | **RF-10**, **RF-11**, `#86`, `#108` | `priority: should` | `scope: agents`, `scope: infra-eval` | `OPEN` | `matheushpr94` |
-| `#148` | Semana 7: Coleta Final de Métricas Objetivas, Relatório Final (PDF/MkDocs) e Apresentação | **RNF-04** a **RNF-08**, Roadmap S7 | `priority: must` | `scope: infra-eval`, `documentation` | `OPEN` | *A definir* |
-| `#149` | Auditoria WCAG 2.1 AA (`axe-core`/Lighthouse >= 95) e Responsividade nas Etapas 1–5 + `/historico` | **RNF-09** | `priority: must` | `scope: front-web`, `scope: infra-eval`, `accessibility` | `OPEN` | *A definir* |
-| `#150` | Validação de Latência (RNF-07) e Orçamento de Tokens (RNF-08) em Provas de 5 Questões | **RNF-07**, **RNF-08** | `priority: should` | `scope: agents`, `scope: infra-eval` | `OPEN` | *A definir* |
-| `#151` | Release do MVP (`dev -> main`), Atualização de Docs Finais e Empacotamento Reproduzível de Demo | **RNF-11**, Docs Finais | `priority: must` | `scope: infra-eval`, `documentation` | `OPEN` | *A definir* |
-| `#152` | Integração de Textos Corridos (`ProseStructure`) no Fluxo Web (Etapas 1–5) | **RF-02**, `#53` | `priority: should` | `scope: front-web`, `scope: api` | `OPEN` | *A definir* |
-| `#153` | Refinamento do OCR e Análise Visual (Itens Adiados do PR `#142`) | **RF-03**, `#6` | `priority: should` | `scope: api`, `scope: agents` | `OPEN` | *A definir* |
-| `#154` | Validação de Usabilidade Docente (`< 3 min`), Cobertura E2E Multimodal e Higiene de Rotas | **RNF-10**, `#6`, `#10`, `#30`, `#31` | `priority: could` | `scope: front-web`, `scope: infra-eval` | `OPEN` | *A definir* |
-| `#156` | Observabilidade Acionável do RAG (Funil 4 Gavetas, Clareza RAGAS, Trace Zero-PII) e Calibragem (Tags + Gate de Recusa) | **RF-10**, **RNF-01**, **RNF-02**, **RNF-06**, `#86`, `#108` | `priority: should` | `scope: rag`, `scope: infra-eval`, `scope: agents` | `OPEN` | `iancostag` |
+| `#148` | Semana 7: Coleta Final de Métricas Objetivas, Relatório Final (PDF/MkDocs) e Apresentação | **RNF-04** a **RNF-08**, Roadmap S7 | `priority: must` | `scope: infra-eval`, `documentation` | `OPEN` | `Madu030`, `matheushpr94` |
+| `#149` | Auditoria WCAG 2.1 AA (`axe-core`/Lighthouse >= 95) e Responsividade nas Etapas 1–5 + `/historico` | **RNF-09** | `priority: must` | `scope: front-web`, `scope: infra-eval`, `accessibility` | `OPEN` | `ySamantha` |
+| `#150` | Validação de Latência (RNF-07) e Orçamento de Tokens (RNF-08) em Provas de 5 Questões | **RNF-07**, **RNF-08** | `priority: should` | `scope: agents`, `scope: infra-eval` | `OPEN` | `Madu030` |
+| `#151` | Release do MVP (`dev -> main`), Atualização de Docs Finais e Empacotamento Reproduzível de Demo | **RNF-11**, Docs Finais | `priority: must` | `scope: infra-eval`, `documentation` | `OPEN` | `iancostag` |
+| `#152` | Integração de Textos Corridos (`ProseStructure`) no Fluxo Web (Etapas 1–5) | **RF-02**, `#53` | `priority: should` | `scope: front-web`, `scope: api` | `OPEN` | `ySamantha` |
+| `#153` | Refinamento do OCR e Análise Visual (Itens Adiados do PR `#142`) | **RF-03**, `#6` | `priority: should` | `scope: api`, `scope: agents` | `OPEN` | `sarahgleice` |
+| `#154` | Validação de Usabilidade Docente (`< 3 min`), Cobertura E2E Multimodal e Higiene de Rotas | **RNF-10**, `#6`, `#10`, `#30`, `#31` | `priority: could` | `scope: front-web`, `scope: infra-eval` | `OPEN` | `sarahgleice` |
+| `#156` | Observabilidade Acionável do RAG (Funil 4 Gavetas, Clareza RAGAS, Trace Zero-PII) e Calibragem (Tags + Gate de Recusa) | **RF-10**, **RNF-01**, **RNF-02**, **RNF-06**, `#86`, `#108` | `priority: should` | `scope: rag`, `scope: infra-eval`, `scope: agents` | `CLOSED` | `iancostag` |
 
 ---
 

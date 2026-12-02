@@ -74,7 +74,7 @@ graph LR
 
   <div class="iris-card">
     <h4><a href="requisitos_funcionais/">Requisitos Funcionais</a></h4>
-    <p>Especificação detalhada dos 15 Requisitos Funcionais (RF-01 a RF-15), organizados em 5 módulos estruturados de engenharia.</p>
+    <p>Especificação detalhada dos 16 Requisitos Funcionais (RF-01 a RF-16), organizados em 5 módulos estruturados de engenharia.</p>
   </div>
 
   <div class="iris-card">
@@ -84,7 +84,27 @@ graph LR
 
   <div class="iris-card">
     <h4><a href="arquitetura/">Arquitetura & Decisões</a></h4>
-    <p>Detalhamento da arquitetura stateless, pipeline multiagentes, fluxo RAG e schema do Perfil Pedagógico Portátil.</p>
+    <p>Detalhamento da arquitetura stateless, pipeline multiagentes, fluxo RAG, histórico docente isolado (ADR-10) e governança LGPD (ADR-11/12).</p>
+  </div>
+
+  <div class="iris-card">
+    <h4><a href="sistema_multiagentes/">Sistema Multiagentes</a></h4>
+    <p>Colaboração dos 4 agentes especializados (Extrator, Estrategista RAG, Adaptador e Auditor) com ciclo de auto-correção.</p>
+  </div>
+
+  <div class="iris-card">
+    <h4><a href="perfil_pedagogico/">Perfil Pedagógico Portátil</a></h4>
+    <p>Continuidade pedagógica local em JSON/PDF com identificador anônimo aleatório e bloqueio de dados clínicos.</p>
+  </div>
+
+  <div class="iris-card">
+    <h4><a href="audio_observacao/">Observação por Voz</a></h4>
+    <p>Transcrição local em memória com <code>faster-whisper</code> e sugestão determinística de características funcionais na Etapa 2.</p>
+  </div>
+
+  <div class="iris-card">
+    <h4><a href="roteiro_testes/">Roteiro de Testes & Demo</a></h4>
+    <p>Guia ponta a ponta de validação automatizada, testes manuais das Etapas 1–5, modo offline e empacotamento Docker.</p>
   </div>
 
   <div class="iris-card">

@@ -500,10 +500,25 @@ describe("Etapas 4 e 5: Adaptação multiagentes e revisão HITL de textos corri
       ],
     };
 
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => mockStep4Response,
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes("/api/v1/agents/privacy-status")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            external_llm_allowed: false,
+            active_provider: "extractive",
+            active_provider_is_external: false,
+            aviso_docente_local: "Processamento local ativo.",
+            aviso_docente_externo: "",
+          }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => mockStep4Response,
+      });
     });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -530,8 +545,11 @@ describe("Etapas 4 e 5: Adaptação multiagentes e revisão HITL de textos corri
       expect(screen.getByText(/Bloco 1 · 1\. Introdução/)).toBeTruthy();
     });
 
-    const [, init] = fetchMock.mock.calls[0];
-    const sentBody = JSON.parse(String(init.body));
+    const adaptCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/agents/adapt")
+    );
+    expect(adaptCall).toBeTruthy();
+    const sentBody = JSON.parse(String(adaptCall![1].body));
     expect(sentBody.content_mode).toBe("prose");
     expect(sentBody.titulo).toBe("O Ciclo da Água na Natureza");
   });
@@ -724,27 +742,42 @@ describe("Etapas 4 e 5: Adaptação multiagentes e revisão HITL de textos corri
       proseStructure: null,
     });
 
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        status: "success",
-        titulo: "O Ciclo da Água na Natureza",
-        content_mode: "prose",
-        prose_structure: MOCK_PROSE_STRUCTURE,
-        provider: "extractive",
-        model: "deterministic-fallback",
-        nivel: 2,
-        selected_ids: ["sobrecarga_memoria_trabalho_comandos_multiplos"],
-        pii_substituicoes: 0,
-        total_questoes: 0,
-        aprovadas_auditor: 0,
-        requerem_revisao_humana: 0,
-        total_ms: 10,
-        total_tokens: 0,
-        etapa5_entrada: { titulo: "O Ciclo da Água na Natureza", content_mode: "prose", questoes: [] },
-        questoes_trace: [],
-      }),
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes("/api/v1/agents/privacy-status")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            external_llm_allowed: false,
+            active_provider: "extractive",
+            active_provider_is_external: false,
+            aviso_docente_local: "Processamento local ativo.",
+            aviso_docente_externo: "",
+          }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: "success",
+          titulo: "O Ciclo da Água na Natureza",
+          content_mode: "prose",
+          prose_structure: MOCK_PROSE_STRUCTURE,
+          provider: "extractive",
+          model: "deterministic-fallback",
+          nivel: 2,
+          selected_ids: ["sobrecarga_memoria_trabalho_comandos_multiplos"],
+          pii_substituicoes: 0,
+          total_questoes: 0,
+          aprovadas_auditor: 0,
+          requerem_revisao_humana: 0,
+          total_ms: 10,
+          total_tokens: 0,
+          etapa5_entrada: { titulo: "O Ciclo da Água na Natureza", content_mode: "prose", questoes: [] },
+          questoes_trace: [],
+        }),
+      });
     });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -757,11 +790,16 @@ describe("Etapas 4 e 5: Adaptação multiagentes e revisão HITL de textos corri
     fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(
+        fetchMock.mock.calls.some(([url]) => String(url).includes("/api/v1/agents/adapt"))
+      ).toBe(true);
     });
 
-    const [, init] = fetchMock.mock.calls[0];
-    const sentBody = JSON.parse(String(init.body));
+    const adaptCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/agents/adapt")
+    );
+    expect(adaptCall).toBeTruthy();
+    const sentBody = JSON.parse(String(adaptCall![1].body));
     expect(sentBody.content_mode).toBe("prose");
     expect(sentBody.titulo).toBeUndefined();
   });

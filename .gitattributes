@@ -1,0 +1,4 @@
+
+# Respostas das pessoas na tela "Juízes x pessoas" (#108): arquivos que só crescem; colegas rotulando em paralelo
+# ficam com as linhas dos dois, sem conflito de merge.
+rag/iris-rag/bancada/calibracao/rotulos-humanos-*.jsonl merge=union

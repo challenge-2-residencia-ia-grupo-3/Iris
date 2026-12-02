@@ -131,7 +131,7 @@ afterEach(() => {
 });
 
 describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação e Acessibilidade)", () => {
-  it("posiciona a marca d'água sem bolinha no lado roxo e a logo oficial no lado claro, sem duplicação", () => {
+  it("posiciona a logo oficial no lado claro e mantém o lado roxo limpo, sem duplicação", () => {
     const { container } = renderHome();
 
     const asideRoxo = container.querySelector("aside");
@@ -139,8 +139,7 @@ describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação 
     expect(asideRoxo).toBeTruthy();
     expect(mainClaro).toBeTruthy();
 
-    const marcaDagua = screen.getByTestId("marca-dagua-lado-roxo");
-    expect(asideRoxo?.contains(marcaDagua)).toBe(true);
+    expect(screen.queryByTestId("marca-dagua-lado-roxo")).toBeNull();
     expect(within(asideRoxo as HTMLElement).queryByText("Íris")).toBeNull();
 
     const logoClaro = screen.getByTestId("logo-lado-claro");

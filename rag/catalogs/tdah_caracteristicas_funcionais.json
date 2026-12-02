@@ -42,10 +42,11 @@
           "rotulo": "Adaptação Moderada — Decomposição em Checklist de Etapas",
           "objetivo_andaime": "Externalizar a carga da memória de trabalho convertendo comandos encadeados em uma lista sequencial verificável.",
           "acoes_permitidas": [
-            "Separar cada comando conjugado em um item numerado ou caixa de seleção ([ ]) independente.",
+            "Separar cada comando conjugado em um item numerado com caixa de seleção ([ ]) independente, NO ENUNCIADO. Marca própria desta característica: a lista de caixas [ ] com um verbo de comando por item.",
             "Destacar o verbo de comando no início de cada etapa da lista."
           ],
           "restricoes_escopo": [
+            "Não alterar a área de resposta: não criar campos rotulados (\"Parte A\", \"Para começar\") nem quadros de dados.",
             "Proibido responder a qualquer etapa ou sugerir a fórmula/inferência exigida pela trava curricular.",
             "Proibido reduzir o número de comandos avaliados na questão."
           ]
@@ -115,10 +116,11 @@
           "rotulo": "Adaptação Moderada — Quadro de Registro de Dados pelo Estudante",
           "objetivo_andaime": "Oferecer espaço estruturado em branco para que o próprio estudante anote os dados antes de operar sobre eles.",
           "acoes_permitidas": [
-            "Inserir caixa estruturada de apoio ('Dados identificados no texto: ___ / O que a questão pede: ___') para preenchimento autônomo pelo aluno.",
+            "Inserir, separado do enunciado, um quadro \"Dados identificados no texto: ___ / O que a questão pede: ___\" para o próprio aluno preencher. Marca própria desta característica: o quadro de dados.",
             "Destacar os dados no texto-base."
           ],
           "restricoes_escopo": [
+            "Não numerar os comandos nem dividir a resposta em partes rotuladas.",
             "Proibido entregar o quadro de dados já preenchido se a identificação das variáveis fizer parte da habilidade avaliada.",
             "Proibido indicar qual operação matemática ou regra aplicar."
           ]
@@ -422,10 +424,11 @@
           "rotulo": "Adaptação Moderada — Particionamento do Espaço de Resposta por Tópico",
           "objetivo_andaime": "Substituir o bloco único de linhas em branco por campos rotulados correspondentes a cada parte da resposta discursiva.",
           "acoes_permitidas": [
-            "Dividir as linhas de resposta em subcampos rotulados neutros (ex.: 'Parte A — O que aconteceu:' / 'Parte B — Por que aconteceu:').",
+            "Dividir as linhas de resposta em subcampos rotulados neutros (ex.: \"Parte A — O que aconteceu:\" / \"Parte B — Por que aconteceu:\"), NA ÁREA DE RESPOSTA. Marca própria desta característica: os rótulos \"Parte A / Parte B\" sobre linhas em branco.",
             "Fornecer caixa de palavras-chave do próprio enunciado para o aluno lembrar de utilizá-las."
           ],
           "restricoes_escopo": [
+            "Deixar o enunciado exatamente como está: sem lista numerada, sem caixas de seleção ([ ]) e sem campo de ancoragem.",
             "Proibido incluir na caixa de palavras termos que não estejam no enunciado original se isso revelar a resposta.",
             "Proibido redigir o conteúdo pelo estudante."
           ]
@@ -641,10 +644,11 @@
           "rotulo": "Adaptação Moderada — Estruturação do Primeiro Passo e Campos de Partida",
           "objetivo_andaime": "Substituir o vazio inicial da resposta por um campo de aquecimento estruturado.",
           "acoes_permitidas": [
-            "Dividir a área de resposta iniciando por um campo objetivo de ancoragem ('1. Elemento observado no texto/figura: ___').",
+            "Acrescentar UM único campo de ancoragem ANTES das linhas de resposta, no formato \"Para começar: ___\". Marca própria desta característica: o campo \"Para começar\", um só, sem numeração.",
             "Destacar o verbo de comando inicial."
           ],
           "restricoes_escopo": [
+            "Não numerar, não dividir a resposta em partes rotuladas e não listar os comandos em etapas ou caixas ([ ]).",
             "Proibido preencher o campo pelo aluno.",
             "Proibido eliminar a exigência de justificativa ou cálculo."
           ]

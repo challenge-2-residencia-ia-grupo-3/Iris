@@ -214,7 +214,7 @@ export function ProseStructurePreview({
               type="button"
               disabled={isLoading}
               onClick={onRefresh}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold bg-white dark:bg-[#160A30] border border-[#335C67]/25 dark:border-white/15 text-[#0D0221] dark:text-white hover:border-[#E35336] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold bg-white dark:bg-[#160A30] border border-[#335C67]/25 dark:border-white/15 text-[#0D0221] dark:text-white hover:border-[#E35336] disabled:opacity-50 transition-colors"
             >
               {isLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function ProseStructurePreview({
             aria-expanded={expanded}
             aria-controls={contentId}
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold bg-white dark:bg-[#160A30] border border-[#335C67]/25 dark:border-white/15 text-[#0D0221] dark:text-white hover:border-[#335C67] transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold bg-white dark:bg-[#160A30] border border-[#335C67]/25 dark:border-white/15 text-[#0D0221] dark:text-white hover:border-[#335C67] transition-colors"
           >
             <span>{expanded ? "Recolher" : "Expandir"}</span>
             {expanded ? (
@@ -264,7 +264,7 @@ export function ProseStructurePreview({
             <button
               type="button"
               onClick={onRefresh}
-              className="px-2.5 py-1 rounded-lg font-bold bg-white dark:bg-white/10 border border-red-300 dark:border-red-700 text-red-900 dark:text-red-100"
+              className="px-3 py-2 min-h-[44px] rounded-lg font-bold bg-white dark:bg-white/10 border border-red-300 dark:border-red-700 text-red-900 dark:text-red-100"
             >
               Tentar novamente
             </button>
