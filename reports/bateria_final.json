@@ -1,0 +1,203 @@
+{
+  "gerado_em_utc": "2026-12-02T19:23:53+00:00",
+  "metricas": [
+    {
+      "rnf": "RNF-04",
+      "titulo": "Retenção de conceitos-chave (TRCC ≥ 95%)",
+      "status": "CONFORME",
+      "origem": "reexecutado",
+      "comando": "python -m iris.eval.isolamento_escopo",
+      "escopo": "Saída de reserva do Adaptador (regras, sem modelo), 30 questões do Golden Benchmark × 3 níveis, trava do gabarito.",
+      "ressalva": "Vale para o texto entregue, que cai na saída de reserva quando o Auditor reprova o texto do modelo. Não mede o texto bruto do modelo gerador, que passou no escopo em poucas saídas (ver abaixo).",
+      "por_nivel": {
+        "1": {
+          "saidas": 30,
+          "trcc_ok": 30,
+          "trcc_medio": 1.0
+        },
+        "2": {
+          "saidas": 30,
+          "trcc_ok": 30,
+          "trcc_medio": 1.0
+        },
+        "3": {
+          "saidas": 30,
+          "trcc_ok": 30,
+          "trcc_medio": 1.0
+        }
+      },
+      "com_modelo": {
+        "modelo": "llama3.1:8b",
+        "chamadas": 90,
+        "saida_de_reserva_total": 55,
+        "desfechos_por_nivel": {
+          "1": {
+            "aprovada e adaptou": 27,
+            "aprovada sem adaptar": 1,
+            "reprovada no escopo": 2,
+            "falha do modelo": 0
+          },
+          "2": {
+            "aprovada e adaptou": 7,
+            "aprovada sem adaptar": 0,
+            "reprovada no escopo": 23,
+            "falha do modelo": 0
+          },
+          "3": {
+            "aprovada e adaptou": 0,
+            "aprovada sem adaptar": 0,
+            "reprovada no escopo": 30,
+            "falha do modelo": 0
+          }
+        }
+      },
+      "prova_5_questoes": null,
+      "limitacoes": [
+        "O TRCC acima é do texto de reserva (regras), que mantém todas as palavras do original por construção; com o modelo `llama3.1:8b` o escopo reprovou boa parte das saídas e a reserva entregou o texto (ver `com_modelo`). A garantia de entrega vem do Auditor fail-closed, não do modelo gerador.",
+        "A trava curricular do gabarito foi marcada pela equipe; não há conferência de especialista externo."
+      ]
+    },
+    {
+      "rnf": "RNF-05",
+      "titulo": "Complexidade sintática (Flesch PT-BR; redução do ASL nos Níveis 2 e 3)",
+      "status": "CONFORME",
+      "origem": "reexecutado",
+      "comando": "python -m iris.eval.bateria_final",
+      "ressalva": "Vale para a saída de reserva (regras), não para o texto do modelo gerador; e é medida de forma, não de compreensão.",
+      "escopo": "Questões adaptadas pela saída de reserva (regras) nos Níveis 2 e 3, só as que o Adaptador alterou; diferença emparelhada (adaptado − original), IC 95% por bootstrap (2000 reamostras, semente 20261202).",
+      "por_nivel": {
+        "2": {
+          "pares": 17,
+          "delta_asl": {
+            "media": -5.5,
+            "ic95": [
+              -6.92,
+              -4.09
+            ]
+          },
+          "delta_flesch": {
+            "media": 2.08,
+            "ic95": [
+              -0.82,
+              6.11
+            ]
+          },
+          "asl_reduz": true
+        },
+        "3": {
+          "pares": 17,
+          "delta_asl": {
+            "media": -8.36,
+            "ic95": [
+              -9.51,
+              -7.2
+            ]
+          },
+          "delta_flesch": {
+            "media": 11.48,
+            "ic95": [
+              7.45,
+              16.1
+            ]
+          },
+          "asl_reduz": true
+        }
+      },
+      "limitacoes": [
+        "Mede o texto de regras, não o do modelo gerador. O separador de frases conta cada etapa listada como uma frase, o que reduz o ASL pela forma da lista; a medida diz que a lista é mais curta por frase, não que o aluno entende melhor (isso exigiria teste com estudantes).",
+        "'Estatisticamente significativa' aqui é: o IC 95% do ΔASL exclui o zero. Sem teste com leitores reais."
+      ]
+    },
+    {
+      "rnf": "RNF-06",
+      "titulo": "Qualidade do RAG (Faithfulness ≥ 0,90; Context Precision ≥ 0,85; Answer Relevancy ≥ 0,88)",
+      "status": "NAO_CONFORME",
+      "origem": "relatorio",
+      "comando": "python -m iris.eval.fidelidade_frases ; python -m iris.eval.precisao_contexto (os veredictos dos juízes estão versionados; não foram re-executados nesta bateria)",
+      "escopo": "Fidelidade por frase com juízes de IA (dois Claude Sonnet e o Codex, Opus nas frases divididas), sem conferência humana; precisão de contexto por identificador contra um gabarito marcado por modelo.",
+      "blocos": {
+        "fidelidade": {
+          "meta": 0.9,
+          "geradores": {
+            "haiku": {
+              "media": 0.905,
+              "ic95": [
+                0.858,
+                0.947
+              ],
+              "respostas": 38,
+              "leitura": "não se distingue da meta"
+            },
+            "opus": {
+              "media": 0.95,
+              "ic95": [
+                0.922,
+                0.978
+              ],
+              "respostas": 35,
+              "leitura": "atinge a meta"
+            }
+          }
+        },
+        "precisao_contexto": {
+          "meta": 0.85,
+          "metodos": {
+            "bm25": {
+              "precisao_ragas": 0.147,
+              "ic95": [
+                0.089,
+                0.221
+              ],
+              "teto_no_gabarito": 0.821
+            },
+            "qwen3+rerank50": {
+              "precisao_ragas": 0.326,
+              "ic95": [
+                0.258,
+                0.395
+              ],
+              "teto_no_gabarito": 0.821
+            }
+          }
+        },
+        "answer_relevancy": {
+          "meta": 0.88,
+          "status": "NAO_MEDIDO"
+        }
+      },
+      "limitacoes": [
+        "Answer Relevancy não tem medição no repositório.",
+        "A precisão de contexto usa gabarito marcado por modelo e tem teto de 0,82; o melhor método medido (`qwen3+rerank50`) fica abaixo de 0,85 mesmo no teto, então a meta não é alcançável com este gabarito.",
+        "Fidelidade: o IC 95% de um dos geradores inclui a meta; não dá para afirmar que ela foi atingida."
+      ]
+    },
+    {
+      "rnf": "RNF-07",
+      "titulo": "Latência da prova (15 s / 40 s)",
+      "origem": "relatorio",
+      "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2",
+      "status": "NAO_MEDIDO",
+      "limitacoes": [
+        "Nenhum relatório de prova de 5 questões com modelo em reports/."
+      ]
+    },
+    {
+      "rnf": "RNF-08",
+      "titulo": "Tokens por ciclo de 5 questões (8.000)",
+      "origem": "relatorio",
+      "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2",
+      "status": "NAO_MEDIDO",
+      "limitacoes": [
+        "Nenhum relatório de prova de 5 questões com modelo em reports/."
+      ]
+    }
+  ],
+  "ancora_humana": {
+    "avaliadas": 0,
+    "total_amostra": 86,
+    "pessoas": 0,
+    "minimo": 20,
+    "concordancia_calculada": false,
+    "juizes": {}
+  }
+}
