@@ -1,0 +1,3217 @@
+{
+  "resumo": {
+    "gerado_em_utc": "2026-12-02T17:49:20+00:00",
+    "prova": "prova_padrao_5_questoes_v1.txt",
+    "questoes_por_prova": [
+      5
+    ],
+    "palavras_da_prova": 146,
+    "dentro_do_escopo_do_rnf07": true,
+    "provedor": "eco",
+    "modelo": "eco-stub-deterministico",
+    "repeticoes_por_nivel": 20,
+    "aquecimento": 0,
+    "com_modelo": false,
+    "por_nivel": {
+      "1": {
+        "nivel": 1,
+        "repeticoes": 20,
+        "limite_ms": 15000.0,
+        "latencia_p50_ms": 429.64,
+        "latencia_p95_ms": 537.34,
+        "latencia_max_ms": 918.11,
+        "rnf07_p95_dentro": true,
+        "rnf07_max_dentro": true,
+        "tokens_p50": 13595.0,
+        "tokens_p95": 13595.0,
+        "tokens_max": 13595,
+        "limite_tokens": 8000,
+        "rnf08_max_dentro": false,
+        "por_agente": {
+          "extrator": {
+            "tokens_mediana": 1644.0,
+            "chamadas_mediana": 5.0
+          },
+          "estrategista": {
+            "tokens_mediana": 9718.0,
+            "chamadas_mediana": 5.0
+          },
+          "adaptador": {
+            "tokens_mediana": 0.0,
+            "chamadas_mediana": 0.0
+          },
+          "auditor": {
+            "tokens_mediana": 2233.0,
+            "chamadas_mediana": 5.0
+          }
+        },
+        "chamadas_modelo_mediana": 15.0,
+        "tokens_estimados_por_palavras": false,
+        "aprovadas_auditor_min": 5,
+        "revisao_humana_max": 0,
+        "tokens_orquestrador_sem_juiz_mediana": 11362.0,
+        "conclusivo": false
+      },
+      "2": {
+        "nivel": 2,
+        "repeticoes": 20,
+        "limite_ms": 40000.0,
+        "latencia_p50_ms": 449.86,
+        "latencia_p95_ms": 546.83,
+        "latencia_max_ms": 557.89,
+        "rnf07_p95_dentro": true,
+        "rnf07_max_dentro": true,
+        "tokens_p50": 13489.0,
+        "tokens_p95": 13489.0,
+        "tokens_max": 13489,
+        "limite_tokens": 8000,
+        "rnf08_max_dentro": false,
+        "por_agente": {
+          "extrator": {
+            "tokens_mediana": 1644.0,
+            "chamadas_mediana": 5.0
+          },
+          "estrategista": {
+            "tokens_mediana": 9981.0,
+            "chamadas_mediana": 5.0
+          },
+          "adaptador": {
+            "tokens_mediana": 0.0,
+            "chamadas_mediana": 0.0
+          },
+          "auditor": {
+            "tokens_mediana": 1864.0,
+            "chamadas_mediana": 4.0
+          }
+        },
+        "chamadas_modelo_mediana": 14.0,
+        "tokens_estimados_por_palavras": false,
+        "aprovadas_auditor_min": 5,
+        "revisao_humana_max": 0,
+        "tokens_orquestrador_sem_juiz_mediana": 11625.0,
+        "conclusivo": false
+      },
+      "3": {
+        "nivel": 3,
+        "repeticoes": 20,
+        "limite_ms": 40000.0,
+        "latencia_p50_ms": 495.35,
+        "latencia_p95_ms": 554.85,
+        "latencia_max_ms": 598.55,
+        "rnf07_p95_dentro": true,
+        "rnf07_max_dentro": true,
+        "tokens_p50": 13385.0,
+        "tokens_p95": 13385.0,
+        "tokens_max": 13385,
+        "limite_tokens": 8000,
+        "rnf08_max_dentro": false,
+        "por_agente": {
+          "extrator": {
+            "tokens_mediana": 1644.0,
+            "chamadas_mediana": 5.0
+          },
+          "estrategista": {
+            "tokens_mediana": 9801.0,
+            "chamadas_mediana": 5.0
+          },
+          "adaptador": {
+            "tokens_mediana": 0.0,
+            "chamadas_mediana": 0.0
+          },
+          "auditor": {
+            "tokens_mediana": 1940.0,
+            "chamadas_mediana": 4.0
+          }
+        },
+        "chamadas_modelo_mediana": 14.0,
+        "tokens_estimados_por_palavras": false,
+        "aprovadas_auditor_min": 5,
+        "revisao_humana_max": 0,
+        "tokens_orquestrador_sem_juiz_mediana": 11445.0,
+        "conclusivo": false
+      }
+    },
+    "sensibilidade_k_estrategista": [
+      {
+        "k": 5,
+        "tokens_estrategista": 9897
+      },
+      {
+        "k": 3,
+        "tokens_estrategista": 6541
+      },
+      {
+        "k": 2,
+        "tokens_estrategista": 5286
+      },
+      {
+        "k": 1,
+        "tokens_estrategista": 3496
+      }
+    ],
+    "veredito_rnf07": "NAO_CONCLUSIVO (provedor sem modelo: mede só o encanamento)",
+    "veredito_rnf08": "NAO_CONCLUSIVO (provedor sem modelo: mede só o encanamento)"
+  },
+  "medicoes": [
+    {
+      "nivel": 1,
+      "parede_ms": 918.11,
+      "orquestrador_ms": 914.8,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 1.1,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.31,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.29,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 440.41,
+      "orquestrador_ms": 437.75,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.74,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.07,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 395.45,
+      "orquestrador_ms": 393.18,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 2.54,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.13,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.36,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 422.77,
+      "orquestrador_ms": 420.53,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.64,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.21,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.26,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 333.42,
+      "orquestrador_ms": 331.32,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.62,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.05,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.24,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 456.07,
+      "orquestrador_ms": 453.91,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.81,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.18,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.3,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 382.35,
+      "orquestrador_ms": 379.9,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.66,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.25,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 414.83,
+      "orquestrador_ms": 412.42,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.6,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.07,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.24,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 444.71,
+      "orquestrador_ms": 442.29,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.78,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.37,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.33,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 516.64,
+      "orquestrador_ms": 513.94,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.73,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.41,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.32,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 453.18,
+      "orquestrador_ms": 450.69,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.86,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.29,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.37,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 466.82,
+      "orquestrador_ms": 464.3,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.73,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.33,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 419.54,
+      "orquestrador_ms": 416.8,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.79,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.58,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.29,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 436.51,
+      "orquestrador_ms": 433.47,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.74,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.31,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.35,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 517.3,
+      "orquestrador_ms": 514.2,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.78,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.4,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.33,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 379.32,
+      "orquestrador_ms": 374.78,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.66,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.09,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 485.5,
+      "orquestrador_ms": 482.86,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.69,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.22,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.29,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 370.91,
+      "orquestrador_ms": 368.51,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.63,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.03,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.27,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 404.52,
+      "orquestrador_ms": 402.2,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.67,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.05,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 1,
+      "parede_ms": 358.52,
+      "orquestrador_ms": 356.3,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11362,
+      "tokens_total_cadeia": 13595,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.6,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9598,
+          "completion_tokens": 120,
+          "ms_modelo": 1.1,
+          "estimados": 0,
+          "tokens": 9718
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 5,
+          "prompt_tokens": 2203,
+          "completion_tokens": 30,
+          "ms_modelo": 0.24,
+          "estimados": 0,
+          "tokens": 2233
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 434.06,
+      "orquestrador_ms": 431.84,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.62,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.16,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.21,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 386.68,
+      "orquestrador_ms": 384.17,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.7,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 3.23,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.21,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 449.8,
+      "orquestrador_ms": 447.23,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.72,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.17,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.24,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 398.66,
+      "orquestrador_ms": 396.13,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.75,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.2,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.23,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 546.25,
+      "orquestrador_ms": 543.83,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.9,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.33,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.31,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 376.03,
+      "orquestrador_ms": 373.72,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.69,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.08,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 423.37,
+      "orquestrador_ms": 420.94,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.65,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.11,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.23,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 406.02,
+      "orquestrador_ms": 403.29,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.66,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.16,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.21,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 517.27,
+      "orquestrador_ms": 514.04,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.74,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.4,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.27,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 449.91,
+      "orquestrador_ms": 447.17,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.84,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.43,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.26,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 525.47,
+      "orquestrador_ms": 522.71,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.69,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.11,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.24,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 413.17,
+      "orquestrador_ms": 410.42,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.65,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.4,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.24,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 521.82,
+      "orquestrador_ms": 519.2,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.8,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.46,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 496.33,
+      "orquestrador_ms": 493.63,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.84,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.6,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.31,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 557.89,
+      "orquestrador_ms": 554.78,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.82,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.5,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.29,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 405.14,
+      "orquestrador_ms": 402.39,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.72,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.31,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 492.2,
+      "orquestrador_ms": 489.75,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.77,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.23,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 407.34,
+      "orquestrador_ms": 404.78,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.73,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.32,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.27,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 521.87,
+      "orquestrador_ms": 519.19,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.75,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.21,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.27,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 2,
+      "parede_ms": 450.0,
+      "orquestrador_ms": 447.09,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11625,
+      "tokens_total_cadeia": 13489,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.77,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9861,
+          "completion_tokens": 120,
+          "ms_modelo": 1.45,
+          "estimados": 0,
+          "tokens": 9981
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1840,
+          "completion_tokens": 24,
+          "ms_modelo": 0.27,
+          "estimados": 0,
+          "tokens": 1864
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 440.99,
+      "orquestrador_ms": 438.44,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.72,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.34,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.34,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 511.8,
+      "orquestrador_ms": 509.21,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.67,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.45,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 422.98,
+      "orquestrador_ms": 420.43,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.75,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.41,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 485.06,
+      "orquestrador_ms": 482.42,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.7,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.39,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.31,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 433.48,
+      "orquestrador_ms": 430.9,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.81,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.36,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 495.25,
+      "orquestrador_ms": 492.71,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.76,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.23,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 508.87,
+      "orquestrador_ms": 505.55,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.84,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.67,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.33,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 545.44,
+      "orquestrador_ms": 541.96,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.81,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.36,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.26,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 495.45,
+      "orquestrador_ms": 492.99,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.84,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.45,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.8,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 552.55,
+      "orquestrador_ms": 549.99,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.82,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.55,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 521.83,
+      "orquestrador_ms": 517.66,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 1.27,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.76,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.41,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 598.55,
+      "orquestrador_ms": 595.14,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 1.04,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.57,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.25,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 447.14,
+      "orquestrador_ms": 443.82,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.77,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.42,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 528.16,
+      "orquestrador_ms": 525.44,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.8,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.53,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.26,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 453.28,
+      "orquestrador_ms": 450.44,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.77,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.47,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.29,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 490.3,
+      "orquestrador_ms": 487.73,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.82,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.25,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.36,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 432.3,
+      "orquestrador_ms": 429.75,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.79,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.28,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.27,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 520.77,
+      "orquestrador_ms": 518.14,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.75,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.18,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 442.55,
+      "orquestrador_ms": 439.6,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.71,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.27,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.28,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    },
+    {
+      "nivel": 3,
+      "parede_ms": 525.6,
+      "orquestrador_ms": 523.11,
+      "total_questoes": 5,
+      "aprovadas_auditor": 5,
+      "requerem_revisao_humana": 0,
+      "tentativas_por_questao": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tokens_orquestrador_sem_juiz": 11445,
+      "tokens_total_cadeia": 13385,
+      "por_agente": {
+        "extrator": {
+          "chamadas": 5,
+          "prompt_tokens": 1408,
+          "completion_tokens": 236,
+          "ms_modelo": 0.85,
+          "estimados": 0,
+          "tokens": 1644
+        },
+        "estrategista": {
+          "chamadas": 5,
+          "prompt_tokens": 9681,
+          "completion_tokens": 120,
+          "ms_modelo": 1.33,
+          "estimados": 0,
+          "tokens": 9801
+        },
+        "adaptador": {
+          "chamadas": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "ms_modelo": 0.0,
+          "estimados": 0,
+          "tokens": 0
+        },
+        "auditor": {
+          "chamadas": 4,
+          "prompt_tokens": 1916,
+          "completion_tokens": 24,
+          "ms_modelo": 0.26,
+          "estimados": 0,
+          "tokens": 1940
+        }
+      }
+    }
+  ]
+}
