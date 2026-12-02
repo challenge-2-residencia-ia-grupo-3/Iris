@@ -40,7 +40,7 @@ services:
       args:
         INSTALL_VOZ: ${INSTALL_VOZ:-true}
         INSTALL_RAG: ${INSTALL_RAG:-false}
-        INSTALL_OCR: ${INSTALL_OCR:-false}
+        INSTALL_OCR: ${INSTALL_OCR:-true}
     container_name: iris-backend
     profiles: ["app"]
     restart: unless-stopped

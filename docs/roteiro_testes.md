@@ -69,7 +69,7 @@ cd frontend && npx tsc --noEmit && npm run build
 make up
 ```
 * **O que o `make up` (`scripts/start_all.sh`) faz automaticamente:**
-  1. Verifica `uv`, `.venv` e dependências travadas (`uv sync --frozen --all-groups`).
+  1. Verifica `uv`, `.venv`, dependências travadas (`uv sync --frozen --all-groups`) e a disponibilidade do **Tesseract OCR (`por`)** para leitura de provas digitalizadas (`#6`).
   2. Verifica a base de chunks do RAG (`rag/setup_rag.sh --padrao`).
   3. Sobe `pgvector` no Docker caso o Docker esteja ativo (ou segue em modo BM25 local sem erro).
   4. Garante Ollama quando explicitado (`IRIS_WITH_OLLAMA=1`) ou respeita o provedor configurado no `.env`.
@@ -105,10 +105,10 @@ Com o `make up` ativo, teste os dois portais web:
 1. **Tela de Acesso (`/`):**
    * Teste o botão de **Alternar Modo Escuro/Claro** e o **Alto Contraste** (WCAG 2.1 AA).
    * Acesse como **Modo Convidado** (*stateless* em memória) ou autentique com **Login Local / Google OAuth** (`ADR-10`, quando o PostgreSQL `pgvector` estiver ativo).
-2. **Etapa 1 (`/etapa-1`) — Entrada de Material Didático (`#4`, `#5`, `#34`):**
+2. **Etapa 1 (`/etapa-1`) — Entrada de Material Didático, PII e OCR (`#4`, `#5`, `#6`, `#34`):**
    * **Validação `< 50` chars:** digite menos de 50 caracteres e confirme a mensagem `TEXT_TOO_SHORT`.
    * **Sanitizador de PII (`#34`):** use o exemplo pré-carregado ou cole cabeçalho com `Aluno:`, `CPF:`, `E-mail:`, `Tel:` e confirme substituição por `[ESTUDANTE]`, `[CPF]`, `[EMAIL]`, `[TELEFONE]`.
-   * **Upload (`.txt`, `.docx`, `.pdf`) e Decomposição (`#5`):** arraste um arquivo válido e valide a rejeição orientativa para formatos não suportados.
+   * **Upload (`.txt`, `.docx`, `.pdf`, `.png`, `.jpg`, `.jpeg`), OCR e Decomposição (`#5`, `#6`):** arraste um arquivo textual, uma imagem (`.png`/`.jpg`/`.jpeg`) ou um PDF digitalizado/misto, valide o indicador visual/OCR local em português (requer Tesseract + idioma `por`) e confirme a rejeição orientativa para formatos não suportados (ex.: `.csv`, `.exe`).
 3. **Etapa 2 (`/etapa-2`) — Perfil Funcional, Potencialidades e Voz (`#8`, `#9`, `#10`):**
    * Selecione uma ou mais características funcionais atômicas no catálogo TDAH (e verifique que avançar sem nenhuma seleção é bloqueado).
    * Teste preencher potencialidades/interesses (`#9`) e, opcionalmente, gravar/enviar um áudio de até 60 s (`#10`) para pré-seleção com confirmação docente (*Human-in-the-Loop*).

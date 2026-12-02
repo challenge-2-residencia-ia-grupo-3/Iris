@@ -40,7 +40,7 @@ O projeto utiliza exclusivamente o **[uv](https://docs.astral.sh/uv/)** para ger
 * **Node.js 20+ (CI usa Node 24) e `npm`:** necessários para o frontend Next.js 14.
 * **Docker / Docker Compose (opcional):** necessário para subir o banco `PostgreSQL 16 + pgvector` (`public.iris_trechos` do RAG e schema `docente.*` do histórico autenticado — `ADR-10`) ou para executar a stack containerizada (`--profile app`).
 * **Ollama (opcional):** inferência local de LLM (padrão `llama3.1:8b`); sem Ollama nem API configurada, o sistema opera no modo determinístico (`extractive`).
-* **Tesseract OCR + idioma `por` (opcional):** necessário apenas caso o módulo de extração multimodal de provas digitalizadas (`#6`) esteja habilitado; o `faster-whisper` (voz, `#10`) já integra o grupo padrão `voz` do `uv`.
+* **Tesseract OCR + idioma `por`:** necessário para extração de imagens (`.png`, `.jpg`, `.jpeg`) e PDFs digitalizados/mistos (`#6` — verificado automaticamente pelo `make setup`); o `faster-whisper` (voz, `#10`) já integra o grupo padrão `voz` do `uv`.
 
 ```bash
 # macOS / Linux (instalação do uv)
@@ -49,6 +49,21 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # Ou via Homebrew (macOS)
 brew install uv
 ```
+
+### OCR local (Tesseract + idioma português `'por'`)
+O envio de imagens (`.png`, `.jpg`, `.jpeg`) e PDFs digitalizados/mistos (História 1.1.3 / `#6`) depende do binário do **Tesseract OCR** com o modelo de língua portuguesa (`por`). O `make setup` verifica e tenta instalá-lo automaticamente; caso prefira instalar manualmente:
+
+```bash
+# macOS (Homebrew)
+brew install tesseract tesseract-lang
+
+# Ubuntu / Debian
+sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
+
+# Conferir instalação e idioma português
+tesseract --list-langs | grep -x por
+```
+*(No Windows, utilize o instalador oficial UB Mannheim marcando o pacote de idioma `Portuguese` e adicione o executável ao `PATH`.)*
 
 ### Instalação Reproduzível e Grupos de Dependências (`RNF-11`)
 
@@ -68,7 +83,7 @@ uv sync --frozen --no-group voz
 
 ### Comandos Rápidos via `Makefile` (Recomendado — Zero Configuração Manual)
 
-Se você acabou de clonar o repositório, os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, dependências travadas, `node_modules`, base RAG e `pgvector`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
+Se você acabou de clonar o repositório, os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, dependências travadas, **Tesseract OCR `por`**, `node_modules`, base RAG e `pgvector`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
 
 ```bash
 # 1. Preparar todo o ambiente após o git clone (usa uv sync --frozen e npm ci)
@@ -112,7 +127,7 @@ Variáveis recomendadas para deploy em domínio próprio (veja [.env.example](.e
 * `IRIS_FRONTEND_URL` e `IRIS_CORS_ORIGINS`: origens autorizadas no `CORSMiddleware` do backend FastAPI.
 * `IRIS_JWT_SECRET`: segredo forte para assinatura dos tokens de sessão docente (`ADR-10`).
 * `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false`: mantém envio externo desligado por padrão (`ADR-11`).
-* *Build args* opcionais do `backend/Dockerfile`: `INSTALL_VOZ=true|false`, `INSTALL_RAG=true|false`, `INSTALL_OCR=true|false`.
+* *Build args* opcionais do `backend/Dockerfile`: `INSTALL_VOZ=true|false`, `INSTALL_RAG=false|true`, `INSTALL_OCR=true|false` (`INSTALL_OCR=true` e `INSTALL_VOZ=true` vêm ativados por padrão).
 
 ### Execução Manual Individual (Backend FastAPI, Frontend Next.js e MkDocs)
 
@@ -154,7 +169,7 @@ iris/
 │   │   ├── core/                 # Cliente híbrido de LLM (Ollama / Anthropic / Groq / Extractive)
 │   │   ├── eval/                 # Métricas TRCC, Flesch PT-BR, RAGAS, Golden Benchmark e bancada
 │   │   ├── exportacao/           # Gerador de PDF neutro econômico e DOCX editável
-│   │   ├── parsers/              # Extratores em memória (.pdf, .docx, .txt) e decompositor estrutural
+│   │   ├── parsers/              # Extratores em memória (.pdf, .docx, .txt), OCR Tesseract + análise visual (#6) e decompositor estrutural
 │   │   ├── rag/                  # Ponte (bridge.py) de integração com rag/iris-rag/pacote
 │   │   ├── schemas/              # Contratos Pydantic (Catálogo, Materiais, Perfil Portátil, Agentes)
 │   │   ├── security/             # Sanitizador preventivo de PII (Zero-Retention) e logs Zero-PII

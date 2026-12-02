@@ -77,9 +77,9 @@ def main() -> int:
         _warn("Observação por Voz (#10)", "faster_whisper ausente (endpoint responderá 503; rode uv sync --frozen)")
 
     if shutil.which("tesseract"):
-        _ok("Tesseract OCR (#6 opcional)", shutil.which("tesseract") or "disponível")
+        _ok("Tesseract OCR (#6)", shutil.which("tesseract") or "disponível")
     else:
-        _warn("Tesseract OCR (#6 opcional)", "binário 'tesseract' não detectado (necessário apenas para OCR de imagens)")
+        _warn("Tesseract OCR (#6)", "binário 'tesseract' não detectado (necessário para OCR de imagens/PDFs digitalizados)")
 
     # 2. Dados, Catálogo e Golden Benchmark
     print("\n2. Verificação de Dados, Catálogo (#39) e Golden Benchmark (#45):")
