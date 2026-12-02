@@ -36,7 +36,7 @@ A documentação completa do projeto é compilada e servida via **MkDocs Materia
 O projeto utiliza exclusivamente o **[uv](https://docs.astral.sh/uv/)** para gerenciamento de dependências e ambientes virtuais Python ultra-rápidos e determinísticos (`RNF-11`).
 
 ### Pré-requisitos de Sistema
-* **Docker / Docker Compose (recomendado para subir a aplicação completa):** orquestra `PostgreSQL 16 + pgvector` (`public.iris_trechos` do RAG e schema `docente.*` do histórico autenticado — `ADR-10`), API FastAPI (`:8000`) e Frontend Next.js (`:3000`) via `make up` / `make down`.
+* **Docker / Docker Compose (recomendado para subir a aplicação completa):** orquestra `PostgreSQL 16 + pgvector` (`public.iris_trechos` do RAG e schema `docente.*` do histórico autenticado — `ADR-10`), API FastAPI (`:8000`) e Frontend Next.js (`:3000`) via `make up` / `make down`. Os alvos usam `docker compose` (Compose v2, como plugin do `docker`); numa instalação que só tenha o binário `docker-compose`, ligue-o como plugin antes (`docker compose version` deve responder).
 * **Python 3.11+ e `uv`:** gerenciamento determinístico via `pyproject.toml` e `uv.lock` para rodar testes locais, scripts de avaliação e MkDocs.
 * **Node.js 20+ (CI usa Node 24) e `npm`:** necessários para executar `make test-front` ou desenvolvimento local no frontend Next.js 14.
 * **Ollama (opcional):** inferência local de LLM (padrão `llama3.1:8b`); sem Ollama nem API configurada, o sistema opera no modo determinístico (`extractive`).
