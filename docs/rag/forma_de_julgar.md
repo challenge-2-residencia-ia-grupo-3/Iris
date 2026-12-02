@@ -40,7 +40,7 @@ As mesmas 114 respostas do RAG, o mesmo juiz (Codex, modelo fixado, mesma instru
 | Fidelidade das frases do RAG | Claude Sonnet (A e B), Codex (X), Claude Opus nas frases divididas | uma frase por veredito, com a passagem transcrita e conferida por script | `rag/iris-rag/pacote/regra_juiz_respostas_v2.md` |
 | Respostas do RAG (juiz do Benchmark Escolar) | `claude-sonnet-5-5` | **uma resposta por chamada** | `registro_do_juiz()` grava o registro em cada julgamento |
 | 50 adaptações da amostra para conferência por pessoas | Codex, esforço médio, **lotes de 8**, modelo não registrado na época (16/11) | em lote; refazer com `registro_do_juiz()` antes de citar nível absoluto | `rag/iris-rag/bancada/calibracao/amostra_adaptacoes_v1.json` |
-| Auditor do Agente Adaptador | juiz LLM (Haiku quando há chave da Anthropic) sobre os trechos novos | uma minuta por chamada | `docs/agente_auditor.md` |
+| Auditor do Agente Adaptador | juiz LLM (Haiku quando há chave da Anthropic e opt-in de LLM externo ativo, conforme #106) sobre os trechos novos | uma minuta por chamada | `docs/agente_auditor.md` |
 
 ## Amostra rotulada por pessoas
 
@@ -51,10 +51,12 @@ As mesmas 114 respostas do RAG, o mesmo juiz (Codex, modelo fixado, mesma instru
   exemplos do banco do Adaptador.
 - **Duas pessoas por item**, sem ver o veredito do juiz. Em caso de empate vale o lado rígido.
 - **Quando a concordância aparece:** a partir de 20 itens avaliados. Menos que isso, o kappa vira sorteio e o relatório
-  só diz quantos faltam. A literatura consultada pede 150 a 300 itens para calibrar um juiz; 100 é o começo viável e
-  já mostra se o juiz está muito fora.
+  só diz quantos faltam. Referências de calibração de concordância e juízes LLM — como Sim & Wright (2005), sobre tamanho
+  amostral para estabilidade do kappa de Cohen, e Zheng et al. (2023), sobre alinhamento humano em LLM-as-a-Judge —
+  apontam faixas da ordem de 150 a 300 itens; 100 é o começo viável e já mostra se o juiz está muito fora.
 - **Versionar as respostas:** `rag/iris-rag/bancada/calibracao/rotulos-humanos-*.jsonl` só crescem (ninguém reescreve) e
   entram no git. O `.gitattributes` usa `merge=union` neles, para dois colegas que rotularam em paralelo não terem
-  conflito: as linhas dos dois ficam.
+  conflito: as linhas dos dois ficam. Para evitar expor dados pessoais no repositório público, usar apenas apelido ou
+  iniciais no identificador do avaliador (nunca nome completo ou e-mail).
 - **Gerar o relatório:** `uv run python -m iris.eval.relatorio_concordancia` reescreve
   [`concordancia_juiz_pessoa.md`](concordancia_juiz_pessoa.md) com o estado atual das respostas.
