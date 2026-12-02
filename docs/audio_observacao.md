@@ -42,7 +42,7 @@ Erros: `{status:"error", code, field, detail}`.
 ## Instalação do motor de voz
 
 O reconhecimento é local (faster-whisper) e fica no grupo `voz` do `pyproject.toml`. Esse grupo é instalado por padrão
-(`uv sync` e `make setup`) e na CI, então os testes que dependem do `av` rodam em vez de serem pulados. Custo: ~140 MB
+(`uv sync` e `./scripts/start_all.sh --setup-only`) e na CI, então os testes que dependem do `av` rodam em vez de serem pulados. Custo: ~140 MB
 (faster-whisper, ctranslate2, av, onnxruntime, tokenizers). Para uma instalação enxuta, sem voz: `uv sync --no-group voz`.
 Sem o pacote, o endpoint continua respondendo 503 e a tela avisa que dá para selecionar manualmente.
 

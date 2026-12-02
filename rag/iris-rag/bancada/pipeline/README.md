@@ -53,7 +53,7 @@ vai para Extrator -> RAG -> Adaptador" é do arnês. Sem questões detectadas, o
 ## Rodar na VPS (determinístico)
 
 ```bash
-V=../../../../.venv/bin/python   # o .venv do projeto (make setup)
+V=../../../../.venv/bin/python   # o .venv do projeto (./scripts/start_all.sh --setup-only)
 cd challenges/challenge-02-qualidade-de-vida/iris-rag/bancada/pipeline
 nice -n 19 $V rastro_pipeline.py            # 3 materiais sintéticos (docx, pdf, txt), ~5 s
 nice -n 19 $V adversarial.py                # 41 casos (21 PII, 7 injeção, 13 formato), ~5 s
