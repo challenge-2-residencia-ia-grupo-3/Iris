@@ -48,7 +48,7 @@ services:
       pgvector:
         condition: service_healthy
     environment:
-      IRIS_ENV: ${IRIS_ENV:-production}
+      IRIS_ENV: ${IRIS_ENV:-development}
       IRIS_HOST: 0.0.0.0
       IRIS_PORT: 8000
       IRIS_LOG_LEVEL: ${IRIS_LOG_LEVEL:-INFO}

@@ -125,7 +125,7 @@ make docker-app-down
 Variáveis recomendadas para deploy em domínio próprio (veja [.env.example](.env.example)):
 * `NEXT_PUBLIC_API_BASE_URL`: URL pública do backend vista pelo navegador (passada também em build-time ao frontend).
 * `IRIS_FRONTEND_URL` e `IRIS_CORS_ORIGINS`: origens autorizadas no `CORSMiddleware` do backend FastAPI.
-* `IRIS_JWT_SECRET`: segredo forte para assinatura dos tokens de sessão docente (`ADR-10`).
+* `IRIS_ENV` e `IRIS_JWT_SECRET`: por padrão o `docker-compose.yml` inicia com `IRIS_ENV=development` (segredo efêmero em memória para demo e clone limpo funcionarem de primeira). Em deploy de produção real fora de `localhost`, defina `IRIS_ENV=production` junto com um `IRIS_JWT_SECRET` forte no `.env` (`ADR-10`).
 * `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false`: mantém envio externo desligado por padrão (`ADR-11`).
 * *Build args* opcionais do `backend/Dockerfile`: `INSTALL_VOZ=true|false`, `INSTALL_RAG=false|true`, `INSTALL_OCR=true|false` (`INSTALL_OCR=true` e `INSTALL_VOZ=true` vêm ativados por padrão).
 

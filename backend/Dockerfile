@@ -13,7 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     IRIS_HOST=0.0.0.0 \
     IRIS_PORT=8000
 
-COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /uvx /bin/
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
