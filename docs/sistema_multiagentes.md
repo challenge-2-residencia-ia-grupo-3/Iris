@@ -141,3 +141,13 @@ A demonstração oficial (`--demo`) executa dois cenários:
    * **Etapa 3 (`/etapa-3`):** Calibre o nível de andaime (Nível 1, 2 ou 3) e avance para a Etapa 4.
    * **Etapa 4 (`/etapa-4`):** Acione **"Executar Sistema Multiagentes"** (com opção de testar em modo `auto`, `extractive`, `ollama` ou `groq`, informar travas manuais e ativar a simulação de auto-correção) via `POST /api/v1/agents/adapt`. A tela exibe os 4 cards de colaboração dos agentes e o histórico de tentativas do Auditor.
    * **Etapa 5 (`/etapa-5`):** Revise lado a lado o original e a versão adaptada, consulte as justificativas DUA, edite/homologue e exporte em PDF ou DOCX.
+
+---
+
+## 5. Decisão Arquitetural sobre Orquestração (Sequencial vs. LangGraph — ADR-12 / `#116`)
+
+No MVP, o pipeline de produção mantém o orquestrador sequencial (`MultiAgentOrchestrator` em `backend/src/iris/agents/orchestrator.py`), mantendo o protótipo em **LangGraph** isolado no grupo opcional `grafo` (`backend/src/iris/eval/arquitetura_langgraph.py` e `rag/iris-rag/bancada/langgraph/PROPOSTA.md`). A avaliação controlada em 30 questões registrou equivalência integral (`30/30`, sem ganho de qualidade e com *overhead* de apenas 0,015 s/questão contra ~39 s dos agentes), enquanto a revisão docente (*Human-in-the-Loop*) já ocorre na Etapa 5 (`#22`) fora do grafo e o uso de *checkpointer*/`interrupt` entre requisições atritaria com o princípio *Zero-Database* (`ADR-01`/`RNF-01`/`RNF-02`).
+
+A migração do fluxo de produção para LangGraph só será reaberta pós-MVP se surgirem os gatilhos definidos na [`ADR-12`](arquitetura.md#5-quadro-de-decisoes-arquiteturais-e-protocolos-de-teste-adrs):
+* **Múltiplos desvios condicionais:** novos ramos de decisão além do laço `Adaptador ↔ Auditor` (por exemplo, roteamento condicional para OCR ou atalho de agentes no Nível 1).
+* **Retomada após falha entre execuções longas:** necessidade operacional de retomar etapas intermediárias sem reexecutar o Extrator/Estrategista, desde que acompanhada de política *Zero-Retention* para o estado e garantia explícita de `LANGSMITH_TRACING=false`.
