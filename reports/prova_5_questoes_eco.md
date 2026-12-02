@@ -1,8 +1,9 @@
 # Prova de 5 questões — latência (RNF-07) e tokens (RNF-08)
 
-- **Gerado em (UTC):** 2026-12-02T17:49:20+00:00
+- **Gerado em (UTC):** 2026-12-02T19:51:19+00:00
 - **Provedor / modelo:** `eco` / `eco-stub-deterministico`
 - **Prova:** `prova_padrao_5_questoes_v1.txt` — [5] questões, 146 palavras (dentro do escopo do RNF-07: sim)
+- **Ambiente:** Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39 (x86_64, 2 núcleos, Python 3.12.3)
 - **Repetições por nível:** 20 (aquecimento descartado: 0)
 - **Veredito RNF-07 (p95 ≤ limite):** NAO_CONCLUSIVO (provedor sem modelo: mede só o encanamento)
 - **Veredito RNF-08 (máx. ≤ 8000 tokens):** NAO_CONCLUSIVO (provedor sem modelo: mede só o encanamento)
@@ -13,32 +14,32 @@
 
 | Nível | Limite | p50 | p95 | Máx. | p95 ≤ limite | Máx. ≤ limite |
 |---:|---:|---:|---:|---:|:---:|:---:|
-| 1 | 15.00 s | 0.43 s | 0.54 s | 0.92 s | sim | sim |
-| 2 | 40.00 s | 0.45 s | 0.55 s | 0.56 s | sim | sim |
-| 3 | 40.00 s | 0.50 s | 0.55 s | 0.60 s | sim | sim |
+| 1 | 15.00 s | 0.48 s | 0.60 s | 1.07 s | sim | sim |
+| 2 | 40.00 s | 0.49 s | 0.62 s | 0.67 s | sim | sim |
+| 3 | 40.00 s | 0.50 s | 0.62 s | 0.65 s | sim | sim |
 
 ## Tokens por ciclo de 5 questões (RNF-08)
 
 | Nível | p50 | p95 | Máx. | Limite | Máx. ≤ limite | Chamadas ao modelo (mediana) | Tokens |
 |---:|---:|---:|---:|---:|:---:|---:|---|
-| 1 | 13595 | 13595 | 13595 | 8000 | não | 15 | reportados pelo provedor |
-| 2 | 13489 | 13489 | 13489 | 8000 | não | 14 | reportados pelo provedor |
-| 3 | 13385 | 13385 | 13385 | 8000 | não | 14 | reportados pelo provedor |
+| 1 | 13359 | 13359 | 13359 | 8000 | não | 15 | reportados pelo provedor |
+| 2 | 13311 | 13311 | 13311 | 8000 | não | 14 | reportados pelo provedor |
+| 3 | 12954 | 12954 | 12954 | 8000 | não | 14 | reportados pelo provedor |
 
 ### Tokens por agente (mediana por prova)
 
 | Nível | Extrator | Estrategista | Adaptador | Auditor (juiz) |
 |---:|---:|---:|---:|---:|
-| 1 | 1644 | 9718 | 0 | 2233 |
-| 2 | 1644 | 9981 | 0 | 1864 |
-| 3 | 1644 | 9801 | 0 | 1940 |
+| 1 | 1644 | 9482 | 0 | 2233 |
+| 2 | 1644 | 9803 | 0 | 1864 |
+| 3 | 1644 | 9370 | 0 | 1940 |
 
-### Alavanca principal: trechos do RAG no Estrategista (`k`, padrão 5; Nível 2)
+### Alavanca: trechos do RAG no Estrategista (`k`, padrão 5; Nível 2)
 
 | k | Tokens do Estrategista (5 questões) | Total projetado do ciclo |
 |---:|---:|---:|
-| 5 | 9897 | 13405 |
-| 3 | 6541 | 10049 |
+| 5 | 9963 | 13471 |
+| 3 | 6657 | 10165 |
 | 2 | 5286 | 8794 |
 | 1 | 3496 | 7004 |
 

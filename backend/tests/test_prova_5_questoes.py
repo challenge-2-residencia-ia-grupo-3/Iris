@@ -98,3 +98,11 @@ def test_provedor_com_modelo_e_lento_acima_do_limite_reprova():
 def test_repeticoes_invalidas():
     with pytest.raises(ValueError):
         P.medir(provider="eco", repeticoes=0)
+
+
+def test_relatorio_registra_o_ambiente_e_a_nota_do_executor(tmp_path):
+    r = P.medir(provider="eco", repeticoes=1, niveis=(1,), nota_ambiente="Apple M5 Pro, energia normal")
+    amb = r["resumo"]["ambiente"]
+    assert amb["nota_do_executor"] == "Apple M5 Pro, energia normal"
+    assert amb["python"] and amb["nucleos"]
+    assert "Apple M5 Pro, energia normal" in P.markdown(r["resumo"])

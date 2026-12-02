@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import platform
 import statistics
 import sys
 import time
@@ -288,6 +290,20 @@ def sensibilidade_k(
     return saida
 
 
+def ambiente(nota: Optional[str] = None) -> dict[str, Any]:
+    """Onde a medição rodou. O tempo de um modelo local muda muito com a máquina e o modo de energia, então
+    dois relatórios só se comparam sabendo isso. O modo de energia o sistema não informa de forma confiável:
+    quem roda o anota em `--ambiente`."""
+    return {
+        "sistema": platform.platform(),
+        "maquina": platform.machine(),
+        "processador": platform.processor() or "desconhecido",
+        "nucleos": os.cpu_count(),
+        "python": platform.python_version(),
+        "nota_do_executor": nota,
+    }
+
+
 def medir(
     provider: str = "eco",
     model: Optional[str] = None,
@@ -297,6 +313,7 @@ def medir(
     caminho_prova: Path = PROVA_PADRAO,
     cliente: Optional[Any] = None,
     sensibilidade: Optional[bool] = None,
+    nota_ambiente: Optional[str] = None,
 ) -> dict[str, Any]:
     if repeticoes < 1:
         raise ValueError("repeticoes deve ser >= 1")
@@ -343,6 +360,7 @@ def medir(
         "dentro_do_escopo_do_rnf07": questoes <= {1, 2, 3, 4, 5} and palavras <= 1500,
         "provedor": nome,
         "modelo": modelo,
+        "ambiente": ambiente(nota_ambiente),
         "repeticoes_por_nivel": repeticoes,
         "aquecimento": aquecimento,
         "com_modelo": com_modelo,
@@ -380,6 +398,11 @@ def markdown(resumo: dict[str, Any]) -> str:
             f"- **Prova:** `{resumo['prova']}` — {resumo['questoes_por_prova']} questões, "
             f"{resumo['palavras_da_prova']} palavras (dentro do escopo do RNF-07: "
             f"{'sim' if resumo['dentro_do_escopo_do_rnf07'] else 'não'})"
+        ),
+        (
+            f"- **Ambiente:** {resumo['ambiente']['sistema']} ({resumo['ambiente']['maquina']}, "
+            f"{resumo['ambiente']['nucleos']} núcleos, Python {resumo['ambiente']['python']})"
+            + (f"; nota: {resumo['ambiente']['nota_do_executor']}" if resumo["ambiente"]["nota_do_executor"] else "")
         ),
         f"- **Repetições por nível:** {resumo['repeticoes_por_nivel']} (aquecimento descartado: {resumo['aquecimento']})",
         f"- **Veredito RNF-07 (p95 ≤ limite):** {resumo['veredito_rnf07']}",
@@ -502,6 +525,7 @@ def main(argv: Optional[list[str]] = None) -> None:
     )
     ap.add_argument("--repeticoes", type=int, default=5)
     ap.add_argument("--aquecimento", type=int, default=0)
+    ap.add_argument("--ambiente", default=None, help='nota livre, ex.: "Apple M5 Pro, energia normal"')
     ap.add_argument("--prova", type=Path, default=PROVA_PADRAO)
     ap.add_argument(
         "--sensibilidade-k",

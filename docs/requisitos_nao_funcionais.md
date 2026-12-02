@@ -122,10 +122,18 @@ e os tokens são os reportados pelo provedor, não estimados.
 **Qualidade na mesma medição:** em todas as passadas uma questão (a 3, com texto de apoio) saiu com TRCC 0,75 e foi para revisão humana; o Estrategista
 caiu em `nenhuma_intervencao_aprovada` em parte das passadas nos Níveis 2 e 3. O modelo de 8B não produz sempre o formato esperado.
 
-**Limitações da medição:** (1) só Ollama local e um modelo; falta a medição com API (`--provider anthropic`), que mostraria quanto do desvio é do modelo local e quanto
-é da arquitetura (os tokens não mudariam muito; a latência, sim). (2) 2 repetições por nível: o p95 praticamente é o máximo, e o Nível 3 variou de 267 s a 474 s entre duas
+**Medição complementar com API e em outra máquina** (comentário do PR #168, Apple M5 Pro, 6 provas de ~86 palavras, 1 execução por prova e nível,
+código anterior ao #158; relatórios a serem incluídos no repositório): nenhuma das 54 provas ficou dentro do limite de tempo ou de tokens.
+Com a chave da Anthropic no padrão atual a prova não fica mais rápida (o Estrategista continua no modelo local; só o Adaptador e o juiz vão para a API,
+e nesta característica o Adaptador não chama modelo). Com o Estrategista também na API (`IRIS_LLM_PROVIDER_ESTRATEGISTA=anthropic`), ele cai de ~63 s para ~27 s e
+a prova de ~95 s para ~55 s, ainda acima de 40 s, e os tokens **sobem** (de ~30 mil para até ~47 mil por prova; cada provedor conta tokens à sua maneira). O modelo local
+deu 90 a 98 s por prova nessa máquina contra 212 a 371 s no Mac desta medição, com tokens próximos: a diferença é da máquina e do modo de energia.
+
+**Limitações da medição:** (1) a medição própria é só com Ollama local e um modelo; a com API é a complementar acima, de outra autora e ainda sem relatório versionado aqui.
+(2) 2 repetições por nível: o p95 praticamente é o máximo, e o Nível 3 variou de 267 s a 474 s entre duas
 passadas, então o valor exato tem margem grande (a conclusão, não). (3) A prova usa uma só característica
-(`sobrecarga_memoria_trabalho_comandos_multiplos`); outras podem consumir mais, inclusive no Adaptador. (4) Um Mac com GPU compartilhada não é o ambiente de produção.
+(`sobrecarga_memoria_trabalho_comandos_multiplos`); outras podem consumir mais, inclusive no Adaptador. (4) O tempo de modelo local depende da máquina: o relatório agora registra
+o ambiente e aceita uma nota (`--ambiente "Apple M5 Pro, energia normal"`); compare tempos só entre execuções com o mesmo ambiente.
 
 ---
 
