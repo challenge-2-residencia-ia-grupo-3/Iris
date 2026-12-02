@@ -808,6 +808,29 @@ def avisar_saude_da_busca() -> dict[str, Any]:
     return saude
 
 
+def _build_cors_origins() -> list[str]:
+    """Combina origens locais padrão com `IRIS_FRONTEND_URL` e `IRIS_CORS_ORIGINS` para deploy."""
+    origins: list[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ]
+    candidates: list[str] = []
+    frontend_url = (get_settings().frontend_url or "").strip()
+    if frontend_url:
+        candidates.append(frontend_url)
+    extra_cors = os.environ.get("IRIS_CORS_ORIGINS", "")
+    if extra_cors.strip():
+        candidates.extend(item.strip() for item in extra_cors.split(",") if item.strip())
+
+    for raw in candidates:
+        cleaned = raw.rstrip("/")
+        if cleaned.startswith(("http://", "https://")) and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
+
+
 def create_app() -> Any:
     """Cria e configura a aplicação FastAPI stateless (com rotas de API, Materiais e Frontend Web)."""
     from fastapi import Body, FastAPI, Query, Request
@@ -856,12 +879,7 @@ def create_app() -> Any:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost:8000",
-            "http://127.0.0.1:8000",
-        ],
+        allow_origins=_build_cors_origins(),
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
