@@ -23,86 +23,116 @@ A documentação completa do projeto é compilada e servida via **MkDocs Materia
 
 ### Conteúdo Disponível na Documentação:
 * **Visão do Produto:** Justificativa pedagógica, personas, proposta de valor e limites do MVP.
-* **Requisitos Funcionais (RF-01 a RF-15):** Especificação técnica completa de entrada de materiais, parametrização, travas, motor RAG, multiagentes e perfil portátil.
-* **Requisitos Não Funcionais (RNF-01 a RNF-12):** Critérios de privacidade (LGPD), latência, WCAG 2.1 AA, modularidade e métricas objetivas (TRCC $\ge 95\%$, Flesch PT-BR e RAGAS).
-* **Arquitetura & Decisões:** Diagramas e fluxo de dados *stateless*.
+* **Requisitos Funcionais (RF-01 a RF-16):** Especificação técnica completa de entrada de materiais (texto, documentos e voz via `faster-whisper`), parametrização cirúrgica, travas curriculares, motor RAG, multiagentes, revisão lado a lado, exportação PDF/DOCX, Perfil Pedagógico Portátil e histórico docente sanitizado (`ADR-10`).
+* **Requisitos Não Funcionais (RNF-01 a RNF-12):** Critérios de privacidade (LGPD / `ADR-11`), latência, WCAG 2.1 AA, modularidade e métricas objetivas (TRCC $\ge 95\%$, Flesch PT-BR e RAGAS).
+* **Arquitetura & Decisões (`ADR-01` a `ADR-12`):** Diagramas, fluxo *stateless* Zero-Database de estudantes, roteamento híbrido de LLM sob LGPD (`ADR-11`) e decisão sobre orquestração sequencial vs. LangGraph (`ADR-12`).
 * **Metodologia CBL:** Big Idea, Essential Question, Guiding Questions e Roadmap de 7 semanas.
 * **Catálogo de Skills:** Instruções para agentes e papéis de engenharia/PO.
 
 ---
 
-## 3. Gerenciamento do Projeto com UV
+## 3. Gerenciamento do Projeto com UV, Pré-requisitos e Empacotamento
 
-O projeto utiliza exclusivamente o **[uv](https://docs.astral.sh/uv/)** para gerenciamento de dependências e ambientes virtuais Python ultra-rápidos e determinísticos.
+O projeto utiliza exclusivamente o **[uv](https://docs.astral.sh/uv/)** para gerenciamento de dependências e ambientes virtuais Python ultra-rápidos e determinísticos (`RNF-11`).
 
-### Pré-requisitos
-Certifique-se de ter o `uv` instalado em sua máquina:
+### Pré-requisitos de Sistema
+* **Python 3.11+** e **`uv`**: gerenciamento determinístico via `pyproject.toml` e `uv.lock`.
+* **Node.js 20+ (CI usa Node 24) e `npm`:** necessários para o frontend Next.js 14.
+* **Docker / Docker Compose (opcional):** necessário para subir o banco `PostgreSQL 16 + pgvector` (`public.iris_trechos` do RAG e schema `docente.*` do histórico autenticado — `ADR-10`) ou para executar a stack containerizada (`--profile app`).
+* **Ollama (opcional):** inferência local de LLM (padrão `llama3.1:8b`); sem Ollama nem API configurada, o sistema opera no modo determinístico (`extractive`).
+* **Tesseract OCR + idioma `por` (opcional):** necessário apenas caso o módulo de extração multimodal de provas digitalizadas (`#6`) esteja habilitado; o `faster-whisper` (voz, `#10`) já integra o grupo padrão `voz` do `uv`.
+
 ```bash
-# macOS / Linux
+# macOS / Linux (instalação do uv)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Ou via Homebrew (macOS)
 brew install uv
 ```
 
-### Comandos Rápidos de Documentação
+### Instalação Reproduzível e Grupos de Dependências (`RNF-11`)
 
 ```bash
-# 1. Sincronizar o ambiente virtual e instalar dependências (incluindo mkdocs)
-uv sync
+# Instalação travada padrão (Backend + Docs + Testes + Voz/faster-whisper)
+uv sync --frozen
 
-# 2. Executar o servidor local de documentação com live-reload
-uv run mkdocs serve
+# Incluir também busca densa com embeddings locais (PyTorch + SentenceTransformers + pgvector)
+uv sync --frozen --group rag
 
-# Acesse no navegador: http://127.0.0.1:8000
+# Incluir grupo opcional do protótipo LangGraph no Playground (aba Arquitetura)
+uv sync --frozen --group grafo
 
-# 3. Compilar a documentação estática (geração da pasta site/)
-uv run mkdocs build
+# Instalação enxuta sem reconhecimento de voz (~140 MB a menos)
+uv sync --frozen --no-group voz
 ```
 
 ### Comandos Rápidos via `Makefile` (Recomendado — Zero Configuração Manual)
 
-Se você acabou de clonar o repositório, **não precisa instalar nada manualmente antes**: os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, pacotes Python, `node_modules`, base RAG, `pgvector` e `Ollama`/`Llama 3`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
+Se você acabou de clonar o repositório, os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, dependências travadas, `node_modules`, base RAG e `pgvector`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
 
 ```bash
-# 1. Preparar todo o ambiente após o git clone (instala o que faltar e pula o que já existe)
+# 1. Preparar todo o ambiente após o git clone (usa uv sync --frozen e npm ci)
 make setup
 
-# 2. Subir tudo (verifica/instala dependências + Ollama + RAG + Backend :8000 + Frontend Next.js :3000)
+# 2. Subir tudo (Backend FastAPI :8000 + Frontend Next.js :3000 + pgvector se Docker ativo)
 make up
 
-# 3. Verificar integridade do ambiente, catálogo, PII, API, RAG e Agente Extrator
+# 3. Subir demo 100% determinística/offline (sem depender de Ollama ou APIs externas)
+make demo-offline
+
+# 4. Verificar integridade do ambiente, catálogo, PII, API, RAG, Extrator e Multiagentes
 make check
 
-# 4. Abrir menus interativos de validação e testes no terminal
-make rag         # Central do RAG, 12 métricas e consulta ao vivo
-make extrator    # Agente Extrator Curricular (#17), Benchmark e Analytics
-make test        # Bateria completa de testes unitários
+# 5. Abrir menus interativos, validações e documentação MkDocs
+make rag            # Central do RAG, 12 métricas e consulta ao vivo
+make extrator       # Agente Extrator Curricular (#17), Benchmark e Analytics
+make multiagentes   # Demonstração completa dos 4 agentes colaborando
+make test           # Suíte completa de testes automatizados do Backend (pytest)
+make test-front     # Suíte de testes unitários do Frontend (Vitest + axe-core)
+make docs           # Portal de documentação MkDocs em http://127.0.0.1:8001
 ```
 
-Para o passo a passo completo de testes manuais por issue, consulte [docs/roteiro_testes.md](docs/roteiro_testes.md).
+Para o passo a passo completo de testes manuais, consulte [docs/roteiro_testes.md](docs/roteiro_testes.md).
 
-### Execução Manual Individual (Backend FastAPI e Frontend Next.js)
+### Deploy Containerizado (Fora de `localhost`)
+
+O repositório disponibiliza [backend/Dockerfile](backend/Dockerfile), [frontend/Dockerfile](frontend/Dockerfile) e o perfil `app` em [docker-compose.yml](docker-compose.yml) para subir PostgreSQL (`pgvector`), API FastAPI (`:8000`) e Frontend Next.js em modo *standalone* (`:3000`):
+
+```bash
+# Subir stack completa em containers (PostgreSQL + Backend + Frontend)
+make docker-app-up
+# ou: docker compose --profile app up --build -d
+
+# Encerrar containers do perfil app
+make docker-app-down
+```
+
+Variáveis recomendadas para deploy em domínio próprio (veja [.env.example](.env.example)):
+* `NEXT_PUBLIC_API_BASE_URL`: URL pública do backend vista pelo navegador (passada também em build-time ao frontend).
+* `IRIS_FRONTEND_URL` e `IRIS_CORS_ORIGINS`: origens autorizadas no `CORSMiddleware` do backend FastAPI.
+* `IRIS_JWT_SECRET`: segredo forte para assinatura dos tokens de sessão docente (`ADR-10`).
+* `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false`: mantém envio externo desligado por padrão (`ADR-11`).
+* *Build args* opcionais do `backend/Dockerfile`: `INSTALL_VOZ=true|false`, `INSTALL_RAG=true|false`, `INSTALL_OCR=true|false`.
+
+### Execução Manual Individual (Backend FastAPI, Frontend Next.js e MkDocs)
 
 ```bash
 # 1. Iniciar a API Backend FastAPI (porta 8000)
-uv run uvicorn iris.main:app --app-dir backend/src --reload --port 8000
+uv run --frozen uvicorn iris.main:app --app-dir backend/src --reload --port 8000
 
 # 2. Em outro terminal, iniciar o Frontend Next.js (porta 3000)
-cd frontend && npm install && npm run dev
+cd frontend && npm ci && npm run dev
 
-# Acesse a aplicação web no navegador: http://localhost:3000
+# 3. Documentação estática (MkDocs)
+uv run --frozen mkdocs serve   # ou: uv run --frozen mkdocs build --strict
 ```
 
 ### Gerenciamento de Dependências e Testes com UV
 
 ```bash
-# Adicionar nova dependência de produção no Backend
-uv add nome-do-pacote
-
-# Executar a bateria completa de testes unitários do Backend
-uv run pytest
-# `python3 -m unittest discover` roda só parte da suíte: não coleta os testes escritos em estilo pytest.
+# Executar a bateria completa de testes do Backend e a auditoria Zero-Database
+uv run --frozen pytest backend/tests
+uv run --frozen python scripts/audit_zero_database.py
 ```
 
 ---
@@ -111,30 +141,39 @@ uv run pytest
 
 ```text
 iris/
-├── .env.example                  # Exemplo padronizado de variáveis de ambiente
+├── .env.example                  # Exemplo padronizado de variáveis de ambiente (inclui CORS e ADR-10/11)
+├── docker-compose.yml            # PostgreSQL 16 + pgvector + perfil opcional "app" (backend + frontend)
 ├── backend/                      # Camada de Backend Python (FastAPI + Agentes + RAG Bridge)
+│   ├── Dockerfile                # Imagem de produção Python 3.12 + uv (opções INSTALL_VOZ/RAG/OCR)
 │   ├── src/iris/
 │   │   ├── config.py             # Configurações centralizadas e guardrails Zero-Database
-│   │   ├── main.py               # Entrypoint FastAPI stateless + CORS para o Next.js
-│   │   ├── api/                  # Rotas REST stateless (/api/v1/materials/upload e /text)
-│   │   ├── core/                 # Cliente unificado de LLM (Ollama Local + API) e telemetria
-│   │   ├── schemas/              # Contratos de validação (Catálogo, Materiais, Perfil Portátil)
-│   │   ├── security/             # Sanitizador preventivo de PII (Zero-Retention Scrubber)
-│   │   ├── parsers/              # Extratores em memória (.pdf, .docx, .txt) e decompositor
-│   │   ├── agents/               # Orquestração multiagentes (Extrator, Estrategista, Adaptador, Auditor)
-│   │   └── rag/                  # Ponte (bridge.py) de integração com rag/iris-rag/pacote
-│   └── tests/                    # Suíte de testes automatizados do Backend (unittest / pytest)
+│   │   ├── main.py               # Entrypoint FastAPI stateless + CORS configurável
+│   │   ├── api/routes/           # 10 módulos REST (materials, catalogs, scaffolding, agents, audio, auth, history, perfil, exportacao_material, sessoes)
+│   │   ├── audio/                # Transcrição local em memória via faster-whisper (#10)
+│   │   ├── auth/                 # Autenticação híbrida local (Argon2id/JWT) + Google OAuth 2.0 (ADR-10)
+│   │   ├── core/                 # Cliente híbrido de LLM (Ollama / Anthropic / Groq / Extractive)
+│   │   ├── eval/                 # Métricas TRCC, Flesch PT-BR, RAGAS, Golden Benchmark e bancada
+│   │   ├── exportacao/           # Gerador de PDF neutro econômico e DOCX editável
+│   │   ├── parsers/              # Extratores em memória (.pdf, .docx, .txt) e decompositor estrutural
+│   │   ├── rag/                  # Ponte (bridge.py) de integração com rag/iris-rag/pacote
+│   │   ├── schemas/              # Contratos Pydantic (Catálogo, Materiais, Perfil Portátil, Agentes)
+│   │   ├── security/             # Sanitizador preventivo de PII (Zero-Retention) e logs Zero-PII
+│   │   └── storage/              # Persistência isolada em schema docente.* + Gate Anti-PII (ADR-10)
+│   └── tests/                    # Suíte automatizada do Backend (pytest + integração PostgreSQL real)
 ├── frontend/                     # Camada de Frontend Web Docente (Next.js 14 + TypeScript + Tailwind CSS)
-│   ├── package.json              # Dependências do Next.js, React 18 e Lucide Icons
-│   ├── next.config.mjs           # Configuração e proxy reverso para o Backend FastAPI
-│   ├── tailwind.config.ts        # Tokens visuais oficiais da Íris (#335C67, #E35336, #0D0221, #F5EDF0)
+│   ├── Dockerfile                # Build multi-stage Node 24 Alpine (Next.js standalone)
+│   ├── package.json              # Dependências do Next.js, React 18, GSAP e Lucide Icons
+│   ├── next.config.mjs           # Proxy reverso para FastAPI + suporte standalone condicional
+│   ├── e2e/                      # Smoke E2E real em Chromium (Playwright)
+│   ├── tests/                    # Suíte Vitest + Testing Library + axe-core (WCAG 2.1 AA)
 │   └── src/
-│       ├── app/                  # App Router (Tela de Acesso Figma `/` e Etapa 1 `/etapa-1`)
-│       ├── components/           # Componentes acessíveis WCAG 2.1 AA (Step1MaterialIntake, Stepper5Etapas)
-│       └── services/             # Cliente HTTP (`materialsApi.ts`) integrado à API FastAPI
+│       ├── app/                  # App Router (/, /etapa-1 a /etapa-5, /historico, /auth/callback)
+│       ├── components/           # Componentes acessíveis WCAG 2.1 AA e Stepper de 5 etapas
+│       └── services/             # Clientes HTTP e estado stateless em sessionStorage
 ├── docs/                         # Documentação oficial do projeto (MkDocs Material)
 ├── rag/                          # Subsistemas de Conhecimento Científico e Catálogos Modulares (#39)
-├── scripts/                      # Automação de backlog e sincronização com GitHub
+├── scripts/                      # Setup reproduzível (start_all.sh), smoke_check.py e auditoria Zero-DB
+├── Makefile                      # Automação de setup, demo offline, testes, docs e Docker
 ├── mkdocs.yml                    # Configuração do MkDocs Material
 ├── pyproject.toml                # Especificação unificada de dependências Python (UV)
 └── README.md                     # Visão geral rápida do repositório

@@ -21,7 +21,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 import iris
 from iris.config import RAG_BASE_DIR, RAG_PACOTE_DIR, get_settings
-from iris.main import get_health_status
+from iris.main import _build_cors_origins, get_health_status
 from iris.rag import (
     buscar_evidencias,
     carregar_catalogo_fontes,
@@ -59,6 +59,26 @@ class TestFoundationAndRagBridge(unittest.TestCase):
         health = get_health_status()
         self.assertEqual(health["status"], "ok")
         self.assertTrue(health["zero_student_database"])
+
+    def test_build_cors_origins_combines_frontend_url_and_extra_origins(self) -> None:
+        """`_build_cors_origins` deve preservar origens locais e adicionar URLs de deploy sem duplicar."""
+        from unittest.mock import patch
+
+        with patch.dict(
+            os.environ,
+            {
+                "IRIS_FRONTEND_URL": "https://iris.escola.edu.br/",
+                "IRIS_CORS_ORIGINS": "https://admin.iris.escola.edu.br, http://localhost:3000, invalid-origin",
+            },
+            clear=False,
+        ):
+            origins = _build_cors_origins()
+
+        self.assertIn("http://localhost:3000", origins)
+        self.assertIn("https://iris.escola.edu.br", origins)
+        self.assertIn("https://admin.iris.escola.edu.br", origins)
+        self.assertNotIn("invalid-origin", origins)
+        self.assertEqual(origins.count("http://localhost:3000"), 1)
 
     def test_rag_bridge_independent_of_cwd(self) -> None:
         """A busca do RAG via `iris.rag` deve funcionar fora da pasta `rag/iris-rag/pacote`."""

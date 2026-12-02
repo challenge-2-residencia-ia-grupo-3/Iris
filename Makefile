@@ -1,4 +1,4 @@
-.PHONY: qualidade qualidade-painel help up setup install dev front rag extrator extractor extrator-bench extrator-analytics multiagentes multiagentes-menu eval-agentes eval-adaptador eval-ciclo eval-juiz check test db-up db-down docs backend ensure-uv ensure-env
+.PHONY: qualidade qualidade-painel help up setup install dev front rag extrator extractor extrator-bench extrator-analytics multiagentes multiagentes-menu eval-agentes eval-adaptador eval-ciclo eval-juiz check test test-front demo-offline docker-app-up docker-app-down db-up db-down docs backend ensure-uv ensure-env
 
 SHELL := /bin/bash
 export PATH := $(shell echo "$$HOME/.local/bin:$$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$$PATH")
@@ -7,7 +7,7 @@ HOST ?= 127.0.0.1
 PORT ?= 8000
 FRONT_PORT ?= 3000
 DOCS_PORT ?= 8001
-LLM_MODEL ?= llama3:latest
+LLM_MODEL ?= llama3.1:8b
 PYTHONPATH := $(CURDIR)/backend/src:$(CURDIR)/rag/iris-rag/pacote
 VENV_PY := $(CURDIR)/.venv/bin/python3
 
@@ -20,8 +20,10 @@ help:
 	@echo "=========================================================================================="
 	@echo "  make setup (ou install)  Instala tudo que faltar (uv, .venv, npm, RAG, Ollama) e pula o que já existe"
 	@echo "  make up                  Verifica/instala tudo (pulando o que já existe) e sobe Backend + Frontend"
+	@echo "  make demo-offline        Sobe Backend + Frontend em modo determinístico offline (extractive + BM25)"
 	@echo "  make check               Smoke-check rápido de ambiente, catálogo, PII, API, RAG e Extrator"
 	@echo "  make test                Executa toda a bateria de testes automatizados em backend/tests"
+	@echo "  make test-front          Executa os testes unitários do Frontend (Vitest)"
 	@echo "  make dev                 Sobe o Backend API e abre o Playground RAG em http://$(HOST):$(PORT)"
 	@echo "  make backend             Sobe apenas o Backend FastAPI na porta $(PORT)"
 	@echo "  make front               Verifica npm install e sobe o Frontend Next.js em http://localhost:$(FRONT_PORT)"
@@ -37,6 +39,8 @@ help:
 	@echo "  make docs                Sobe o portal de documentação MkDocs em http://$(HOST):$(DOCS_PORT)"
 	@echo "  make db-up               Sobe o banco vetorial PostgreSQL + pgvector via Docker"
 	@echo "  make db-down             Para o container do banco vetorial pgvector"
+	@echo "  make docker-app-up       Sobe PostgreSQL + Backend + Frontend containerizados (perfil app)"
+	@echo "  make docker-app-down     Para os containers do perfil app"
 	@echo "  make qualidade           Roda as verificações de qualidade sem modelo e gera o painel (rag/iris-rag/bancada)"
 	@echo "  make qualidade-painel    Abre o painel de qualidade em http://127.0.0.1:8777 com botões para cada verificação"
 	@echo "=========================================================================================="
@@ -76,14 +80,18 @@ dev: ensure-env
 	@(sleep 1 && open "http://$(HOST):$(PORT)" >/dev/null 2>&1 || true) &
 	@$(MAKE) backend
 
-# Sobe o Frontend Next.js (porta 3000) garantindo dependências instaladas (pula npm install se já existir)
+# Sobe o Frontend Next.js (porta 3000) garantindo dependências instaladas (pula npm ci/install se já existir)
 front:
 	@echo "Verificando e iniciando Frontend Next.js em http://localhost:$(FRONT_PORT) ..."
 	@cd frontend && ( \
 		if [ ! -d node_modules ] || [ package.json -nt node_modules ] || [ package-lock.json -nt node_modules ]; then \
-			echo "      -> [INSTALANDO] Executando npm install..." && npm install && touch node_modules; \
+			if [ -f package-lock.json ]; then \
+				echo "      -> [INSTALANDO] Executando npm ci..." && (npm ci || npm install) && touch node_modules; \
+			else \
+				echo "      -> [INSTALANDO] Executando npm install..." && npm install && touch node_modules; \
+			fi; \
 		else \
-			echo "      -> [OK] frontend/node_modules já instalado — pulando npm install."; \
+			echo "      -> [OK] frontend/node_modules já instalado — pulando npm ci."; \
 		fi && \
 		PORT=$(FRONT_PORT) npx next dev -p $(FRONT_PORT) \
 	)
@@ -131,6 +139,20 @@ check: ensure-env
 # Execução de testes automatizados
 test: ensure-env
 	@$(PYTHON_RUN) -m pytest backend/tests
+
+test-front:
+	@cd frontend && npm test
+
+# Demo 100% offline/determinística sem depender de Ollama ou APIs externas
+demo-offline:
+	@IRIS_LLM_PROVIDER=extractive RAG_LLM=extractive RAG_BANCO=bm25 $(MAKE) up
+
+# Stack completa containerizada para deploy fora de localhost
+docker-app-up:
+	docker compose --profile app up --build -d
+
+docker-app-down:
+	docker compose --profile app down
 
 # Documentação MkDocs
 docs: ensure-env
