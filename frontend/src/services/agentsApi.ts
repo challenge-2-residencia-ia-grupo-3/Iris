@@ -7,7 +7,7 @@
  */
 
 import { STEP5_ADAPTACAO_STORAGE_KEY, Step5Entrada } from "./comparisonCards";
-import { IrisApiError } from "./materialsApi";
+import { IrisApiError, MaterialContentMode, ProseStructure } from "./materialsApi";
 import { AuditorInvariantsContract, ScaffoldingLevel } from "./scaffoldingApi";
 
 const API_BASE_URL =
@@ -22,6 +22,7 @@ export type AgentProviderOption = "auto" | "anthropic" | "extractive" | "ollama"
 export interface MultiAgentAdaptPayload {
   text: string;
   titulo?: string;
+  content_mode?: "auto" | MaterialContentMode;
   selected_ids: string[];
   nivel: ScaffoldingLevel;
   disciplina?: string;
@@ -123,6 +124,8 @@ export interface QuestionMultiAgentTrace {
   adaptacao_aplicada: boolean;
   aprovado_final: boolean;
   requer_revisao_humana: boolean;
+  tipo_unidade?: "questao" | "secao" | "bloco";
+  rotulo_unidade?: string | null;
   extrator: ExtractorTrace;
   estrategista: StrategistTrace;
   tentativas: AuditAttemptTrace[];
@@ -142,6 +145,8 @@ export interface QuestionMultiAgentTrace {
 export interface MultiAgentMaterialResponse {
   status: string;
   titulo: string;
+  content_mode?: MaterialContentMode;
+  prose_structure?: ProseStructure | null;
   provider: string;
   model: string;
   nivel: ScaffoldingLevel;

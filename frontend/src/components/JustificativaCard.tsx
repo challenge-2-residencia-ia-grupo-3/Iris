@@ -22,18 +22,29 @@ interface Props {
   adaptado: string;
   indicadores: IndicadorAndaime[];
   inicialAberto?: boolean;
+  /** Tipo de unidade estrutural (padrão: "questão"). */
+  unidade?: "questão" | "bloco";
 }
 
 /**
- * Cartão retrátil com a justificativa pedagógica de uma questão: característica funcional tratada,
+ * Cartão retrátil com a justificativa pedagógica de uma questão ou bloco: característica funcional tratada,
  * diretriz do DUA/MEC que fundamenta a mudança, andaimes aplicados e o que mudou no texto.
  * Disclosure acessível: botão com aria-expanded/aria-controls; funciona só com teclado.
  */
-export function JustificativaCard({ numero, cartao, original, adaptado, indicadores, inicialAberto = false }: Props) {
+export function JustificativaCard({
+  numero,
+  cartao,
+  original,
+  adaptado,
+  indicadores,
+  inicialAberto = false,
+  unidade = "questão",
+}: Props) {
   const [aberto, setAberto] = useState(inicialAberto);
   const idPainel = useId();
   const trechos = marcarMudancas(original, adaptado);
   const novos = contarTrechosNovos(trechos);
+  const isBloco = unidade === "bloco";
 
   return (
     <div className="rounded-lg border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
@@ -46,7 +57,7 @@ export function JustificativaCard({ numero, cartao, original, adaptado, indicado
           className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-900 dark:text-slate-100"
         >
           <span className="min-w-0">
-            Por que mudou · questão {numero}
+            Por que mudou · {unidade} {numero}
             <span className="block break-words text-xs font-normal text-slate-700 dark:text-slate-300">
               {cartao.caracteristicaNome}
               {cartao.principioDua ? ` · ${cartao.principioDua}` : ""}
@@ -57,7 +68,10 @@ export function JustificativaCard({ numero, cartao, original, adaptado, indicado
       </h3>
 
       {indicadores.length > 0 && (
-        <ul aria-label={`Andaimes aplicados na questão ${numero}`} className="flex flex-wrap gap-2 px-3 pb-2">
+        <ul
+          aria-label={`Andaimes aplicados ${isBloco ? "no bloco" : "na questão"} ${numero}`}
+          className="flex flex-wrap gap-2 px-3 pb-2"
+        >
           {indicadores.map((ind) => (
             <li key={ind.id} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${CLASSE_INDICADOR}`}>
               <ListChecks className="h-3.5 w-3.5" aria-hidden />
@@ -68,7 +82,13 @@ export function JustificativaCard({ numero, cartao, original, adaptado, indicado
         </ul>
       )}
 
-      <div id={idPainel} role="region" aria-label={`Justificativa pedagógica da questão ${numero}`} hidden={!aberto} className="space-y-3 border-t border-slate-300 px-3 py-3 text-sm text-slate-900 dark:border-slate-600 dark:text-slate-100">
+      <div
+        id={idPainel}
+        role="region"
+        aria-label={`Justificativa pedagógica ${isBloco ? "do bloco" : "da questão"} ${numero}`}
+        hidden={!aberto}
+        className="space-y-3 border-t border-slate-300 px-3 py-3 text-sm text-slate-900 dark:border-slate-600 dark:text-slate-100"
+      >
         {!cartao.caracteristicaEncontrada && (
           <p role="note" className={`rounded-md px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
             Esta característica não está no catálogo funcional carregado. Confira a adaptação com mais atenção: não há diretriz do DUA/MEC para citar.
@@ -76,7 +96,7 @@ export function JustificativaCard({ numero, cartao, original, adaptado, indicado
         )}
         {cartao.semMudanca && (
           <p role="note" className={`rounded-md px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
-            Nenhuma adaptação foi aplicada nesta questão: o texto da direita é o original.
+            Nenhuma adaptação foi aplicada {isBloco ? "neste bloco" : "nesta questão"}: o texto da direita é o original.
           </p>
         )}
 

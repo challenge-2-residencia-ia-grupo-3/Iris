@@ -38,7 +38,7 @@ import {
   loadStep1StateFromSession,
   loadSurgicalSelectionFromSession,
 } from "@/services/catalogsApi";
-import { IrisApiError } from "@/services/materialsApi";
+import { IrisApiError, MaterialContentMode } from "@/services/materialsApi";
 import { loadScaffoldingFromSession, ScaffoldingLevel } from "@/services/scaffoldingApi";
 
 const EXEMPLO_MATERIAL_PADRAO =
@@ -70,8 +70,11 @@ export function Step4AgentAdaptation({
   const providerSelectId = useId();
   const simulateId = useId();
 
+  const TITULO_PADRAO_ETAPA4 = "Atividade Pedagógica Adaptada";
+
   const [materialText, setMaterialText] = useState<string>("");
-  const [materialTitle, setMaterialTitle] = useState<string>("Atividade Pedagógica Adaptada");
+  const [materialTitle, setMaterialTitle] = useState<string>(TITULO_PADRAO_ETAPA4);
+  const [contentMode, setContentMode] = useState<MaterialContentMode>("questions");
   const [usandoExemplo, setUsandoExemplo] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([
     "sobrecarga_memoria_trabalho_comandos_multiplos",
@@ -96,11 +99,19 @@ export function Step4AgentAdaptation({
 
   useEffect(() => {
     const step1 = loadStep1StateFromSession();
+    const hasStep1Mode =
+      step1?.contentMode === "prose" || step1?.contentMode === "questions";
+
     if (step1 && step1.textContent && step1.textContent.trim().length >= 15) {
       setMaterialText(step1.textContent);
       setUsandoExemplo(false);
+      if (hasStep1Mode && step1.contentMode) {
+        setContentMode(step1.contentMode);
+      }
       if (step1.selectedFile?.name) {
         setMaterialTitle(step1.selectedFile.name.replace(/\.[^.]+$/, ""));
+      } else if (step1.proseStructure?.title) {
+        setMaterialTitle(step1.proseStructure.title);
       }
     } else {
       setMaterialText(EXEMPLO_MATERIAL_PADRAO);
@@ -130,6 +141,12 @@ export function Step4AgentAdaptation({
     const savedStep4 = loadStep4ResultFromSession();
     if (savedStep4) {
       setResult(savedStep4);
+      if (
+        !hasStep1Mode &&
+        (savedStep4.content_mode === "prose" || savedStep4.content_mode === "questions")
+      ) {
+        setContentMode(savedStep4.content_mode);
+      }
     }
   }, []);
 
@@ -147,9 +164,15 @@ export function Step4AgentAdaptation({
         .map((s) => s.trim())
         .filter(Boolean);
 
+      const tituloExplicito =
+        materialTitle.trim() && materialTitle.trim() !== TITULO_PADRAO_ETAPA4
+          ? materialTitle.trim()
+          : undefined;
+
       const res = await runMultiAgentAdaptation({
         text: materialText,
-        titulo: materialTitle,
+        titulo: tituloExplicito,
+        content_mode: contentMode,
         selected_ids: selectedIds,
         nivel,
         disciplina: disciplina.trim() || undefined,
@@ -217,6 +240,7 @@ export function Step4AgentAdaptation({
               </div>
               <span className="self-start px-3 py-1 rounded-full text-xs font-extrabold bg-[#335C67] text-white whitespace-nowrap">
                 Nível {nivel} • {selectedIds.length} característica(s)
+                {contentMode === "prose" ? " • Texto corrido" : ""}
               </span>
             </div>
 
@@ -250,9 +274,49 @@ export function Step4AgentAdaptation({
 
             {/* Material + Travas manuais + Opções */}
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F5EDF0]/60 dark:bg-white/5 border border-[#335C67]/15 dark:border-white/10 px-3 py-2">
+                <span className="text-xs font-bold text-[#0D0221] dark:text-white">
+                  Formato estrutural
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-label="Formato estrutural do material na Etapa 4"
+                  className="inline-flex rounded-lg bg-white dark:bg-[#0D0221] p-0.5 border border-[#335C67]/25 dark:border-white/15 gap-1"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={contentMode === "questions"}
+                    onClick={() => setContentMode("questions")}
+                    className={`px-2.5 py-1 min-h-[34px] rounded-md text-xs font-bold transition-colors ${
+                      contentMode === "questions"
+                        ? "bg-[#1F4650] text-white dark:bg-[#9fd0de] dark:text-[#0D0221]"
+                        : "text-[#0D0221]/80 dark:text-white/80 hover:bg-[#F5EDF0] dark:hover:bg-white/10"
+                    }`}
+                  >
+                    Questões numeradas
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={contentMode === "prose"}
+                    onClick={() => setContentMode("prose")}
+                    className={`px-2.5 py-1 min-h-[34px] rounded-md text-xs font-bold transition-colors ${
+                      contentMode === "prose"
+                        ? "bg-[#1F4650] text-white dark:bg-[#9fd0de] dark:text-[#0D0221]"
+                        : "text-[#0D0221]/80 dark:text-white/80 hover:bg-[#F5EDF0] dark:hover:bg-white/10"
+                    }`}
+                  >
+                    Texto corrido
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <label htmlFor={materialInputId} className="block text-xs font-bold mb-1.5">
-                  Material Pedagógico de Entrada (será sanitizado e decomposto em questões)
+                  {contentMode === "prose"
+                    ? "Material Pedagógico de Entrada (será sanitizado e organizado em seções/blocos de texto corrido)"
+                    : "Material Pedagógico de Entrada (será sanitizado e decomposto em questões)"}
                 </label>
                 <textarea
                   id={materialInputId}
@@ -467,7 +531,11 @@ function QuestionCollaborationCard({
       <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#335C67]/15 dark:border-white/10">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
-            Questão {index + 1} (Ref. {trace.numero_original})
+            {trace.tipo_unidade === "secao" || trace.tipo_unidade === "bloco"
+              ? trace.rotulo_unidade
+                ? `Bloco ${index + 1} · ${trace.rotulo_unidade}`
+                : `Bloco ${index + 1} (Texto corrido)`
+              : `Questão ${index + 1} (Ref. ${trace.numero_original})`}
           </p>
           <p className="text-sm font-medium mt-1 whitespace-pre-wrap">{trace.original}</p>
         </div>

@@ -221,6 +221,11 @@ jobs:
           ARTIFACTS_DIR=frontend/e2e/artifacts \
           node frontend/e2e/smoke.mjs
 
+          FRONTEND_URL=http://127.0.0.1:3000 \
+          BACKEND_URL=http://127.0.0.1:8000 \
+          ARTIFACTS_DIR=frontend/e2e/artifacts \
+          node frontend/e2e/prose-flow.mjs
+
       - name: Anexar logs e screenshot em caso de falha
         if: failure()
         uses: actions/upload-artifact@v4

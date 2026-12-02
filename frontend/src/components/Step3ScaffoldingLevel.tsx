@@ -27,6 +27,7 @@ import { IrisSidebar } from "./IrisSidebar";
 import {
   CharacteristicItem,
   FALLBACK_OFFICIAL_CATALOG,
+  loadStep1StateFromSession,
   STEP1_MATERIAL_STORAGE_KEY,
   SURGICAL_VECTOR_STORAGE_KEY,
   SurgicalSelectionResponse,
@@ -115,7 +116,9 @@ export function Step3ScaffoldingLevel({
 
       setSelectedCharacteristics(items);
 
-      const rawStep1Text = window.sessionStorage.getItem(STEP1_MATERIAL_STORAGE_KEY) || "";
+      const savedStep1 = loadStep1StateFromSession();
+      const rawStep1Text =
+        savedStep1?.textContent || window.sessionStorage.getItem(STEP1_MATERIAL_STORAGE_KEY) || "";
       const step1Available = rawStep1Text.trim().length > 0;
       setHasStep1Material(step1Available);
 
@@ -141,7 +144,10 @@ export function Step3ScaffoldingLevel({
         setObjetivoAvaliativo(savedLock.objetivo_avaliativo || "");
       } else if (step1Available) {
         // Extrai automaticamente os conceitos e objetivo diretamente do material anexado na Etapa 1
-        const autoExtracted = extractCurriculumLocksFromMaterialLocally(rawStep1Text);
+        const autoExtracted = extractCurriculumLocksFromMaterialLocally(
+          rawStep1Text,
+          savedStep1?.proseStructure ?? null
+        );
         setConceitosObrigatorios(autoExtracted.conceitos_obrigatorios || []);
         setObjetivoAvaliativo(autoExtracted.objetivo_avaliativo || "");
         setExtractedFromStep1(true);
@@ -243,9 +249,14 @@ export function Step3ScaffoldingLevel({
 
   const handleReextractFromStep1 = () => {
     try {
-      const rawStep1Text = window.sessionStorage.getItem(STEP1_MATERIAL_STORAGE_KEY) || "";
+      const savedStep1 = loadStep1StateFromSession();
+      const rawStep1Text =
+        savedStep1?.textContent || window.sessionStorage.getItem(STEP1_MATERIAL_STORAGE_KEY) || "";
       if (!rawStep1Text.trim()) return;
-      const autoExtracted = extractCurriculumLocksFromMaterialLocally(rawStep1Text);
+      const autoExtracted = extractCurriculumLocksFromMaterialLocally(
+        rawStep1Text,
+        savedStep1?.proseStructure ?? null
+      );
       setConceitosObrigatorios(autoExtracted.conceitos_obrigatorios || []);
       setObjetivoAvaliativo(autoExtracted.objetivo_avaliativo || "");
       setExtractedFromStep1(true);
