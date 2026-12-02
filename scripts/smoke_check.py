@@ -70,6 +70,17 @@ def main() -> int:
     else:
         _warn("Ollama Local", "OFFLINE no momento (sistema usará fallback determinístico onde aplicável)")
 
+    try:
+        __import__("faster_whisper")
+        _ok("Observação por Voz (#10)", "faster_whisper disponível no ambiente")
+    except ImportError:
+        _warn("Observação por Voz (#10)", "faster_whisper ausente (endpoint responderá 503; rode uv sync --frozen)")
+
+    if shutil.which("tesseract"):
+        _ok("Tesseract OCR (#6)", shutil.which("tesseract") or "disponível")
+    else:
+        _warn("Tesseract OCR (#6)", "binário 'tesseract' não detectado (necessário para OCR de imagens/PDFs digitalizados)")
+
     # 2. Dados, Catálogo e Golden Benchmark
     print("\n2. Verificação de Dados, Catálogo (#39) e Golden Benchmark (#45):")
     try:
@@ -153,6 +164,24 @@ def main() -> int:
         _ok(
             "GET /api/v1/eval/extractor-analytics (#17)",
             f"{r_ext_an.json()['resumo_geral']['total_execucoes']} registro(s) no log",
+        )
+
+        r_adapt = client.post(
+            "/api/v1/agents/adapt",
+            json={
+                "text": "1. Leia o texto sobre a fotossíntese e explique como os cloroplastos produzem glicose.",
+                "selected_ids": ["sobrecarga_memoria_trabalho_comandos_multiplos"],
+                "nivel": 2,
+                "provider": "extractive",
+                "metodo_rag": "bm25",
+            },
+        )
+        assert r_adapt.status_code == 200
+        adapt_body = r_adapt.json()
+        assert adapt_body.get("total_questoes", 0) >= 1 and "etapa5_entrada" in adapt_body
+        _ok(
+            "POST /api/v1/agents/adapt (#15-#19)",
+            f"{adapt_body['total_questoes']} questão(ões), aprovadas={adapt_body.get('aprovadas_auditor')}",
         )
     except Exception as exc:
         _fail("API FastAPI", repr(exc))

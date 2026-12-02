@@ -28,7 +28,9 @@ body {
    e bordas finas de 1px, mantendo todos os títulos brancos visíveis. */
 html.high-contrast body,
 html.high-contrast .dark\:bg-\[\#0D0221\],
-html.high-contrast .dark\:bg-\[\#14072E\] {
+html.high-contrast .dark\:bg-\[\#14072E\],
+html.high-contrast .dark\:bg-\[\#150429\],
+html.high-contrast .bg-\[\#150429\] {
   background-color: #000000 !important;
   color: #ffffff !important;
 }
@@ -38,4 +40,45 @@ html.high-contrast .dark\:bg-\[\#160A30\] {
   background-color: #0a0a0a !important;
   border-color: rgba(255, 255, 255, 0.45) !important;
   color: #ffffff !important;
+}
+
+@keyframes iris-halo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes iris-orb-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.iris-halo-spin {
+  animation: iris-halo-spin 14s linear infinite;
+}
+
+.iris-orb-pulse {
+  animation: iris-orb-pulse 2.6s ease-in-out infinite;
+}
+
+.iris-orb-core-pulse {
+  animation: iris-orb-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iris-halo-spin,
+  .iris-orb-pulse,
+  .iris-orb-core-pulse {
+    animation: none;
+  }
 }

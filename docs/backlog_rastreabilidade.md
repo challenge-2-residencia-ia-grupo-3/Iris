@@ -78,7 +78,7 @@ Este documento consolida a hierarquia completa do backlog do projeto **Íris** (
 | `#106` | Adaptador com modelo por API: envio do perfil do aluno e decisão LGPD (**ADR-11**) | **RNF-01**, **RNF-02**, `#18`, `#37`, `ADR-11` | `priority: must` | `scope: agents`, `scope: privacy-lgpd` | `OPEN` | `iancostag` |
 | `#108` | Avaliação: conferência humana das medidas de qualidade ("Juízes x pessoas") | **RNF-06**, `#40`, `#86` | `priority: should` | `scope: infra-eval` | `OPEN` | `matheushpr94`, `Madu030` |
 | `#111` | Catálogo: três características com mesma forma de adaptação no Auditor | **RF-04**, **RF-12**, `#18`, `#19`, `#39` | `priority: should` | `scope: agents` | `OPEN` | `Madu030` |
-| `#116` | Orquestração dos agentes em LangGraph: decisão arquitetural | **RF-11**, **RNF-01**, `#15`, `#18` | `priority: could` | `scope: agents` | `OPEN` | `iancostag` |
+| `#116` | Orquestração dos agentes em LangGraph: decisão arquitetural (ADR-12 — manter sequencial no MVP) | **RF-11**, **RNF-01**, `#15`, `#18` | `priority: could` | `scope: agents` | `CLOSED` | `iancostag` |
 | `#133` | Adaptador: exemplos aprovados no lugar da orientação do RAG | **RF-10**, **RF-11**, `#86`, `#108` | `priority: should` | `scope: agents`, `scope: infra-eval` | `OPEN` | `matheushpr94` |
 | `#148` | Semana 7: Coleta Final de Métricas Objetivas, Relatório Final (PDF/MkDocs) e Apresentação | **RNF-04** a **RNF-08**, Roadmap S7 | `priority: must` | `scope: infra-eval`, `documentation` | `OPEN` | `Madu030`, `matheushpr94` |
 | `#149` | Auditoria WCAG 2.1 AA (`axe-core`/Lighthouse >= 95) e Responsividade nas Etapas 1–5 + `/historico` | **RNF-09** | `priority: must` | `scope: front-web`, `scope: infra-eval`, `accessibility` | `OPEN` | `ySamantha` |
