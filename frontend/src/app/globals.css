@@ -38,3 +38,44 @@ html.high-contrast .dark\:bg-\[\#160A30\] {
   border-color: rgba(255, 255, 255, 0.45) !important;
   color: #ffffff !important;
 }
+
+@keyframes iris-halo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes iris-orb-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.iris-halo-spin {
+  animation: iris-halo-spin 14s linear infinite;
+}
+
+.iris-orb-pulse {
+  animation: iris-orb-pulse 2.6s ease-in-out infinite;
+}
+
+.iris-orb-core-pulse {
+  animation: iris-orb-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iris-halo-spin,
+  .iris-orb-pulse,
+  .iris-orb-core-pulse {
+    animation: none;
+  }
+}

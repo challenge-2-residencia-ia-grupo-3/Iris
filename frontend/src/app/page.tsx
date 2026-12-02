@@ -17,6 +17,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { IrisEyeMark } from "@/components/IrisEyeMark";
 import { IrisIntroOverlay } from "@/components/iris-intro/IrisIntroOverlay";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -35,7 +36,7 @@ interface FormErrors {
  * Tela de Login / Autenticação da Plataforma Íris
  * - Abertura cinematográfica da marca Íris (Preloader, PR #143): revelação suave da interface.
  * - Lado Esquerdo: Identidade visual com fundo roxo profundo, composição orbital e destaque em coral.
- * - Lado Direito: Autenticação local (e-mail/senha), Google OAuth 2.0 (PKCE) e Modo Convidado stateless.
+ * - Lado Direito: Autenticação local (e-mail/senha) e alternância acessível de tema.
  */
 export default function HomePage() {
   const router = useRouter();
@@ -155,159 +156,143 @@ export default function HomePage() {
 
       <div
         aria-hidden={showIntro}
-        className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#FAF7F9] dark:bg-[#0D0221] text-[#0D0221] dark:text-[#F5EDF0] antialiased selection:bg-[#E35336]/20 selection:text-[#E35336]"
+        className="relative overflow-hidden min-h-screen lg:h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#FDF6F6] dark:bg-[#150429] text-[#16062C] dark:text-[#F5EDF0] antialiased selection:bg-[#EC5325]/20 selection:text-[#EC5325]"
       >
         {/* ========================================================================= */}
         {/* LADO ESQUERDO: Apresentação da Íris (Identidade Visual & Órbitas)           */}
         {/* ========================================================================= */}
         <aside
           aria-label="Apresentação da plataforma Íris"
-          className="relative flex flex-col justify-between bg-[#0D0221] text-white p-6 sm:p-12 lg:p-16 overflow-hidden min-h-[460px] lg:min-h-screen select-none"
+          className="relative flex flex-col justify-center bg-[#150429] text-white px-8 py-12 sm:px-14 lg:px-16 xl:px-20 overflow-hidden dark:lg:overflow-visible min-h-[460px] lg:h-screen select-none"
         >
-          {/* Camada gráfica orbital de fundo com elementos curvos e detalhes em coral */}
+          {/* Camada gráfica orbital de fundo */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+            className="pointer-events-none absolute inset-0 overflow-hidden dark:lg:overflow-visible"
           >
-            {/* Brilho radial de profundidade */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_25%,rgba(51,92,103,0.22)_0%,transparent_65%)]" />
-
-            {/* Órbitas superiores com esfera luminosa principal */}
+            {/* Arco roxo luminoso + arco fino coral + esfera coral luminosa (canto superior esquerdo) */}
             <svg
-              className="absolute -top-20 -right-20 sm:-top-12 sm:-right-12 w-[520px] h-[520px] lg:w-[600px] lg:h-[600px] overflow-visible"
-              viewBox="0 0 600 600"
+              className="absolute top-0 left-0 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] pointer-events-none"
+              viewBox="0 0 420 420"
               fill="none"
             >
-              <ellipse
-                cx="300"
-                cy="300"
-                rx="270"
-                ry="210"
-                stroke="#335C67"
-                strokeWidth="1.25"
-                strokeOpacity="0.45"
-                transform="rotate(-20 300 300)"
-              />
-              <ellipse
-                cx="300"
-                cy="300"
-                rx="210"
-                ry="165"
-                stroke="#E35336"
+              <defs>
+                <radialGradient id="login-orb-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FF6B35" stopOpacity="0.85" />
+                  <stop offset="35%" stopColor="#F2542D" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#F2542D" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              <circle
+                cx="0"
+                cy="-35"
+                r="245"
+                stroke="#6D28D9"
                 strokeWidth="1.5"
-                strokeOpacity="0.6"
-                transform="rotate(-10 300 300)"
+                strokeOpacity="0.8"
               />
-              <g transform="translate(195, 145)">
-                <circle cx="0" cy="0" r="22" fill="#E35336" fillOpacity="0.15" />
-                <circle cx="0" cy="0" r="12" fill="#E35336" fillOpacity="0.45" />
-                <circle cx="0" cy="0" r="7" fill="#FF7A59" />
+              <circle
+                cx="-18"
+                cy="108"
+                r="106"
+                stroke="#E85D2A"
+                strokeWidth="1.1"
+                strokeOpacity="0.45"
+              />
+              <g
+                className="iris-orb-pulse motion-reduce:animate-none"
+                style={{ transformOrigin: "78px 62px" }}
+              >
+                <circle cx="78" cy="62" r="32" fill="url(#login-orb-glow)" />
+                <circle cx="78" cy="62" r="8.5" fill="#F55928" />
               </g>
             </svg>
 
-            {/* Órbita inferior de profundidade */}
+            {/* Esfera translúcida com halo laranja giratório (canto inferior direito) */}
             <svg
-              className="absolute -bottom-36 -right-16 w-[460px] h-[460px] lg:w-[540px] lg:h-[540px] overflow-visible"
-              viewBox="0 0 500 500"
+              className="absolute bottom-0 right-0 w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] pointer-events-none dark:lg:overflow-visible"
+              viewBox="0 0 320 320"
               fill="none"
             >
+              <defs>
+                <linearGradient id="login-planet-fill" x1="0%" y1="0%" x2="85%" y2="85%">
+                  <stop offset="0%" stopColor="#2D4C6E" stopOpacity="0.30" />
+                  <stop offset="55%" stopColor="#162442" stopOpacity="0.15" />
+                  <stop offset="100%" stopColor="#0D0E26" stopOpacity="0.05" />
+                </linearGradient>
+                <linearGradient id="login-halo-sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#EC5829" stopOpacity="0" />
+                  <stop offset="38%" stopColor="#EC5829" stopOpacity="0.85" />
+                  <stop offset="52%" stopColor="#FF8A5B" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#EC5829" stopOpacity="0" />
+                </linearGradient>
+                <filter id="login-halo-blur" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3.5" />
+                </filter>
+              </defs>
               <circle
-                cx="250"
-                cy="250"
-                r="230"
-                stroke="#E35336"
-                strokeWidth="1.25"
-                strokeOpacity="0.35"
+                cx="260"
+                cy="305"
+                r="195"
+                fill="url(#login-planet-fill)"
+                stroke="#EC5829"
+                strokeWidth="1.5"
+                strokeOpacity="0.22"
               />
-              <circle
-                cx="250"
-                cy="250"
-                r="190"
-                stroke="#335C67"
-                strokeWidth="1"
-                strokeOpacity="0.25"
-              />
+              <g
+                className="iris-halo-spin motion-reduce:animate-none"
+                style={{ transformOrigin: "260px 305px" }}
+              >
+                <circle
+                  cx="260"
+                  cy="305"
+                  r="195"
+                  stroke="url(#login-halo-sweep)"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray="300 925"
+                  filter="url(#login-halo-blur)"
+                  opacity="0.75"
+                />
+                <circle
+                  cx="260"
+                  cy="305"
+                  r="195"
+                  stroke="url(#login-halo-sweep)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeDasharray="300 925"
+                />
+              </g>
             </svg>
           </div>
 
-          {/* Marca d'água institucional no canto superior esquerdo (discreta, sem bolinha luminosa e sem o nome Íris) */}
+          {/* Bloco de Textos centralizado */}
           <div
-            data-testid="marca-dagua-lado-roxo"
-            aria-hidden="true"
-            className={`relative z-10 pt-2 sm:pt-4 pointer-events-none select-none opacity-30 dark:opacity-25 transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
-              loginRevealed ? "opacity-30 dark:opacity-25" : "opacity-0"
-            }`}
-          >
-            <div className="relative inline-flex items-center">
-              <svg
-                className="w-16 h-10 overflow-visible"
-                viewBox="0 0 64 40"
-                fill="none"
-                aria-hidden="true"
-              >
-                <ellipse
-                  cx="32"
-                  cy="20"
-                  rx="30"
-                  ry="15"
-                  stroke="#E35336"
-                  strokeWidth="1.25"
-                  strokeOpacity="0.6"
-                  transform="rotate(-8 32 20)"
-                />
-                <ellipse
-                  cx="32"
-                  cy="20"
-                  rx="20"
-                  ry="10"
-                  stroke="#335C67"
-                  strokeWidth="1"
-                  strokeOpacity="0.5"
-                />
-              </svg>
-              <img
-                src="/iris-eye.png"
-                alt=""
-                className="w-9 h-6 object-contain -ml-12 filter drop-shadow-sm opacity-70"
-              />
-            </div>
-          </div>
-
-          {/* Bloco de Textos com hierarquia visual clara */}
-          <div
-            className={`relative z-10 max-w-lg space-y-6 my-auto pt-10 pb-12 sm:pb-16 lg:py-0 transition-opacity duration-500 ease-out delay-150 motion-reduce:transition-none ${
+            className={`relative z-10 max-w-[460px] my-auto transition-opacity duration-500 ease-out delay-150 motion-reduce:transition-none ${
               loginRevealed ? "opacity-100" : "opacity-0"
             }`}
           >
-            <div className="space-y-2">
-              <p className="text-xs sm:text-sm font-bold tracking-[0.16em] uppercase text-[#FF7A59]">
-                PLATAFORMA INTELIGENTE PARA PROFESSORES
-              </p>
-              <div className="w-12 h-1 bg-[#E35336] rounded-full" aria-hidden="true" />
-            </div>
+            <p className="mt-5 sm:mt-6 text-xs sm:text-[13px] font-semibold tracking-[0.08em] uppercase text-[#E55A2E]">
+              PLATAFORMA INTELIGENTE PARA PROFESSORES
+            </p>
+            <div
+              className="mt-2.5 mb-5 sm:mb-6 w-[52px] h-[3.5px] bg-[#EC5526] rounded-[1px]"
+              aria-hidden="true"
+            />
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-5xl font-extrabold leading-[1.14] tracking-tight text-white">
+            <h1 className="text-4xl sm:text-[2.75rem] lg:text-[3.1rem] xl:text-[3.4rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-white">
               Amplie as formas
               <br />
               de aprender.
               <br />
-              <span className="text-[#FF7A59]">Adapte materiais.</span>
+              <span className="text-[#EC5526]">Adapte materiais.</span>
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-white/85 font-normal leading-relaxed max-w-md">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-[#D8D2E3] font-normal leading-[1.6] max-w-[385px]">
               A Íris usa inteligência artificial para adaptar materiais do Ensino
               Fundamental II às diferentes necessidades dos seus alunos.
-            </p>
-          </div>
-
-          {/* Rodapé discreto de suporte institucional / acessibilidade */}
-          <div
-            className={`relative z-10 pt-4 hidden lg:block transition-opacity duration-500 ease-out delay-200 motion-reduce:transition-none ${
-              loginRevealed ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <p className="text-xs text-white/75 tracking-wide">
-              Design inclusivo com foco em barreiras funcionais e privacidade Zero-Database.
             </p>
           </div>
         </aside>
@@ -317,11 +302,11 @@ export default function HomePage() {
         {/* ========================================================================= */}
         <main
           id="conteudo-principal"
-          className="relative flex flex-col justify-between p-6 sm:p-12 lg:p-16 bg-[#FAF7F9] dark:bg-[#14072E] min-h-[540px] lg:min-h-screen transition-colors duration-200"
+          className="relative flex flex-col justify-between p-6 sm:p-8 lg:px-14 lg:py-7 bg-[#FDF6F6] dark:bg-transparent min-h-[540px] lg:h-screen lg:overflow-y-auto transition-colors duration-200"
         >
           {/* Canto superior direito: Botão acessível de alternância de tema */}
           <div
-            className={`w-full flex justify-end transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
+            className={`relative z-10 w-full flex justify-end transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
               loginRevealed ? "opacity-100" : "opacity-0"
             }`}
           >
@@ -335,23 +320,23 @@ export default function HomePage() {
                   : "Modo claro ativado. Pressione Enter ou Espaço para mudar para o modo escuro."
               }
               onClick={toggleDarkMode}
-              className="inline-flex items-center gap-1.5 p-1 rounded-full border border-black/15 dark:border-white/20 bg-white/90 dark:bg-[#0D0221]/90 shadow-sm hover:border-[#E35336] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] transition-all cursor-pointer"
+              className="inline-flex items-center p-[3px] rounded-full bg-[#16062C] dark:bg-[#231044] border border-[#16062C] dark:border-white/25 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] focus-visible:ring-offset-2 transition-all cursor-pointer"
             >
               <span
-                className={`p-1.5 rounded-full transition-all flex items-center justify-center ${
+                className={`px-2.5 py-1.5 rounded-full transition-all flex items-center justify-center ${
                   !darkMode
-                    ? "bg-[#E35336] text-white shadow-sm"
-                    : "text-[#0D0221]/60 hover:text-[#0D0221] dark:text-white/60 dark:hover:text-white"
+                    ? "bg-white text-[#16062C] shadow-sm"
+                    : "text-white/75"
                 }`}
                 aria-hidden="true"
               >
                 <Sun className="w-4 h-4" />
               </span>
               <span
-                className={`p-1.5 rounded-full transition-all flex items-center justify-center ${
+                className={`px-2.5 py-1.5 rounded-full transition-all flex items-center justify-center ${
                   darkMode
-                    ? "bg-[#E35336] text-white shadow-sm"
-                    : "text-[#0D0221]/60 hover:text-[#0D0221] dark:text-white/60 dark:hover:text-white"
+                    ? "bg-white text-[#16062C] shadow-sm"
+                    : "text-white"
                 }`}
                 aria-hidden="true"
               >
@@ -362,45 +347,17 @@ export default function HomePage() {
 
           {/* Área centralizada do Formulário */}
           <div
-            className={`w-full max-w-[420px] mx-auto my-auto py-8 sm:py-12 space-y-6 transition-opacity duration-500 ease-out delay-[220ms] motion-reduce:transition-none ${
+            className={`relative z-10 w-full max-w-[420px] mx-auto my-auto py-2 sm:py-3 space-y-4 transition-opacity duration-500 ease-out delay-[220ms] motion-reduce:transition-none ${
               loginRevealed ? "opacity-100" : "opacity-0"
             }`}
           >
             {/* Logo oficial da Íris no lado claro */}
             <div
               data-testid="logo-lado-claro"
-              className="relative inline-flex items-center gap-3.5 select-none"
+              className="inline-flex items-center gap-3 select-none"
             >
-              <svg
-                className="absolute -left-3 -top-2.5 w-[140px] h-[58px] pointer-events-none overflow-visible"
-                viewBox="0 0 140 58"
-                fill="none"
-                aria-hidden="true"
-              >
-                <ellipse
-                  cx="68"
-                  cy="29"
-                  rx="65"
-                  ry="23"
-                  stroke="#D13B1E"
-                  strokeWidth="1.25"
-                  strokeOpacity="0.55"
-                  transform="rotate(-7 68 29)"
-                />
-                <circle cx="122" cy="16" r="2.75" fill="#D13B1E" />
-                <circle cx="122" cy="16" r="5.5" fill="#D13B1E" fillOpacity="0.35" />
-              </svg>
-
-              <div className="relative z-10 w-11 h-8 sm:w-12 sm:h-9 flex items-center justify-center">
-                <img
-                  src="/iris-eye.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="w-full h-full object-contain filter drop-shadow-sm"
-                />
-              </div>
-
-              <span className="relative z-10 text-2xl sm:text-3xl font-bold tracking-tight text-[#0D0221] dark:text-white font-sans">
+              <IrisEyeMark className="w-[68px] h-[44px] shrink-0" />
+              <span className="text-[2.45rem] font-normal tracking-[-0.02em] text-[#16062C] dark:text-white leading-none">
                 Íris
               </span>
             </div>
@@ -411,23 +368,23 @@ export default function HomePage() {
                   <p className="text-xs font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
                     Sessão ativa
                   </p>
-                  <h2 className="text-2xl font-extrabold text-[#0D0221] dark:text-white">
+                  <h2 className="text-2xl font-extrabold text-[#16062C] dark:text-white">
                     Olá, {teacher.nome_exibicao}
                   </h2>
-                  <p className="text-xs text-[#4A4358] dark:text-white/75">{teacher.email}</p>
+                  <p className="text-xs text-[#544C66] dark:text-white/75">{teacher.email}</p>
                 </div>
 
                 <div className="space-y-3">
                   <Link
                     href="/etapa-1"
-                    className="w-full min-h-[44px] py-3 px-5 rounded-xl bg-[#D13B1E] hover:bg-[#B73318] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
+                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#EC5325] hover:bg-[#D9461B] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
                   >
                     <span>Nova Adaptação (Etapa 1)</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/historico"
-                    className="w-full min-h-[44px] py-3 px-5 rounded-xl bg-[#335C67] hover:bg-[#274851] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#335C67] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
+                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#335C67] hover:bg-[#274851] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#335C67] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
                   >
                     <FolderClock className="w-4 h-4" aria-hidden="true" />
                     <span>Minhas Atividades</span>
@@ -435,7 +392,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => logout()}
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border border-black/15 dark:border-white/20 text-xs font-bold text-[#0D0221] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-[#DDD6DF] dark:border-white/20 text-xs font-bold text-[#16062C] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325]"
                   >
                     Sair e trocar de conta
                   </button>
@@ -444,11 +401,11 @@ export default function HomePage() {
             ) : (
               <>
                 {/* Cabeçalho do formulário */}
-                <div className="space-y-2">
-                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0D0221] dark:text-white">
+                <div className="space-y-1.5">
+                  <h2 className="text-[1.85rem] sm:text-[2rem] font-extrabold tracking-tight text-[#16062C] dark:text-white leading-tight">
                     {mode === "login" ? "Acesse sua conta" : "Crie sua conta docente"}
                   </h2>
-                  <p className="text-sm text-[#4A4358] dark:text-white/75 font-normal leading-relaxed">
+                  <p className="text-[15px] text-[#544C66] dark:text-white/75 font-normal leading-snug max-w-[340px]">
                     {mode === "login"
                       ? "Entre para continuar criando caminhos de aprendizagem."
                       : "Salve suas atividades sanitizadas com privacidade Zero-Database de estudantes."}
@@ -459,7 +416,7 @@ export default function HomePage() {
                 {errors.general && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs sm:text-sm font-medium"
+                    className="flex items-start gap-2.5 p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs sm:text-sm font-medium"
                   >
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{errors.general}</span>
@@ -469,7 +426,7 @@ export default function HomePage() {
                 {infoMessage && (
                   <div
                     role="status"
-                    className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#335C67]/10 dark:bg-[#335C67]/25 border border-[#335C67]/30 text-[#0D0221] dark:text-white text-xs sm:text-sm"
+                    className="flex items-start gap-2.5 p-3.5 rounded-lg bg-[#335C67]/10 dark:bg-[#335C67]/25 border border-[#335C67]/30 text-[#16062C] dark:text-white text-xs sm:text-sm"
                   >
                     <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#335C67] dark:text-[#9FD0DE]" aria-hidden="true" />
                     <span>{infoMessage}</span>
@@ -479,20 +436,20 @@ export default function HomePage() {
                 <form
                   onSubmit={handleLoginSubmit}
                   noValidate
-                  className="space-y-4"
+                  className="space-y-3"
                   aria-label="Formulário de acesso à plataforma Íris"
                 >
                   {mode === "register" && (
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="register-name"
-                        className="block text-xs sm:text-sm font-bold text-[#1E1B2E] dark:text-white"
+                        className="block text-[13px] font-bold text-[#16062C] dark:text-white"
                       >
                         Nome de exibição
                       </label>
                       <div className="relative flex items-center">
                         <User
-                          className="w-4 h-4 text-[#4A4358] dark:text-white/60 absolute left-4 pointer-events-none"
+                          className="w-[17px] h-[17px] stroke-[1.6] text-[#5B526B] dark:text-white/60 absolute left-3.5 pointer-events-none"
                           aria-hidden="true"
                         />
                         <input
@@ -509,11 +466,11 @@ export default function HomePage() {
                           aria-invalid={errors.name ? "true" : "false"}
                           aria-describedby={errors.name ? "register-name-error" : undefined}
                           disabled={isLoading}
-                          className={`w-full pl-11 pr-4 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#0D0221] border ${
+                          className={`w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
                             errors.name
                               ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
-                              : "border-black/15 dark:border-white/20 focus:border-[#E35336] focus:ring-[#E35336]/20"
-                          } text-sm sm:text-base text-[#0D0221] dark:text-white placeholder:text-[#556070] dark:placeholder:text-white/65 shadow-sm focus:ring-2 focus:outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed`}
+                              : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
+                          } text-sm text-[#16062C] dark:text-white placeholder:text-[#8A8296] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                         />
                       </div>
                       {errors.name && (
@@ -530,16 +487,16 @@ export default function HomePage() {
                   )}
 
                   {/* 1. Campo E-mail */}
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="login-email"
-                      className="block text-xs sm:text-sm font-bold text-[#1E1B2E] dark:text-white"
+                      className="block text-[13px] font-bold text-[#16062C] dark:text-white"
                     >
                       E-mail
                     </label>
                     <div className="relative flex items-center">
                       <Mail
-                        className="w-4 h-4 text-[#4A4358] dark:text-white/60 absolute left-4 pointer-events-none"
+                        className="w-[17px] h-[17px] stroke-[1.6] text-[#5B526B] dark:text-white/60 absolute left-3.5 pointer-events-none"
                         aria-hidden="true"
                       />
                       <input
@@ -554,11 +511,11 @@ export default function HomePage() {
                         aria-invalid={errors.email ? "true" : "false"}
                         aria-describedby={errors.email ? "login-email-error" : undefined}
                         disabled={isLoading}
-                        className={`w-full pl-11 pr-4 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#0D0221] border ${
+                        className={`w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
                           errors.email
                             ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
-                            : "border-black/15 dark:border-white/20 focus:border-[#E35336] focus:ring-[#E35336]/20"
-                        } text-sm sm:text-base text-[#0D0221] dark:text-white placeholder:text-[#556070] dark:placeholder:text-white/65 shadow-sm focus:ring-2 focus:outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed`}
+                            : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
+                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#8A8296] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                       />
                     </div>
                     {errors.email && (
@@ -574,19 +531,19 @@ export default function HomePage() {
                   </div>
 
                   {/* 2. Campo Senha */}
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="login-password"
-                      className="block text-xs sm:text-sm font-bold text-[#1E1B2E] dark:text-white"
+                      className="block text-[13px] font-bold text-[#16062C] dark:text-white"
                     >
                       Senha{" "}
                       {mode === "register" && (
-                        <span className="font-normal text-[#4A4358] dark:text-white/75">(mínimo 8 caracteres)</span>
+                        <span className="font-normal text-[#544C66] dark:text-white/75">(mínimo 8 caracteres)</span>
                       )}
                     </label>
                     <div className="relative flex items-center">
                       <Lock
-                        className="w-4 h-4 text-[#4A4358] dark:text-white/60 absolute left-4 pointer-events-none"
+                        className="w-[17px] h-[17px] stroke-[1.6] text-[#5B526B] dark:text-white/60 absolute left-3.5 pointer-events-none"
                         aria-hidden="true"
                       />
                       <input
@@ -601,11 +558,11 @@ export default function HomePage() {
                         aria-invalid={errors.password ? "true" : "false"}
                         aria-describedby={errors.password ? "login-password-error" : undefined}
                         disabled={isLoading}
-                        className={`w-full pl-11 pr-12 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#0D0221] border ${
+                        className={`w-full pl-11 pr-12 py-2.5 sm:py-3 rounded-lg bg-white dark:bg-[#0D0221] border ${
                           errors.password
                             ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/25"
-                            : "border-black/15 dark:border-white/20 focus:border-[#E35336] focus:ring-[#E35336]/20"
-                        } text-sm sm:text-base text-[#0D0221] dark:text-white placeholder:text-[#556070] dark:placeholder:text-white/65 shadow-sm focus:ring-2 focus:outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed`}
+                            : "border-[#DDD6DF] dark:border-white/20 focus:border-[#EC5325] focus:ring-[#EC5325]/20"
+                        } text-sm text-[#16062C] dark:text-white placeholder:text-[#8A8296] dark:placeholder:text-white/55 focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
                       />
 
                       <button
@@ -614,12 +571,12 @@ export default function HomePage() {
                         aria-label={showPassword ? "Ocultar senha" : "Exibir senha em texto claro"}
                         aria-pressed={showPassword}
                         disabled={isLoading}
-                        className="absolute right-3.5 p-1.5 rounded-lg text-[#4A4358] dark:text-white/60 hover:text-[#0D0221] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] transition-colors"
+                        className="absolute right-3 p-1.5 rounded-lg text-[#5B526B] dark:text-white/60 hover:text-[#16062C] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] transition-colors"
                       >
                         {showPassword ? (
-                          <EyeOff className="w-4 h-4" aria-hidden="true" />
+                          <EyeOff className="w-[17px] h-[17px] stroke-[1.6]" aria-hidden="true" />
                         ) : (
-                          <Eye className="w-4 h-4" aria-hidden="true" />
+                          <Eye className="w-[17px] h-[17px] stroke-[1.6]" aria-hidden="true" />
                         )}
                       </button>
                     </div>
@@ -637,7 +594,7 @@ export default function HomePage() {
 
                   {/* Link "Esqueci minha senha" */}
                   {mode === "login" && (
-                    <div className="flex justify-end pt-0.5">
+                    <div className="flex justify-end -mt-1">
                       <button
                         type="button"
                         onClick={() =>
@@ -645,7 +602,7 @@ export default function HomePage() {
                             "A recuperação automática por e-mail ainda não está configurada. Você pode entrar com Google ou continuar no Modo Convidado."
                           )
                         }
-                        className="text-xs sm:text-sm font-bold text-[#335C67] dark:text-[#8CB6C2] hover:text-[#25434B] dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] rounded-sm transition-colors cursor-pointer"
+                        className="text-xs font-medium text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] rounded-sm transition-colors cursor-pointer"
                       >
                         Esqueci minha senha
                       </button>
@@ -657,7 +614,7 @@ export default function HomePage() {
                     type="submit"
                     disabled={isLoading}
                     aria-busy={isLoading}
-                    className="w-full min-h-[44px] py-3.5 px-6 rounded-xl sm:rounded-2xl bg-[#D13B1E] hover:bg-[#B73318] active:bg-[#9E2B14] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_8px_20px_-4px_rgba(209,59,30,0.45)] hover:shadow-[0_10px_24px_-4px_rgba(209,59,30,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14072E] disabled:opacity-75 disabled:cursor-not-allowed transition-all cursor-pointer group"
+                    className="w-full min-h-[46px] py-2.5 px-6 rounded-lg bg-[#EC5325] hover:bg-[#D9461B] active:bg-[#C23B14] text-white font-semibold text-base flex items-center justify-center gap-2 shadow-[0_8px_18px_-4px_rgba(236,83,37,0.45)] hover:shadow-[0_10px_22px_-4px_rgba(236,83,37,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#150429] disabled:opacity-75 disabled:cursor-not-allowed transition-all cursor-pointer group"
                   >
                     {isLoading ? (
                       <>
@@ -678,19 +635,20 @@ export default function HomePage() {
 
                 {/* Separador e Login OAuth Google / Modo Convidado */}
                 <div className="relative flex items-center py-0.5">
-                  <div className="flex-grow border-t border-black/10 dark:border-white/15" />
-                  <span className="mx-3 text-[11px] font-semibold uppercase tracking-wider text-[#4A4358] dark:text-white/70">
+                  <div className="flex-grow border-t border-[#DDD6DF] dark:border-white/15" />
+                  <span className="mx-3 text-[11px] font-medium uppercase tracking-wider text-[#6B627D] dark:text-white/55">
                     ou
                   </span>
-                  <div className="flex-grow border-t border-black/10 dark:border-white/15" />
+                  <div className="flex-grow border-t border-[#DDD6DF] dark:border-white/15" />
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <button
                     type="button"
                     disabled={!providers.google_enabled}
                     onClick={handleGoogleLogin}
-                    className="w-full min-h-[44px] py-3 px-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#0D0221] border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-[#0D0221] dark:text-white flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] transition-colors"
+                    title={!providers.google_enabled ? "Login com Google indisponível neste ambiente" : undefined}
+                    className="w-full min-h-[44px] py-2 px-5 rounded-lg bg-white dark:bg-white/[0.04] border border-[#DDD6DF] dark:border-white/15 hover:bg-[#F7F1F4] dark:hover:bg-white/[0.08] disabled:opacity-55 disabled:cursor-not-allowed text-sm font-semibold text-[#16062C] dark:text-white flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] transition-colors cursor-pointer"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                       <path
@@ -713,31 +671,24 @@ export default function HomePage() {
                     <span>Continuar com Google</span>
                   </button>
 
-                  {!providers.google_enabled && (
-                    <p className="text-[11px] text-center text-[#4A4358] dark:text-white/70">
-                      Login Google opcional (configure <code className="font-mono">GOOGLE_CLIENT_ID</code> e{" "}
-                      <code className="font-mono">GOOGLE_CLIENT_SECRET</code> no <code className="font-mono">.env</code>).
-                    </p>
-                  )}
-
                   <button
                     type="button"
                     onClick={() => router.push("/etapa-1")}
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-[#335C67] dark:text-[#8CB6C2] hover:bg-[#335C67]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] transition-colors cursor-pointer"
+                    className="w-full min-h-[40px] py-2 px-4 rounded-lg border border-transparent hover:border-[#4E2BC8]/20 hover:bg-[#4E2BC8]/[0.06] dark:hover:border-white/15 dark:hover:bg-white/[0.06] text-xs sm:text-[13px] font-semibold text-[#4E2BC8] dark:text-[#A894FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] transition-colors cursor-pointer"
                   >
                     Continuar sem conta (Modo Convidado — 100% em memória)
                   </button>
                 </div>
 
                 {/* Alternância Login / Cadastro */}
-                <p className="text-center text-xs sm:text-sm text-[#4A4358] dark:text-white/75">
+                <p className="pt-1 text-center text-sm text-[#4E4660] dark:text-white/75">
                   {mode === "login" ? (
                     <>
                       Ainda não tem conta?{" "}
                       <button
                         type="button"
                         onClick={() => handleSwitchMode("register")}
-                        className="font-bold text-[#335C67] dark:text-[#8CB6C2] hover:text-[#25434B] dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] rounded-sm transition-colors cursor-pointer"
+                        className="font-bold text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] rounded-sm transition-colors cursor-pointer"
                       >
                         Criar conta
                       </button>
@@ -748,7 +699,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleSwitchMode("login")}
-                        className="font-bold text-[#335C67] dark:text-[#8CB6C2] hover:text-[#25434B] dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] rounded-sm transition-colors cursor-pointer"
+                        className="font-bold text-[#4E2BC8] dark:text-[#A894FF] underline underline-offset-2 hover:text-[#3A1FA3] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC5325] rounded-sm transition-colors cursor-pointer"
                       >
                         Entrar
                       </button>
@@ -759,16 +710,7 @@ export default function HomePage() {
             )}
           </div>
 
-          {/* Rodapé institucional sutil */}
-          <footer
-            className={`w-full text-center py-2 transition-opacity duration-500 ease-out delay-[250ms] motion-reduce:transition-none ${
-              loginRevealed ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <p className="text-[11px] text-[#4A4358] dark:text-white/70">
-              Íris — Plataforma Inteligente de Adaptação de Materiais Pedagógicos © {new Date().getFullYear()}
-            </p>
-          </footer>
+          <div aria-hidden="true" className="hidden" />
         </main>
       </div>
     </>
