@@ -1,5 +1,5 @@
 {
-  "gerado_em_utc": "2026-12-02T19:30:39+00:00",
+  "gerado_em_utc": "2026-12-02T19:59:19+00:00",
   "metricas": [
     {
       "rnf": "RNF-04",
@@ -162,11 +162,52 @@
         },
         "answer_relevancy": {
           "meta": 0.88,
-          "status": "NAO_MEDIDO"
+          "arquivo": "rag/iris-rag/pacote/avaliacao_versoes/ragas_*.jsonl",
+          "configuracoes": {
+            "novo20": {
+              "descricao": "Haiku 5.5 com 20 trechos (padrão quando há chave da Anthropic)",
+              "perguntas": 38,
+              "media": 0.678,
+              "ic95": [
+                0.6,
+                0.745
+              ],
+              "perguntas_na_meta": 5,
+              "juiz": [
+                "claude-sonnet-5-5"
+              ]
+            },
+            "novo": {
+              "descricao": "Haiku 5.5 com 5 trechos",
+              "perguntas": 38,
+              "media": 0.646,
+              "ic95": [
+                0.546,
+                0.74
+              ],
+              "perguntas_na_meta": 5,
+              "juiz": [
+                "claude-sonnet-5-5"
+              ]
+            },
+            "antigo": {
+              "descricao": "Llama 3.1 8B local, prompt anterior",
+              "perguntas": 38,
+              "media": 0.66,
+              "ic95": [
+                0.552,
+                0.759
+              ],
+              "perguntas_na_meta": 12,
+              "juiz": [
+                "claude-sonnet-5-5"
+              ]
+            }
+          }
         }
       },
       "limitacoes": [
-        "Answer Relevancy não tem medição no repositório.",
+        "Answer Relevancy: medida em 18/11/2026 (juiz claude-sonnet-5-5), antes da ampliação da base (#157); não foi refeita na `dev` atual. Quando o RAG recusa, o RAGAS dá nota baixa de relevância mesmo que recusar seja o certo, o que puxa a média para baixo; só nas respondidas, o relatório `rag/iris-rag/pacote/outputs/40-comparacao-versoes.txt` traz 0,73 a 0,77, ainda abaixo da meta. É nota de juiz-modelo: serve para comparar configurações, não como nível absoluto (`docs/rag/forma_de_julgar.md`).",
         "A precisão de contexto usa gabarito marcado por modelo e tem teto de 0,82; o melhor método medido (`qwen3+rerank50`) fica abaixo de 0,85 mesmo no teto, então a meta não é alcançável com este gabarito.",
         "Fidelidade: o IC 95% de um dos geradores inclui a meta; não dá para afirmar que ela foi atingida."
       ]

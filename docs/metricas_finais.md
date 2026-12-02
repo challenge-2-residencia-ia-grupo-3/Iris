@@ -1,6 +1,6 @@
 # Métricas finais (Semana 7)
 
-Bateria consolidada dos requisitos RNF-04 a RNF-08. Página **gerada** por `python -m iris.eval.bateria_final` em 2026-12-02T19:30:39+00:00 (UTC); não edite à mão.
+Bateria consolidada dos requisitos RNF-04 a RNF-08. Página **gerada** por `python -m iris.eval.bateria_final` em 2026-12-02T19:59:19+00:00 (UTC); não edite à mão.
 
 Cada linha diz de onde vem o número: **reexecutado** (calculado de novo por este script, sem rede), **relatório** (lido de um relatório versionado em `reports/`, que esta bateria não refaz) ou **não medido**.
 
@@ -83,11 +83,17 @@ Precisão de contexto (meta 0.85):
 | bm25 | 0.147 | [0.089, 0.221] | 0.821 |
 | qwen3+rerank50 | 0.326 | [0.258, 0.395] | 0.821 |
 
-Answer Relevancy (meta 0.88): **não medido**.
+Answer Relevancy (meta 0.88; notas por pergunta em `rag/iris-rag/pacote/avaliacao_versoes/ragas_*.jsonl`, medidas em 18/11/2026):
+
+| Configuração | Média | IC 95% | Perguntas | Com nota ≥ meta |
+|---|---:|---|---:|---:|
+| Haiku 5.5 com 20 trechos (padrão quando há chave da Anthropic) | 0.678 | [0.6, 0.745] | 38 | 5 |
+| Haiku 5.5 com 5 trechos | 0.646 | [0.546, 0.74] | 38 | 5 |
+| Llama 3.1 8B local, prompt anterior | 0.66 | [0.552, 0.759] | 38 | 12 |
 
 **Limitações:**
 
-- Answer Relevancy não tem medição no repositório.
+- Answer Relevancy: medida em 18/11/2026 (juiz claude-sonnet-5-5), antes da ampliação da base (#157); não foi refeita na `dev` atual. Quando o RAG recusa, o RAGAS dá nota baixa de relevância mesmo que recusar seja o certo, o que puxa a média para baixo; só nas respondidas, o relatório `rag/iris-rag/pacote/outputs/40-comparacao-versoes.txt` traz 0,73 a 0,77, ainda abaixo da meta. É nota de juiz-modelo: serve para comparar configurações, não como nível absoluto (`docs/rag/forma_de_julgar.md`).
 - A precisão de contexto usa gabarito marcado por modelo e tem teto de 0,82; o melhor método medido (`qwen3+rerank50`) fica abaixo de 0,85 mesmo no teto, então a meta não é alcançável com este gabarito.
 - Fidelidade: o IC 95% de um dos geradores inclui a meta; não dá para afirmar que ela foi atingida.
 
