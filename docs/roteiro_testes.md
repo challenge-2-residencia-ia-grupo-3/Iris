@@ -15,7 +15,7 @@ flowchart LR
         CAT["Catálogo TDAH (#39)<br/>10 Características + Schema"]
         RAG["Motor RAG & Playground (:8000)<br/>LangGraph + 16 Verificações de Qualidade"]
         AGENTS["Sistema Multiagentes (#15–#19)<br/>Extrator, Estrategista, Adaptador & Auditor"]
-        EVAL["Avaliação Reproduzível<br/>make eval-agentes + make qualidade"]
+        EVAL["Avaliação Reproduzível<br/>make test + make qualidade"]
     end
 
     E1 --> PII --> DEC --> CAT --> RAG --> AGENTS --> EVAL
@@ -31,45 +31,52 @@ Execute todos os comandos dentro da pasta `iris/`:
 ```bash
 make help
 ```
-* **Resultado esperado:** Exibe a tabela com `make up`, `make check`, `make test`, `make dev`, `make backend`, `make front`, `make rag`, `make extrator`, `make extrator-bench`, `make extrator-analytics`, `make docs` e `make setup`.
+* **Resultado esperado:** Exibe os 12 alvos essenciais (`make up`, `make down`, `make logs`, `make db-up`, `make db-down`, `make test`, `make test-front`, `make check`, `make docs`, `make qualidade`, `make qualidade-painel` e `make help`).
 
-### Passo 2.2 — Smoke-check completo de ambiente, API, PII, RAG e Extrator
+### Passo 2.2 — Smoke-check completo de ambiente, API, PII, RAG, Extrator e Multiagentes
 ```bash
 make check
 ```
 * **O que valida automaticamente:**
   1. Pacotes Python no `.venv` (`fastapi`, `uvicorn`, `pydantic`, `pymupdf`, `python-docx`, `rank_bm25`).
-  2. Presença de `node`, `npm` e `frontend/node_modules`.
-  3. Status do daemon Ollama local e modelos instalados (`llama3:latest`).
+  2. Presença de `node`, `npm`, `frontend/node_modules`, `faster_whisper` (voz — `#10`) e diagnóstico opcional de `tesseract` (OCR — `#6`).
+  3. Status do daemon Ollama local e modelos instalados (ex.: `llama3.1:8b`).
   4. Carga do catálogo JSON (`#39`), `chunks.jsonl` e 30 questões do Golden Benchmark (`#45`).
-  5. Endpoints REST (`/api/v1/health`, `/api/v1/catalog`, `/api/v1/materials/text` com sanitização de PII e validação `< 50` chars, `/api/v1/rag/search`, `/api/v1/eval/metrics`, `/api/v1/eval/extractor-analytics`).
+  5. Endpoints REST (`/api/v1/health`, `/api/v1/catalog`, `/api/v1/materials/text` com sanitização de PII e validação `< 50` chars, `/api/v1/rag/search`, `/api/v1/eval/metrics`, `/api/v1/eval/extractor-analytics` e `POST /api/v1/agents/adapt` em modo `extractive`).
   6. Cálculo de TRCC determinístico (`#52`), Flesch PT-BR (`#40`/`#45`) e extração com `CurriculumExtractorAgent` (`#17`).
-* **Resultado esperado:** Todas as linhas marcadas com `[OK]` e mensagem final `RESULTADO: TUDO ÍNTEGRO E PRONTO PARA TESTE MANUAL!`.
+* **Resultado esperado:** Todas as linhas obrigatórias marcadas com `[OK]` e mensagem final `RESULTADO: TUDO ÍNTEGRO E PRONTO PARA TESTE MANUAL!`.
 
-### Passo 2.3 — Bateria completa de testes unitários
+### Passo 2.3 — Bateria completa de testes automatizados e auditoria Zero-DB
 ```bash
-make test
+# Backend (pytest — 1.450+ casos coletados)
+uv run --frozen pytest backend/tests
+
+# Auditoria AST Zero-Database / Stateless (RNF-01)
+uv run --frozen python scripts/audit_zero_database.py
+
+# Frontend (tipagem TypeScript + 300+ casos Vitest/axe-core + build de produção)
+make test-front
+cd frontend && npx tsc --noEmit && npm run build
 ```
-* **Resultado esperado:** Executa **67 testes** em `backend/tests/` com saída `OK (skipped=1)` *(o teste `test_aceitacao_real` é pulado intencionalmente enquanto não houver saídas finais geradas em `reports/saidas/iris.jsonl`)*.
+* **Resultado esperado:** Suítes backend e frontend sem regressões, compilação Next.js limpa e auditoria Zero-DB reportando `0 modelos ORM ou tabelas de estudantes encontrados`.
 
 ---
 
-## 3. Subindo a Plataforma Completa (`make up`)
+## 3. Subindo a Plataforma Completa via Docker (`make up`)
 
-### Passo 3.1 — Subir tudo em um comando
+### Passo 3.1 — Subir a stack containerizada (`make up`)
 ```bash
 make up
 ```
-* **O que o `make up` (`scripts/start_all.sh`) faz automaticamente:**
-  1. Verifica `.venv`, dependências Python (executando `uv sync` se faltar algo) e a disponibilidade do **Tesseract OCR (`por`)** para leitura de provas digitalizadas.
-  2. Verifica a base de chunks do RAG (`rag/setup_rag.sh --padrao`).
-  3. Sobe `pgvector` no Docker caso o Docker esteja ativo (ou segue em modo BM25 local sem erro).
-  4. Garante `ollama serve` ativo e verifica o modelo `llama3:latest`.
-  5. Verifica `node`/`npm`, executa `npm install` em `frontend/` caso `node_modules` falte ou esteja desatualizado, e inicia o Next.js na porta **`3000`**.
-  6. Sobe o Backend FastAPI na porta **`8000`** com hot-reload e abre a interface no navegador.
-  7. Ao pressionar `Ctrl+C`, encerra tanto o Backend quanto o Frontend em segundo plano.
+* **O que o `make up` (`docker compose --profile app up --build -d`) faz automaticamente:**
+  1. Constrói e inicia `iris-pgvector` (`PostgreSQL 16 + pgvector`), `iris-backend` (`:8000`, com **Tesseract OCR `por`** e `HEALTHCHECK` em `/api/v1/health`) e `iris-frontend` (`:3000`, Next.js *standalone*).
+  2. Permite acompanhar os logs em tempo real com `make logs` e encerrar todos os containers com `make down`.
+  3. Caso precise subir apenas o banco vetorial/histórico para rodar testes de integração localmente, use `make db-up` / `make db-down`.
 
-> **Alternativa em terminais separados:** Se preferir isolar os logs, rode `make backend` em um terminal e `make front` em outro.
+### Passo 3.2 — Modo determinístico padrão vs. Ollama/API no Docker
+Por padrão no `docker-compose.yml`, o container `iris-backend` inicia em modo determinístico/offline (`IRIS_LLM_PROVIDER=extractive`, `RAG_LLM=extractive`, `RAG_BANCO=bm25`), garantindo execução ponta a ponta das Etapas 1 a 5 sem depender de chaves externas ou GPU.
+* Para usar o **Ollama nativo** do host a partir dos containers, configure `IRIS_LLM_PROVIDER=ollama` e `RAG_LLM=ollama` no `.env` (`OLLAMA_URL` já aponta para `http://host.docker.internal:11434`).
+* Para rodar API externa, defina `ANTHROPIC_API_KEY` (e, se autorizado institucionalmente conforme `ADR-11`, `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`) antes de `make up`.
 
 ---
 
@@ -77,27 +84,28 @@ make up
 
 Com o `make up` ativo, teste os dois portais web:
 
-### 4.1. Portal Docente Oficial (Next.js — `http://localhost:3000`) — Issues `#4` e `#34`
-1. **Tela de Acesso (Figma):**
-   * Teste o botão de **Alternar Modo Escuro/Claro** (ícone Lua/Sol) no canto superior direito.
-   * Clique em **"Entrar"** (ou em **"Ir direto para Etapa 1"**).
-2. **Etapa 1 — Entrada de Material Didático (`Step1MaterialIntake.tsx`):**
-   * **Acessibilidade:** Teste o botão de **Alto Contraste** (WCAG 2.1 AA) no topo.
-   * **Teste de mínimo de caracteres:** Digite menos de 50 caracteres (ex.: `"Questão rápida"`) e clique em processar/conferir.
-     * *Esperado:* Rejeição clara com orientação sobre o mínimo de 50 caracteres (`TEXT_TOO_SHORT`).
-   * **Teste do Sanitizador de PII (Zero-Retention — `#34`):** Use o botão de exemplo pré-carregado da tela (que contém `"Escola Municipal Professora Cecília Meireles"` e `"Aluno(a): Gabriel Silva de Oliveira... Matrícula: 20261045"`) **ou** cole o texto abaixo contendo PII misto:
-     ```text
-     Colégio Estadual Machado de Assis
-     Aluno: Lucas Ferreira Mendes
-     CPF: 123.456.789-00 | E-mail: lucas.mendes@escola.br | Tel: (61) 99876-5432
-
-     Questão 1: Leia o texto e explique como os cloroplastos produzem glicose e oxigênio durante a fotossíntese.
-     ```
-     * *Esperado:* O sistema exibe o texto sanitizado para conferência imediata substituindo os dados pessoais por marcadores irreversíveis (`[ESCOLA]`, `[ESTUDANTE]`, `[CPF]`, `[EMAIL]`, `[TELEFONE]`) e exibe a contagem exata de substituições nos metadados.
-   * **Teste de Upload de Arquivos (`.txt`, `.docx`, `.pdf`, `.png`, `.jpg`, `.jpeg`):**
-     * Arraste um arquivo `.txt`, `.pdf`/`.docx`, imagem (`.png`/`.jpg`/`.jpeg`) ou PDF digitalizado/misto na zona de upload.
-     * Teste enviar um formato não permitido (ex.: `.csv` ou `.exe`) para validar a rejeição orientativa imediata no cliente.
-     * Em PDFs mistos/digitalizados ou imagens, o sistema executa análise visual e extração por OCR local em português (requer Tesseract + idioma `por`, verificados pelo `make setup`).
+### 4.1. Portal Docente Oficial (Next.js — `http://localhost:3000`)
+1. **Tela de Acesso (`/`):**
+   * Teste o botão de **Alternar Modo Escuro/Claro** e o **Alto Contraste** (WCAG 2.1 AA).
+   * Acesse como **Modo Convidado** (*stateless* em memória) ou autentique com **Login Local / Google OAuth** (`ADR-10`, quando o PostgreSQL `pgvector` estiver ativo).
+2. **Etapa 1 (`/etapa-1`) — Entrada de Material Didático, PII e OCR (`#4`, `#5`, `#6`, `#34`):**
+   * **Validação `< 50` chars:** digite menos de 50 caracteres e confirme a mensagem `TEXT_TOO_SHORT`.
+   * **Sanitizador de PII (`#34`):** use o exemplo pré-carregado ou cole cabeçalho com `Aluno:`, `CPF:`, `E-mail:`, `Tel:` e confirme substituição por `[ESTUDANTE]`, `[CPF]`, `[EMAIL]`, `[TELEFONE]`.
+   * **Upload (`.txt`, `.docx`, `.pdf`, `.png`, `.jpg`, `.jpeg`), OCR e Decomposição (`#5`, `#6`):** arraste um arquivo textual, uma imagem (`.png`/`.jpg`/`.jpeg`) ou um PDF digitalizado/misto, valide o indicador visual/OCR local em português (requer Tesseract + idioma `por`) e confirme a rejeição orientativa para formatos não suportados (ex.: `.csv`, `.exe`).
+3. **Etapa 2 (`/etapa-2`) — Perfil Funcional, Potencialidades e Voz (`#8`, `#9`, `#10`):**
+   * Selecione uma ou mais características funcionais atômicas no catálogo TDAH (e verifique que avançar sem nenhuma seleção é bloqueado).
+   * Teste preencher potencialidades/interesses (`#9`) e, opcionalmente, gravar/enviar um áudio de até 60 s (`#10`) para pré-seleção com confirmação docente (*Human-in-the-Loop*).
+4. **Etapa 3 (`/etapa-3`) — Calibragem de Andaimes e Travas Curriculares (`#12`, `#13`):**
+   * Alterne entre os Níveis 1, 2 e 3, defina termos/conceitos da Trava Curricular e valide o alerta preventivo anti-muleta.
+5. **Etapa 4 (`/etapa-4`) — Sistema Multiagentes e Transparência LGPD (`#15`–`#19`, `#106`):**
+   * Confira o aviso de privacidade exibido antes da execução (`ADR-11`: local por padrão; aviso explícito caso o provedor externo esteja habilitado).
+   * Marque opcionalmente **"Demonstrar ciclo de auto-correção"** e clique em **"Executar Sistema Multiagentes"**, inspecionando os 4 cards (`Extrator`, `Estrategista RAG`, `Adaptador` e `Auditor`).
+6. **Etapa 5 (`/etapa-5`) — Revisão Lado a Lado, Exportação e Perfil Portátil (`#21`–`#31`):**
+   * Compare o original e a minuta adaptada, consulte as justificativas pedagógicas DUA, edite livremente e aprove.
+   * Exporte o material adaptado em **PDF** (com cabeçalho escolar neutro) e **DOCX**.
+   * Exporte o **Perfil Pedagógico Portátil** (`.json` / `.pdf` anônimo) e teste reimportá-lo no início do fluxo para restaurar características e histórico de eficácia.
+7. **Histórico Docente (`/historico`) — (`#126`, autenticado):**
+   * Para docente autenticado, valide listagem, duplicação, reabertura na Etapa 5 e re-download das atividades sanitizadas (sem dados de alunos).
 
 ### 4.2. Playground RAG & API Swagger (`http://127.0.0.1:8000`) — Issues `#16`, `#39`, `#42`, `#43`
 1. Abra `http://127.0.0.1:8000` no navegador.
@@ -114,11 +122,11 @@ Com o `make up` ativo, teste os dois portais web:
 
 ---
 
-## 5. Roteiro de Testes no Terminal (`make rag`, `make extrator` e `make docs`)
+## 5. Roteiro de Testes no Terminal (CLI, Bancada de Qualidade e MkDocs)
 
-### 5.1. Central Interativa do RAG (`make rag`) — Issues `#16` e `#42`
+### 5.1. Central Interativa do RAG (`./rag/setup_rag.sh --menu`) — Issues `#16` e `#42`
 ```bash
-make rag
+./rag/setup_rag.sh --menu
 ```
 * **Sugestão de validação no menu:**
   * Opção `1`: Visualizar as tabelas completas de métricas (Íris + RAGAS).
@@ -126,9 +134,9 @@ make rag
   * Opção `3`: Digitar uma pergunta pedagógica livre e conferir a auditoria de citações `[T1..T5]`.
   * Opção `0`: Sair.
 
-### 5.2. Central Interativa do Agente Extrator Curricular (`make extrator`) — Issue `#17`
+### 5.2. Central Interativa do Agente Extrator Curricular (`test_curriculum_extractor_cli.py`) — Issue `#17`
 ```bash
-make extrator
+PYTHONPATH=backend/src:rag/iris-rag/pacote uv run --frozen python scripts/test_curriculum_extractor_cli.py --menu
 ```
 * **Sugestão de validação no menu (opções 1 a 7):**
   * **Opção `1` (Casos padrão):** Roda Ciências (fotossíntese) e Matemática (equação $3x + 12 = 30$), mostrando `verbo_comando_bncc`, `conceitos_obrigatorios`, `termos_tecnicos_intocaveis`, `alerta_anti_muleta` e a linha de telemetria (`total`, `inferência`, `cold_load`, `tok/s`).
@@ -139,17 +147,17 @@ make extrator
   * **Opção `6`:** Roda os 11 testes unitários específicos de `test_curriculum_extractor.py`.
   * **Opção `7`:** Permite alternar em tempo de execução entre `ollama`, `groq` ou `extractive`.
 
-> **Atalhos diretos sem abrir menu:** `make extrator-bench` e `make extrator-analytics`.
+> **Atalhos diretos sem abrir menu:** passe `--benchmark` ou `--analytics` ao script `scripts/test_curriculum_extractor_cli.py`.
 
-### 5.3. Demonstração e Auditoria Reproduzível do Sistema Multiagentes (`#15` a `#19`)
+### 5.3. Demonstração, Auditoria Multiagentes e Bancada de Qualidade (`#15` a `#19`)
 ```bash
-make multiagentes
-make eval-agentes
+PYTHONPATH=backend/src:rag/iris-rag/pacote uv run --frozen python scripts/demo_multiagentes.py --demo
+PYTHONPATH=backend/src:rag/iris-rag/pacote uv run --frozen python -m iris.eval.multiagentes_ciclo --provider eco
 make qualidade
 ```
 * **O que executa:**
-  * `make multiagentes`: roda os 4 agentes colaborando em sequência (`Extrator` $\rightarrow$ `Estrategista RAG` $\rightarrow$ `Adaptador` $\leftrightarrow$ `Auditor`) em dois cenários (aprovação direta e ciclo de auto-correção).
-  * `make eval-agentes`: avalia os 4 agentes em lote no `golden_benchmark.json` (aceita `PROV=eco|ollama|anthropic|groq LIMITE=N`) e gera `reports/multiagentes_ciclo.{json,md}`.
+  * `scripts/demo_multiagentes.py --demo`: roda os 4 agentes colaborando em sequência (`Extrator` $\rightarrow$ `Estrategista RAG` $\rightarrow$ `Adaptador` $\leftrightarrow$ `Auditor`) em dois cenários (aprovação direta e ciclo de auto-correção).
+  * `iris.eval.multiagentes_ciclo`: avalia os 4 agentes em lote no `golden_benchmark.json` (aceita `--provider eco|ollama|anthropic|groq --limite N`) e gera `reports/multiagentes_ciclo.{json,md}`.
   * `make qualidade` / `make qualidade-painel`: executa as 16 verificações da bancada com os 6 portões automáticos (`http://127.0.0.1:8777`). Consulte os detalhes em [Como Auditamos os Agentes](auditoria_agentes.md).
 * **Na interface Web:** Após percorrer as Etapas 1, 2 e 3 em `http://localhost:3000`, avance para `/etapa-4` para acionar `POST /api/v1/agents/adapt` e visualizar os 4 agentes na tela antes da revisão na `/etapa-5`.
 

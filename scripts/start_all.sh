@@ -163,7 +163,7 @@ if command -v ollama >/dev/null 2>&1; then
         DETECTED_MODEL="llama3.1:8b"
     fi
 fi
-MODEL="${LLM_MODEL:-${IRIS_LLM_MODEL:-${RAG_LLM_MODELO:-${DETECTED_MODEL:-llama3:latest}}}}"
+MODEL="${LLM_MODEL:-${IRIS_LLM_MODEL:-${RAG_LLM_MODELO:-${DETECTED_MODEL:-llama3.1:8b}}}}"
 OLLAMA_HOST_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
 
 cd "${REPO_ROOT}"
@@ -179,12 +179,12 @@ fi
 garantir_uv
 SYNC_STAMP="${REPO_ROOT}/.venv/.all_groups_synced"
 if [ ! -x "${REPO_ROOT}/.venv/bin/python3" ]; then
-    echo "      -> [INSTALANDO] .venv não encontrado. Executando 'uv sync --all-groups'..."
-    if uv sync --all-groups; then
+    echo "      -> [INSTALANDO] .venv não encontrado. Executando 'uv sync --frozen --all-groups'..."
+    if uv sync --frozen --all-groups; then
         touch "${SYNC_STAMP}"
     else
-        echo "      -> [AVISO] 'uv sync --all-groups' falhou; tentando 'uv sync' mínimo..."
-        uv sync
+        echo "      -> [AVISO] 'uv sync --frozen --all-groups' falhou; tentando 'uv sync --frozen' mínimo..."
+        uv sync --frozen
     fi
 fi
 
@@ -205,13 +205,13 @@ elif [ ! -f "${SYNC_STAMP}" ] || [ "${REPO_ROOT}/pyproject.toml" -nt "${SYNC_STA
 fi
 
 if [ "${DEPS_PRECISAM_SYNC}" -eq 1 ] && command -v uv >/dev/null 2>&1; then
-    echo "      -> [INSTALANDO] Dependências Python ausentes ou desatualizadas. Rodando 'uv sync --all-groups'..."
-    if uv sync --all-groups; then
+    echo "      -> [INSTALANDO] Dependências Python ausentes ou desatualizadas. Rodando 'uv sync --frozen --all-groups'..."
+    if uv sync --frozen --all-groups; then
         touch "${SYNC_STAMP}"
         echo "      -> [OK] Ambiente Python + grupo RAG sincronizados."
     else
-        echo "      -> [AVISO] Falha em 'uv sync --all-groups'; tentando 'uv sync' básico..."
-        uv sync || true
+        echo "      -> [AVISO] Falha em 'uv sync --frozen --all-groups'; tentando 'uv sync --frozen' básico..."
+        uv sync --frozen || true
     fi
 elif [ "${QUICK_ENV}" -eq 0 ]; then
     if "${PYTHON_BIN}" -c "import fastapi, uvicorn, pydantic, pymupdf, docx, rank_bm25, torch, sentence_transformers, psycopg, pgvector" >/dev/null 2>&1; then
@@ -348,9 +348,9 @@ if [ "${WITH_OLLAMA_FLAG}" = "1" ] || [ "${WITH_OLLAMA_FLAG}" = "true" ]; then
     fi
 else
     if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
-        echo "      -> [OK] ANTHROPIC_API_KEY configurada (Claude Sonnet ativo) — pulando instalação/download de Ollama/llama3."
+        echo "      -> [OK] ANTHROPIC_API_KEY configurada (Juiz RAG ativo; envio dos agentes segue política IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM)."
     else
-        echo "      -> [INFO] Download automático do llama3 desativado por padrão."
+        echo "      -> [INFO] Download automático do llama3.1:8b desativado por padrão."
         echo "         Configure ANTHROPIC_API_KEY no .env ou rode 'IRIS_WITH_OLLAMA=1 make up' (ou ./scripts/setup_ollama.sh) se quiser usar Ollama local."
     fi
     if command -v ollama >/dev/null 2>&1 && curl -sSf "${OLLAMA_HOST_URL}/api/tags" >/dev/null 2>&1; then
@@ -358,7 +358,7 @@ else
     fi
 fi
 
-# 5. Frontend Next.js (Node.js / npm install / servidor na porta 3000)
+# 5. Frontend Next.js (Node.js / npm ci / servidor na porta 3000)
 echo ""
 echo "[5/5] Verificando dependências do Frontend Next.js e servidores..."
 FRONTEND_READY=0
@@ -366,8 +366,13 @@ if garantir_node; then
     if [ ! -d "${REPO_ROOT}/frontend/node_modules" ] \
         || [ "${REPO_ROOT}/frontend/package.json" -nt "${REPO_ROOT}/frontend/node_modules" ] \
         || [ "${REPO_ROOT}/frontend/package-lock.json" -nt "${REPO_ROOT}/frontend/node_modules" ]; then
-        echo "      -> [INSTALANDO] Instalando dependências do Frontend ('npm install' em frontend/)..."
-        (cd "${REPO_ROOT}/frontend" && npm install)
+        if [ -f "${REPO_ROOT}/frontend/package-lock.json" ]; then
+            echo "      -> [INSTALANDO] Instalando dependências travadas do Frontend ('npm ci' em frontend/)..."
+            (cd "${REPO_ROOT}/frontend" && (npm ci || npm install))
+        else
+            echo "      -> [INSTALANDO] Instalando dependências do Frontend ('npm install' em frontend/)..."
+            (cd "${REPO_ROOT}/frontend" && npm install)
+        fi
         touch "${REPO_ROOT}/frontend/node_modules"
         echo "      -> [OK] frontend/node_modules instalado com sucesso."
     else
@@ -426,10 +431,10 @@ else
     (sleep 1.5 && open "http://${HOST}:${PORT}" >/dev/null 2>&1 || true) &
 fi
 
-export IRIS_LLM_PROVIDER=ollama
-export IRIS_LLM_MODEL="${MODEL}"
-export RAG_LLM=ollama
-export RAG_LLM_MODELO="${MODEL}"
+export IRIS_LLM_PROVIDER="${IRIS_LLM_PROVIDER:-ollama}"
+export IRIS_LLM_MODEL="${IRIS_LLM_MODEL:-${MODEL}}"
+export RAG_LLM="${RAG_LLM:-ollama}"
+export RAG_LLM_MODELO="${RAG_LLM_MODELO:-${MODEL}}"
 export PYTHONPATH="${REPO_ROOT}/backend/src:${REPO_ROOT}/rag/iris-rag/pacote"
 
 if "${PYTHON_BIN}" -c "import uvicorn, fastapi" >/dev/null 2>&1; then
