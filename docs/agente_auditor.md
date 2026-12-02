@@ -103,9 +103,27 @@ só separar comandos) **não gera mais aviso**. Isso fica para a revisão do doc
 **Caminho 1 (juntar numa só) descartado**: quebra o princípio de intervenção atômica por característica e invalida ids
 em perfis `.json` já exportados.
 
-**Próximo passo (caminho 2, não feito):** reescrever as ações do nível 2 para que cada característica deixe uma marca
-visível própria (comandos só no enunciado; organização só na área de resposta; iniciação só no primeiro campo) e medir
-de novo nos mesmos 30 casos com juiz real (hoje: 14 acusações). Só então as irmãs voltam à checagem.
+**Caminho 2 (feito no catálogo, falta medir).** As ações do nível 2 foram reescritas para cada característica deixar uma
+marca visível própria e para proibir a marca das irmãs:
+
+| Característica | Marca própria (nível 2) | Onde |
+|---|---|---|
+| comandos múltiplos | lista de caixas `[ ]`, um verbo por item | enunciado |
+| organização da escrita | rótulos "Parte A / Parte B" sobre linhas em branco | área de resposta |
+| iniciação de tarefas abertas | um único campo "Para começar: ___" | antes das linhas de resposta |
+| dados intermediários | quadro "Dados identificados no texto / O que a questão pede" | separado do enunciado |
+
+**Medição (pendente, precisa de juiz real).** `iris.eval.irmas_intrusao` adapta 10 questões do Golden Benchmark x 3
+características no nível 2 e conta quantas adaptações corretas são acusadas de aplicar uma irmã (baseline da #111: 14 de 30).
+Rodar no `dev` (catálogo antigo) e no catálogo novo, com o mesmo juiz:
+
+```bash
+uv run python -m iris.eval.irmas_intrusao --provider-adaptador <p> --provider-auditor <p> --model-auditor <haiku> --saida reports/irmas_<estado>.json
+```
+
+Se a contagem cair de forma clara, remova a característica de `GRUPOS_FORMA_PARECIDA` (ou passe a usar
+`agrupar_forma_parecida=False`) para as irmãs voltarem à checagem, e feche a #111. Se não cair, o grupo continua
+fora da checagem e a decisão registrada acima segue valendo. Até a medição, o agrupamento permanece ligado.
 
 O benchmark `juiz_auditor_v1.json` reflete a decisão: `JUIZ-Q4-irma` (adaptação com forma de irmã, esperado: sem aviso)
 e `JUIZ-Q4-intrusao` agora testa uma intrusão fora do grupo (`ritmo_processamento_pressao_temporal`).
