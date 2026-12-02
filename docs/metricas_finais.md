@@ -1,6 +1,6 @@
 # Métricas finais (Semana 7)
 
-Bateria consolidada dos requisitos RNF-04 a RNF-08. Página **gerada** por `python -m iris.eval.bateria_final` em 2026-12-02T19:59:19+00:00 (UTC); não edite à mão.
+Bateria consolidada dos requisitos RNF-04 a RNF-08. Página **gerada** por `python -m iris.eval.bateria_final` em 2026-12-02T20:23:51+00:00 (UTC); não edite à mão.
 
 Cada linha diz de onde vem o número: **reexecutado** (calculado de novo por este script, sem rede), **relatório** (lido de um relatório versionado em `reports/`, que esta bateria não refaz) ou **não medido**.
 

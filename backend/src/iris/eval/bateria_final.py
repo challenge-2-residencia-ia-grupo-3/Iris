@@ -17,6 +17,7 @@ import json
 import random
 import statistics
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from iris.config import REPO_ROOT
@@ -42,6 +43,16 @@ CONFORME = "CONFORME"
 NAO_CONFORME = "NAO_CONFORME"
 NAO_CONCLUSIVO = "NAO_CONCLUSIVO"
 NAO_MEDIDO = "NAO_MEDIDO"
+_PROVEDORES_SEM_MODELO = frozenset({"eco", "extractive", "mock", "offline"})
+
+
+def _relatorio_prova_com_modelo(arq: Path, resumo: dict[str, Any]) -> bool:
+    if any(arq.stem.endswith(f"_{p}") for p in _PROVEDORES_SEM_MODELO):
+        return False
+    if "com_modelo" in resumo:
+        return bool(resumo["com_modelo"])
+    prov = str(resumo.get("provedor", "")).strip().lower()
+    return bool(prov) and prov not in _PROVEDORES_SEM_MODELO
 
 
 def _ler_json(nome: str) -> dict[str, Any] | None:
@@ -84,12 +95,13 @@ def rnf04(isolamento: dict[str, Any]) -> dict[str, Any]:
             "saida_de_reserva_total": r["saida_de_reserva_total"],
             "desfechos_por_nivel": {n: v["desfechos"] for n, v in r["por_nivel"].items()},
         }
-    ciclo5 = None
+    ciclo5: list[dict[str, Any]] = []
     for arq in sorted(RELATORIOS.glob("prova_5_questoes_*.json")):
-        if arq.stem.endswith("_eco"):
-            continue
         d = json.loads(arq.read_text(encoding="utf-8"))
-        ciclo5 = {"arquivo": arq.name, "provedor": d["resumo"]["provedor"], "modelo": d["resumo"]["modelo"]}
+        resumo_arq = d.get("resumo", {})
+        if not _relatorio_prova_com_modelo(arq, resumo_arq):
+            continue
+        ciclo5.append({"arquivo": arq.name, "provedor": resumo_arq["provedor"], "modelo": resumo_arq["modelo"]})
     return {
         "rnf": "RNF-04",
         "titulo": "Retenção de conceitos-chave (TRCC ≥ 95%)",
@@ -284,15 +296,18 @@ def rnf06() -> dict[str, Any]:
 
 # ------------------------------------------------------------------ RNF-07 e RNF-08 (#150)
 def rnf07_08() -> tuple[dict[str, Any], dict[str, Any]]:
-    arquivos = [a for a in sorted(RELATORIOS.glob("prova_5_questoes_*.json")) if not a.stem.endswith("_eco")]
     comum = {"origem": "relatorio", "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2"}
-    if not arquivos:
+    dados: list[tuple[str, dict[str, Any]]] = []
+    for arq in sorted(RELATORIOS.glob("prova_5_questoes_*.json")):
+        resumo = json.loads(arq.read_text(encoding="utf-8"))["resumo"]
+        if _relatorio_prova_com_modelo(arq, resumo):
+            dados.append((arq.name, resumo))
+    if not dados:
         vazio = {**comum, "status": NAO_MEDIDO, "limitacoes": ["Nenhum relatório de prova de 5 questões com modelo em reports/."]}
         return (
             {"rnf": "RNF-07", "titulo": "Latência da prova (15 s / 40 s)", **vazio},
             {"rnf": "RNF-08", "titulo": "Tokens por ciclo de 5 questões (8.000)", **vazio},
         )
-    dados = [(a.name, json.loads(a.read_text(encoding="utf-8"))["resumo"]) for a in arquivos]
     lat: dict[str, Any] = {}
     tok: dict[str, Any] = {}
     for nome, r in dados:
@@ -307,7 +322,16 @@ def rnf07_08() -> tuple[dict[str, Any], dict[str, Any]]:
         }
     ok07 = all(v["rnf07_p95_dentro"] for _, r in dados for v in r["por_nivel"].values())
     ok08 = all(v["rnf08_max_dentro"] for _, r in dados for v in r["por_nivel"].values())
-    lim = ["Poucas repetições: o p95 é praticamente o máximo.", "Uma só característica; a primeira medição é só de um modelo local."]
+    provedores_medidos = {str(r.get("provedor", "")).strip().lower() for _, r in dados}
+    so_local = provedores_medidos <= {"ollama"}
+    lim = [
+        "Poucas repetições: o p95 é praticamente o máximo.",
+        (
+            "Uma só característica; a medição atual cobre apenas modelo local (falta API externa)."
+            if so_local
+            else "Uma só característica avaliada na prova-padrão."
+        ),
+    ]
     return (
         {"rnf": "RNF-07", "titulo": "Latência da prova (15 s / 40 s)", **comum, "status": CONFORME if ok07 else NAO_CONFORME, "medicoes": lat, "limitacoes": lim},
         {"rnf": "RNF-08", "titulo": "Tokens por ciclo de 5 questões (8.000)", **comum, "status": CONFORME if ok08 else NAO_CONFORME, "medicoes": tok, "limitacoes": lim},

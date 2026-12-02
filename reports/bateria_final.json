@@ -1,5 +1,5 @@
 {
-  "gerado_em_utc": "2026-12-02T19:59:19+00:00",
+  "gerado_em_utc": "2026-12-02T20:23:51+00:00",
   "metricas": [
     {
       "rnf": "RNF-04",
@@ -51,7 +51,7 @@
           }
         }
       },
-      "prova_5_questoes": null,
+      "prova_5_questoes": [],
       "limitacoes": [
         "O TRCC acima é do texto de reserva (regras), que mantém todas as palavras do original por construção; com o modelo `llama3.1:8b` o escopo reprovou boa parte das saídas e a reserva entregou o texto (ver `com_modelo`). A garantia de entrega vem do Auditor fail-closed, não do modelo gerador.",
         "A trava curricular do gabarito foi marcada pela equipe; não há conferência de especialista externo."

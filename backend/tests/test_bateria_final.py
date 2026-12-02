@@ -98,3 +98,41 @@ def test_answer_relevancy_do_repositorio_bate_com_o_relatorio_de_18_11():
     c = B.answer_relevancy()["configuracoes"]
     assert c["novo20"]["media"] == 0.678 and c["novo20"]["perguntas_na_meta"] == 5
     assert c["novo"]["perguntas_na_meta"] == 5 and c["antigo"]["perguntas_na_meta"] == 12
+
+
+def test_prova_sem_modelo_extractive_e_com_modelo_false_sao_ignorados(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "RELATORIOS", tmp_path)
+    (tmp_path / "prova_5_questoes_extractive.json").write_text(json.dumps(_resumo_prova(1.0, 1)))
+    custom = _resumo_prova(1.0, 1)
+    custom["resumo"]["com_modelo"] = False
+    (tmp_path / "prova_5_questoes_custom.json").write_text(json.dumps(custom))
+    r07, r08 = B.rnf07_08()
+    assert r07["status"] == r08["status"] == B.NAO_MEDIDO
+
+
+def test_rnf04_preserva_multiplos_relatorios_de_prova(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "RELATORIOS", tmp_path)
+    for nome, prov in (
+        ("prova_5_questoes_ollama.json", "ollama"),
+        ("prova_5_questoes_anthropic.json", "anthropic"),
+        ("prova_5_questoes_extractive.json", "extractive"),
+    ):
+        d = _resumo_prova(10000.0, 5000)
+        d["resumo"]["provedor"] = prov
+        (tmp_path / nome).write_text(json.dumps(d))
+    res = B.rnf04(B._saida_de_reserva())
+    assert [x["arquivo"] for x in res["prova_5_questoes"]] == [
+        "prova_5_questoes_anthropic.json",
+        "prova_5_questoes_ollama.json",
+    ]
+
+
+def test_rnf07_08_limitation_adapta_quando_ha_api_externa(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "RELATORIOS", tmp_path)
+    d = _resumo_prova(9000.0, 5000)
+    d["resumo"]["provedor"] = "anthropic"
+    d["resumo"]["com_modelo"] = True
+    (tmp_path / "prova_5_questoes_anthropic.json").write_text(json.dumps(d))
+    r07, r08 = B.rnf07_08()
+    assert all("apenas modelo local" not in x for x in r07["limitacoes"])
+    assert all("apenas modelo local" not in x for x in r08["limitacoes"])
