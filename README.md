@@ -36,11 +36,11 @@ A documentação completa do projeto é compilada e servida via **MkDocs Materia
 O projeto utiliza exclusivamente o **[uv](https://docs.astral.sh/uv/)** para gerenciamento de dependências e ambientes virtuais Python ultra-rápidos e determinísticos (`RNF-11`).
 
 ### Pré-requisitos de Sistema
-* **Python 3.11+** e **`uv`**: gerenciamento determinístico via `pyproject.toml` e `uv.lock`.
-* **Node.js 20+ (CI usa Node 24) e `npm`:** necessários para o frontend Next.js 14.
-* **Docker / Docker Compose (opcional):** necessário para subir o banco `PostgreSQL 16 + pgvector` (`public.iris_trechos` do RAG e schema `docente.*` do histórico autenticado — `ADR-10`) ou para executar a stack containerizada (`--profile app`).
+* **Docker / Docker Compose (recomendado para subir a aplicação completa):** orquestra `PostgreSQL 16 + pgvector` (`public.iris_trechos` do RAG e schema `docente.*` do histórico autenticado — `ADR-10`), API FastAPI (`:8000`) e Frontend Next.js (`:3000`) via `make up` / `make down`.
+* **Python 3.11+ e `uv`:** gerenciamento determinístico via `pyproject.toml` e `uv.lock` para rodar testes locais, scripts de avaliação e MkDocs.
+* **Node.js 20+ (CI usa Node 24) e `npm`:** necessários para executar `make test-front` ou desenvolvimento local no frontend Next.js 14.
 * **Ollama (opcional):** inferência local de LLM (padrão `llama3.1:8b`); sem Ollama nem API configurada, o sistema opera no modo determinístico (`extractive`).
-* **Tesseract OCR + idioma `por`:** necessário para extração de imagens (`.png`, `.jpg`, `.jpeg`) e PDFs digitalizados/mistos (`#6` — verificado automaticamente pelo `make setup`); o `faster-whisper` (voz, `#10`) já integra o grupo padrão `voz` do `uv`.
+* **Tesseract OCR + idioma `por`:** já vem empacotado automaticamente na imagem Docker do backend (`INSTALL_OCR=true` em [backend/Dockerfile](backend/Dockerfile)) para extração de imagens (`.png`, `.jpg`, `.jpeg`) e PDFs digitalizados/mistos (`#6`); o `faster-whisper` (voz, `#10`) integra o grupo padrão `voz` do `uv`.
 
 ```bash
 # macOS / Linux (instalação do uv)
@@ -50,8 +50,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 brew install uv
 ```
 
-### OCR local (Tesseract + idioma português `'por'`)
-O envio de imagens (`.png`, `.jpg`, `.jpeg`) e PDFs digitalizados/mistos (História 1.1.3 / `#6`) depende do binário do **Tesseract OCR** com o modelo de língua portuguesa (`por`). O `make setup` verifica e tenta instalá-lo automaticamente; caso prefira instalar manualmente:
+### OCR local (Tesseract + idioma português `'por'` fora do Docker)
+Na execução via Docker (`make up`), o Tesseract OCR com idioma `por` já é instalado no build da imagem. Caso execute scripts ou testes de OCR diretamente na máquina local fora do Docker:
 
 ```bash
 # macOS (Homebrew)
@@ -81,30 +81,29 @@ uv sync --frozen --group grafo
 uv sync --frozen --no-group voz
 ```
 
-### Comandos Rápidos via `Makefile` (Recomendado — Zero Configuração Manual)
+### Comandos Rápidos via `Makefile` (Docker-first)
 
-Se você acabou de clonar o repositório, os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, dependências travadas, **Tesseract OCR `por`**, `node_modules`, base RAG e `pgvector`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
+O `Makefile` prioriza a subida reprodutível da aplicação inteira via **Docker Compose** (`--profile app`), mantendo apenas os 12 alvos essenciais de operação, testes, documentação e bancada de qualidade:
 
 ```bash
-# 1. Preparar todo o ambiente após o git clone (usa uv sync --frozen e npm ci)
-make setup
-
-# 2. Subir tudo (Backend FastAPI :8000 + Frontend Next.js :3000 + pgvector se Docker ativo)
+# 1. Subir aplicação completa via Docker (PostgreSQL + Backend :8000 + Frontend :3000)
 make up
 
-# 3. Subir demo 100% determinística/offline (sem depender de Ollama ou APIs externas)
-make demo-offline
+# 2. Acompanhar logs dos containers e encerrar a stack
+make logs
+make down
 
-# 4. Verificar integridade do ambiente, catálogo, PII, API, RAG, Extrator e Multiagentes
-make check
+# 3. Subir ou parar apenas o banco PostgreSQL + pgvector (útil para testes de integração)
+make db-up
+make db-down
 
-# 5. Abrir menus interativos, validações e documentação MkDocs
-make rag            # Central do RAG, 12 métricas e consulta ao vivo
-make extrator       # Agente Extrator Curricular (#17), Benchmark e Analytics
-make multiagentes   # Demonstração completa dos 4 agentes colaborando
-make test           # Suíte completa de testes automatizados do Backend (pytest)
-make test-front     # Suíte de testes unitários do Frontend (Vitest + axe-core)
-make docs           # Portal de documentação MkDocs em http://127.0.0.1:8001
+# 4. Testes, verificação e documentação
+make check             # Smoke-check de ambiente, catálogo, PII, API, RAG e Extrator
+make test              # Suíte completa de testes automatizados do Backend (pytest)
+make test-front        # Suíte de testes unitários do Frontend (Vitest + axe-core)
+make docs              # Portal de documentação MkDocs em http://127.0.0.1:8001
+make qualidade         # Verificações sem modelo da bancada RAG/Agentes
+make qualidade-painel  # Painel visual de qualidade em http://127.0.0.1:8777
 ```
 
 Para o passo a passo completo de testes manuais, consulte [docs/roteiro_testes.md](docs/roteiro_testes.md).
@@ -115,11 +114,12 @@ O repositório disponibiliza [backend/Dockerfile](backend/Dockerfile), [frontend
 
 ```bash
 # Subir stack completa em containers (PostgreSQL + Backend + Frontend)
-make docker-app-up
+make up
 # ou: docker compose --profile app up --build -d
 
-# Encerrar containers do perfil app
-make docker-app-down
+# Acompanhar logs / encerrar containers do perfil app
+make logs
+make down
 ```
 
 Variáveis recomendadas para deploy em domínio próprio (veja [.env.example](.env.example)):
