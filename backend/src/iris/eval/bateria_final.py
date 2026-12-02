@@ -25,6 +25,7 @@ from iris.eval.isolamento_escopo import medir as medir_isolamento
 from iris.eval.readability import flesch_ptbr, split_sentences, split_words
 
 RELATORIOS = REPO_ROOT / "reports"
+RAGAS_VERSOES = REPO_ROOT / "rag" / "iris-rag" / "pacote" / "avaliacao_versoes"
 SAIDA_JSON = RELATORIOS / "bateria_final.json"
 SAIDA_MD = REPO_ROOT / "docs" / "metricas_finais.md"
 SEMENTE = 20261202
@@ -168,6 +169,40 @@ def rnf05(isolamento: dict[str, Any]) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------ RNF-06 (relatórios versionados)
+_DESCRICAO_RAGAS = {
+    "novo20": "Haiku 5.5 com 20 trechos (padrão quando há chave da Anthropic)",
+    "novo": "Haiku 5.5 com 5 trechos",
+    "antigo": "Llama 3.1 8B local, prompt anterior",
+}
+
+
+def answer_relevancy() -> dict[str, Any] | None:
+    """Answer Relevancy do RAGAS, por pergunta, em `rag/iris-rag/pacote/avaliacao_versoes/ragas_*.jsonl` (18/11/2026).
+
+    A média e o IC 95% (bootstrap, semente fixa) são calculados aqui a partir das notas por pergunta."""
+    configs: dict[str, Any] = {}
+    for nome in ("novo20", "novo", "antigo"):
+        arq = RAGAS_VERSOES / f"ragas_{nome}.jsonl"
+        if not arq.exists():
+            continue
+        linhas = [json.loads(x) for x in arq.read_text(encoding="utf-8").splitlines() if x.strip()]
+        notas = [r["answer_relevancy"] for r in linhas if r.get("answer_relevancy") is not None]
+        if len(notas) < 2:
+            continue
+        m, lo, hi = _ic_bootstrap(notas)
+        configs[nome] = {
+            "descricao": _DESCRICAO_RAGAS[nome],
+            "perguntas": len(notas),
+            "media": round(m, 3),
+            "ic95": [round(lo, 3), round(hi, 3)],
+            "perguntas_na_meta": sum(1 for x in notas if x >= META_RELEVANCIA),
+            "juiz": sorted({r.get("juiz", "?") for r in linhas}),
+        }
+    if not configs:
+        return None
+    return {"meta": META_RELEVANCIA, "arquivo": "rag/iris-rag/pacote/avaliacao_versoes/ragas_*.jsonl", "configuracoes": configs}
+
+
 def rnf06() -> dict[str, Any]:
     fid = _ler_json("rag_fidelidade.json")
     prec = _ler_json("rag_precisao_contexto.json")
@@ -205,8 +240,14 @@ def rnf06() -> dict[str, Any]:
         )
     else:
         status_parte.append(NAO_MEDIDO)
-    blocos["answer_relevancy"] = {"meta": META_RELEVANCIA, "status": NAO_MEDIDO}
-    status_parte.append(NAO_MEDIDO)
+    rel = answer_relevancy()
+    if rel:
+        blocos["answer_relevancy"] = rel
+        todos = rel["configuracoes"].values()
+        status_parte.append(NAO_CONFORME if all(v["ic95"][1] < META_RELEVANCIA for v in todos) else NAO_CONCLUSIVO)
+    else:
+        blocos["answer_relevancy"] = {"meta": META_RELEVANCIA, "status": NAO_MEDIDO}
+        status_parte.append(NAO_MEDIDO)
     if NAO_CONFORME in status_parte:
         status = NAO_CONFORME
     elif NAO_MEDIDO in status_parte or NAO_CONCLUSIVO in status_parte:
@@ -228,7 +269,12 @@ def rnf06() -> dict[str, Any]:
         ),
         "blocos": blocos,
         "limitacoes": [
-            "Answer Relevancy não tem medição no repositório.",
+            "Answer Relevancy: medida em 18/11/2026 (juiz claude-sonnet-5-5), antes da ampliação da base (#157); "
+            "não foi refeita na `dev` atual. Quando o RAG recusa, o RAGAS dá nota baixa de relevância mesmo "
+            "que recusar seja o certo, o que puxa a média para baixo; só nas respondidas, o relatório "
+            "`rag/iris-rag/pacote/outputs/40-comparacao-versoes.txt` traz 0,73 a 0,77, ainda abaixo da meta. "
+            "É nota de juiz-modelo: serve para comparar configurações, não como nível absoluto "
+            "(`docs/rag/forma_de_julgar.md`).",
             "A precisão de contexto usa gabarito marcado por modelo e tem teto de 0,82; o melhor método medido "
             "(`qwen3+rerank50`) fica abaixo de 0,85 mesmo no teto, então a meta não é alcançável com este gabarito.",
             "Fidelidade: o IC 95% de um dos geradores inclui a meta; não dá para afirmar que ela foi atingida.",
@@ -386,7 +432,19 @@ def _detalhe(m: dict[str, Any]) -> list[str]:
             for k, v in b["precisao_contexto"]["metodos"].items():
                 L.append(f"| {k} | {v['precisao_ragas']} | {v['ic95']} | {v['teto_no_gabarito']} |")
             L.append("")
-        L += [f"Answer Relevancy (meta {b['answer_relevancy']['meta']}): **não medido**.", ""]
+        ar = b["answer_relevancy"]
+        if "configuracoes" in ar:
+            L += [
+                f"Answer Relevancy (meta {ar['meta']}; notas por pergunta em `{ar['arquivo']}`, medidas em 18/11/2026):",
+                "",
+                "| Configuração | Média | IC 95% | Perguntas | Com nota ≥ meta |",
+                "|---|---:|---|---:|---:|",
+            ]
+            for v in ar["configuracoes"].values():
+                L.append(f"| {v['descricao']} | {v['media']} | {v['ic95']} | {v['perguntas']} | {v['perguntas_na_meta']} |")
+            L.append("")
+        else:
+            L += [f"Answer Relevancy (meta {ar['meta']}): **não medido**.", ""]
     elif r in ("RNF-07", "RNF-08") and "medicoes" in m:
         for arq, v in m["medicoes"].items():
             L.append(f"`{arq}` — {v['modelo']}:")

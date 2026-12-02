@@ -48,6 +48,7 @@ def test_prova_real_dentro_do_limite_e_conforme(tmp_path, monkeypatch):
 
 def test_rnf06_sem_relatorios_nao_inventa_numero(tmp_path, monkeypatch):
     monkeypatch.setattr(B, "RELATORIOS", tmp_path)
+    monkeypatch.setattr(B, "RAGAS_VERSOES", tmp_path)
     r = B.rnf06()
     assert r["status"] == B.NAO_CONCLUSIVO
     assert r["blocos"]["answer_relevancy"]["status"] == B.NAO_MEDIDO
@@ -58,7 +59,7 @@ def test_bateria_completa_gera_pagina_com_origem_e_limitacoes():
     assert [m["rnf"] for m in res["metricas"]] == ["RNF-04", "RNF-05", "RNF-06", "RNF-07", "RNF-08"]
     assert all(m["limitacoes"] and m["origem"] in ("reexecutado", "relatorio") for m in res["metricas"])
     md = B.markdown(res)
-    assert "Answer Relevancy" in md and "não medido" in md
+    assert "Answer Relevancy" in md and "18/11/2026" in md
     assert "Âncora de concordância humana" in md
     # nenhum percentual sem origem: toda seção traz o comando de reprodução
     assert md.count("**Como reproduzir:**") == 5
@@ -69,3 +70,31 @@ def test_flesch_reexecutado_cobre_so_questoes_alteradas(n):
     iso = B._saida_de_reserva()
     r = B.rnf05(iso)
     assert r["por_nivel"][n]["pares"] == sum(1 for x in iso["registros"] if x["nivel"] == n and x["adaptacao_aplicada"])
+
+
+def test_answer_relevancy_le_as_notas_por_pergunta(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "RAGAS_VERSOES", tmp_path)
+    notas = [0.5, 0.6, 0.7, 0.9, 0.95]
+    (tmp_path / "ragas_novo20.jsonl").write_text(
+        "\n".join(json.dumps({"id": f"Q{i}", "juiz": "j", "answer_relevancy": n}) for i, n in enumerate(notas))
+    )
+    c = B.answer_relevancy()["configuracoes"]["novo20"]
+    assert c["perguntas"] == 5 and c["perguntas_na_meta"] == 2 and c["media"] == 0.73
+    assert c["ic95"][0] <= c["media"] <= c["ic95"][1]
+
+
+def test_answer_relevancy_abaixo_da_meta_deixa_de_ser_nao_medido(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "RELATORIOS", tmp_path)
+    monkeypatch.setattr(B, "RAGAS_VERSOES", tmp_path)
+    (tmp_path / "ragas_novo.jsonl").write_text(
+        "\n".join(json.dumps({"id": f"Q{i}", "answer_relevancy": 0.6 + i / 100}) for i in range(10))
+    )
+    r = B.rnf06()
+    assert r["blocos"]["answer_relevancy"]["configuracoes"]["novo"]["ic95"][1] < B.META_RELEVANCIA
+    assert "status" not in r["blocos"]["answer_relevancy"]
+
+
+def test_answer_relevancy_do_repositorio_bate_com_o_relatorio_de_18_11():
+    c = B.answer_relevancy()["configuracoes"]
+    assert c["novo20"]["media"] == 0.678 and c["novo20"]["perguntas_na_meta"] == 5
+    assert c["novo"]["perguntas_na_meta"] == 5 and c["antigo"]["perguntas_na_meta"] == 12
