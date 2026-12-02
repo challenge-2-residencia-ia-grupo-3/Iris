@@ -38,6 +38,7 @@ COPY --chown=iris:iris rag/catalogs ./rag/catalogs
 COPY --chown=iris:iris rag/iris-rag/fontes*.json rag/iris-rag/textos_nao_distribuidos.txt ./rag/iris-rag/
 COPY --chown=iris:iris rag/iris-rag/texto ./rag/iris-rag/texto
 COPY --chown=iris:iris rag/iris-rag/pacote ./rag/iris-rag/pacote
+COPY --chown=iris:iris rag/iris-rag/gabarito ./rag/iris-rag/gabarito
 COPY --chown=iris:iris data/golden_benchmark.json ./data/golden_benchmark.json
 COPY --chown=iris:iris data/benchmarks ./data/benchmarks
 COPY --chown=iris:iris frontend/public/favicon.png ./frontend/public/favicon.png
