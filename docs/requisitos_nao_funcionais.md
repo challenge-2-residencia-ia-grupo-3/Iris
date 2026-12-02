@@ -78,7 +78,7 @@ pelo mesmo orquestrador da API. Resultados em `reports/prova_5_questoes_<provedo
 
 ```bash
 PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider ollama --repeticoes 5 --aquecimento 1
-PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5
+IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5
 ```
 
 * **Latência:** tempo de parede da prova inteira; p50, p95 e máximo por nível. Veredito pelo p95 contra 15 s (Nível 1) e 40 s (Níveis 2 e 3).

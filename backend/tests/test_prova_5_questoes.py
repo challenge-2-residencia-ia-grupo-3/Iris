@@ -106,3 +106,16 @@ def test_relatorio_registra_o_ambiente_e_a_nota_do_executor(tmp_path):
     assert amb["nota_do_executor"] == "Apple M5 Pro, energia normal"
     assert amb["python"] and amb["nucleos"]
     assert "Apple M5 Pro, energia normal" in P.markdown(r["resumo"])
+
+
+def test_relatorios_padrao_e_absoluto_na_raiz_do_repo():
+    assert P.RELATORIOS_PADRAO.is_absolute()
+    assert P.RELATORIOS_PADRAO == P.REPO_ROOT / "reports"
+
+
+def test_criar_cliente_externo_respeita_adr11(monkeypatch):
+    monkeypatch.setenv("IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM", "false")
+    with pytest.raises(P.ExternalLLMDisabledError):
+        P._criar_cliente("anthropic", None)
+    with pytest.raises(P.ExternalLLMDisabledError):
+        P._criar_cliente("groq", None)

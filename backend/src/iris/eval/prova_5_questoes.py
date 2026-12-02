@@ -12,7 +12,7 @@ várias vezes, pelo mesmo orquestrador que a API usa. Registra:
 Uso:
     PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider eco --repeticoes 20
     PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider ollama --repeticoes 5 --aquecimento 1
-    PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5
+    IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5
 
 Os provedores `eco` e `extractive` não chamam modelo algum: medem só o custo do encanamento (decomposição, RAG, travas,
 Auditor). O veredito de conformidade só vale para provedores reais, e o relatório diz isso no próprio texto.
@@ -33,12 +33,18 @@ from typing import Any, Optional
 
 from iris.agents.orchestrator import MultiAgentMaterialRequest, MultiAgentOrchestrator
 from iris.config import REPO_ROOT
-from iris.core.llm_client import LLMResponse, get_llm_client
+from iris.core.llm_client import (
+    PROVEDORES_EXTERNOS,
+    ExternalLLMDisabledError,
+    LLMResponse,
+    external_adaptation_allowed,
+    get_llm_client,
+)
 from iris.eval.multiagentes_ciclo import _percentil, _ProvedorEcoCiclo
 from iris.schemas.adaptation import LIMITE_LATENCIA_MS
 
 PROVA_PADRAO = REPO_ROOT / "data" / "benchmarks" / "prova_padrao_5_questoes_v1.txt"
-RELATORIOS_PADRAO = Path("reports")
+RELATORIOS_PADRAO = REPO_ROOT / "reports"
 NOME_BASE = "prova_5_questoes"
 NIVEIS_PADRAO = (1, 2, 3)
 LIMITE_TOKENS = (
@@ -159,6 +165,12 @@ def _criar_cliente(provider: str, model: Optional[str]) -> Any:
     prov = provider.strip().lower()
     if prov == "eco":
         return _ProvedorEcoCiclo()
+    if prov in PROVEDORES_EXTERNOS and not external_adaptation_allowed():
+        raise ExternalLLMDisabledError(
+            f"Envio para provedor de IA externo ({prov!r}) está desativado pela política de privacidade "
+            "(IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false). Use 'ollama', 'extractive' ou habilite a variável "
+            "explicitamente apenas para provas sintéticas sem PII."
+        )
     return get_llm_client(provider=prov, model=model)
 
 
@@ -493,7 +505,7 @@ def markdown(resumo: dict[str, Any]) -> str:
         "",
         "```bash",
         "PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider ollama --repeticoes 5 --aquecimento 1",
-        "PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5",
+        "IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5",
         "```",
         "",
     ]
