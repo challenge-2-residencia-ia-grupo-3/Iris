@@ -115,6 +115,45 @@ garantir_ollama() {
     return 1
 }
 
+garantir_tesseract() {
+    local has_bin=0
+    local has_por=0
+    if command -v tesseract >/dev/null 2>&1; then
+        has_bin=1
+        if (tesseract --list-langs 2>/dev/null || true) | grep -Fxq "por"; then
+            has_por=1
+        fi
+    fi
+
+    if [ "${has_bin}" -eq 1 ] && [ "${has_por}" -eq 1 ]; then
+        echo "      -> [OK] Tesseract OCR com modelo de idioma português ('por') já instalado — pulando etapa."
+        return 0
+    fi
+
+    echo "      -> [INSTALANDO] Verificando/instalando Tesseract OCR + idioma português ('por') para leitura de provas digitalizadas..."
+    if command -v brew >/dev/null 2>&1; then
+        brew install tesseract tesseract-lang || true
+    elif command -v apt-get >/dev/null 2>&1; then
+        if [ "$(id -u)" -eq 0 ]; then
+            apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por || true
+        elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por || true
+        fi
+    fi
+
+    if command -v tesseract >/dev/null 2>&1 && (tesseract --list-langs 2>/dev/null || true) | grep -Fxq "por"; then
+        echo "      -> [OK] Tesseract OCR ('por') pronto para PDFs digitalizados e imagens."
+        return 0
+    fi
+
+    echo "      -> [AVISO] Tesseract OCR ou pacote de idioma 'por' não disponível automaticamente."
+    echo "         Uploads de PDF textual, .docx e .txt seguem funcionando normalmente; OCR de imagens/PDF escaneado exige instalação manual:"
+    echo "         • macOS (Homebrew): brew install tesseract tesseract-lang"
+    echo "         • Ubuntu/Debian   : sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-por"
+    echo "         • Windows         : https://github.com/UB-Mannheim/tesseract/wiki (incluir pacote 'Portuguese' e adicionar ao PATH)"
+    return 0
+}
+
 # Detecta automaticamente se já existe um modelo llama3 baixado
 DETECTED_MODEL=""
 if command -v ollama >/dev/null 2>&1; then
@@ -180,6 +219,10 @@ elif [ "${QUICK_ENV}" -eq 0 ]; then
     else
         echo "      -> [OK] Dependências críticas do Backend instaladas (grupo 'rag' opcional ausente; fallback BM25 ativo)."
     fi
+fi
+
+if [ "${QUICK_ENV}" -eq 0 ]; then
+    garantir_tesseract
 fi
 
 # 2. Base de Conhecimento do RAG (chunks.jsonl) + Camada Curada Escolar
