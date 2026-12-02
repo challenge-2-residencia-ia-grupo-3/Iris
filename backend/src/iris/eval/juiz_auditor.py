@@ -5,7 +5,7 @@ Mede, para o juiz LLM em uso, se ele: (a) devolve JSON válido; (b) detecta reso
 
     python -m iris.eval.juiz_auditor [caminho.json] [--provider ollama|groq] [--model M]
 
-O conjunto `data/benchmarks/juiz_auditor_v1.json` é pequeno (18 minutas sintéticas, 5 questões)
+O conjunto `data/benchmarks/juiz_auditor_v1.json` é pequeno (19 minutas sintéticas, 5 questões)
 e serve como termômetro, não como prova estatística.
 """
 

@@ -195,7 +195,7 @@ def test_catalogo_real_se_disponivel():
     if not cats:
         pytest.skip("nenhum catálogo em rag/catalogs/")
     ids = [c.id_caracteristica for cat in cats.values() for c in cat.caracteristicas]
-    r = caracteristicas_nao_selecionadas(ids[:1])
+    r = caracteristicas_nao_selecionadas(ids[:1], agrupar_forma_parecida=False)
     assert len(r) == len(set(ids)) - 1 and ids[0] not in {x.id for x in r}
 
 
@@ -335,3 +335,50 @@ def test_intrusao_vira_aviso_por_padrao():
 def test_intrusao_bloqueia_quando_pedido_e_entra_no_feedback():
     r = AgenteAuditor(Juiz(_intrusao_json()), intrusao_bloqueia=True).auditar(ORIG, BOA, TRAVAS, NAO_SEL)
     assert not r.aprovado and NAO_SEL[0].id in r.feedback()
+
+# ------------------------------------------------------------------ #111: grupo de forma parecida
+GRUPO = [
+    "sobrecarga_memoria_trabalho_comandos_multiplos",
+    "organizacao_sequencial_expressao_escrita",
+    "bloqueio_iniciacao_tarefas_abertas",
+    "retencao_dados_intermediarios_problemas_multietapas",
+]
+
+
+def _catalogo_real():
+    from iris.schemas.catalog import load_all_catalogs
+
+    return load_all_catalogs()
+
+
+@pytest.mark.parametrize("escolhida", GRUPO)
+def test_selecionar_uma_do_grupo_tira_as_irmas_da_checagem_de_intrusao(escolhida):
+    ids = {c.id for c in caracteristicas_nao_selecionadas([escolhida], _catalogo_real())}
+    assert not ids & set(GRUPO)
+    # as demais continuam verificadas: adaptação de OUTRA característica segue sendo intrusão
+    assert "impulsividade_leitura_superficial_negacoes" in ids
+    assert "ritmo_processamento_pressao_temporal" in ids
+
+
+def test_fora_do_grupo_as_quatro_continuam_na_checagem():
+    ids = {c.id for c in caracteristicas_nao_selecionadas(["atencao_sustentada_textos_longos"], _catalogo_real())}
+    assert set(GRUPO) <= ids
+
+
+def test_agrupamento_pode_ser_desligado():
+    ids = {
+        c.id
+        for c in caracteristicas_nao_selecionadas([GRUPO[0]], _catalogo_real(), agrupar_forma_parecida=False)
+    }
+    assert set(GRUPO[1:]) <= ids
+
+
+def test_grupo_so_tem_ids_que_existem_no_catalogo():
+    todos = {c.id_caracteristica for cat in _catalogo_real().values() for c in cat.caracteristicas}
+    assert set(GRUPO) <= todos
+
+
+def test_prompt_do_juiz_nao_cita_irmas_quando_uma_do_grupo_foi_selecionada():
+    prompt = montar_prompt_juiz(ORIG, BOA, caracteristicas_nao_selecionadas([GRUPO[0]], _catalogo_real()))
+    assert not any(i in prompt for i in GRUPO[1:])
+    assert "impulsividade_leitura_superficial_negacoes" in prompt
