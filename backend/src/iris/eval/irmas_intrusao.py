@@ -26,13 +26,17 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from iris.agents.auditor import AgenteAuditor, caracteristicas_nao_selecionadas
+from iris.agents.auditor import GRUPOS_FORMA_PARECIDA, AgenteAuditor, caracteristicas_nao_selecionadas
 from iris.eval.benchmark import GoldenQuestion, carregar_golden_benchmark
 
 CARACTERISTICAS = (
     "sobrecarga_memoria_trabalho_comandos_multiplos",
     "organizacao_sequencial_expressao_escrita",
     "bloqueio_iniciacao_tarefas_abertas",
+)
+TODAS_IRMAS: tuple[str, ...] = (
+    *CARACTERISTICAS,
+    *sorted(GRUPOS_FORMA_PARECIDA[0] - set(CARACTERISTICAS)),
 )
 NIVEL = 2
 BASELINE_ACUSACOES = 14  # #111: Haiku, 18/11, 30 adaptações corretas
@@ -56,11 +60,13 @@ def medir_irmas(
             nao_sel = caracteristicas_nao_selecionadas([cid], agrupar_forma_parecida=False)
             r = auditor.auditar(q.enunciado, texto, trava, nao_sel)
             irmas = sorted(set(r.intrusoes) & (set(caracteristicas) - {cid}))
+            fallback_original = texto.strip() == q.enunciado.strip()
             registros.append(
                 {
                     "questao": q.id,
                     "caracteristica": cid,
                     "juiz_valido": r.juiz_valido,
+                    "fallback_original": fallback_original,
                     "acusou_irma": bool(irmas),
                     "irmas_acusadas": irmas,
                     "outras_acusacoes": sorted(set(r.intrusoes) - set(irmas)),
@@ -72,12 +78,14 @@ def medir_irmas(
         cid: {
             "adaptacoes": sum(r["caracteristica"] == cid for r in validos),
             "acusou_irma": sum(r["caracteristica"] == cid and r["acusou_irma"] for r in validos),
+            "fallbacks_original": sum(r["caracteristica"] == cid and r["fallback_original"] for r in registros),
         }
         for cid in caracteristicas
     }
     return {
         "adaptacoes": len(registros),
         "juiz_invalido": len(registros) - len(validos),
+        "fallbacks_original": sum(r["fallback_original"] for r in registros),
         "acusou_irma": sum(r["acusou_irma"] for r in validos),
         "por_caracteristica": por_caracteristica,
         "baseline": {"acusou_irma": BASELINE_ACUSACOES, "adaptacoes": BASELINE_TOTAL},
@@ -97,6 +105,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("--provider-auditor", default=None)
     ap.add_argument("--model-auditor", default=None)
     ap.add_argument("--questoes", type=int, default=10, help="primeiras N questões do Golden Benchmark")
+    ap.add_argument(
+        "--todas-irmas",
+        action="store_true",
+        help="inclui todas as 4 características de GRUPOS_FORMA_PARECIDA (inclui retenção de dados intermediários)",
+    )
     ap.add_argument("--saida", default=None, help="grava o relatório completo em JSON")
     args = ap.parse_args(argv)
 
@@ -124,7 +137,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"{q.id} / {cid}", file=sys.stderr, flush=True)
         return agente.adapt(pedido).texto_adaptado
 
-    rel = medir_irmas(questoes, adaptar, auditor)
+    caracteristicas = TODAS_IRMAS if args.todas_irmas else CARACTERISTICAS
+    rel = medir_irmas(questoes, adaptar, auditor, caracteristicas=caracteristicas)
     resumo = {k: v for k, v in rel.items() if k != "registros"}
     print(json.dumps(resumo, ensure_ascii=False, indent=2))
     if args.saida:

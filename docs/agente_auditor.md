@@ -127,5 +127,10 @@ fora da checagem e a decisão registrada acima segue valendo. Até a medição, 
 
 O benchmark `juiz_auditor_v1.json` reflete a decisão: `JUIZ-Q4-irma` (adaptação com forma de irmã, esperado: sem aviso)
 e `JUIZ-Q4-intrusao` agora testa uma intrusão fora do grupo (`ritmo_processamento_pressao_temporal`).
+
+**Notas operacionais e próximos passos (#111):**
+- O script `iris.eval.irmas_intrusao` aceita `--todas-irmas` para incluir também `retencao_dados_intermediarios_problemas_multietapas` (4 características) e registra `fallbacks_original` no JSON para separar adaptações reais de retornos idênticos ao enunciado original.
+- Com a governança de LLM externo (`#106`) ativa, executar `--provider-auditor anthropic` exigirá `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`.
+- Como acompanhamento da `#111`, vale avaliar se `descricao_observavel` dessas 4 características no catálogo também precisa de refinamento, pois o juiz lê `descricao_observavel` e não apenas as ações do nível 2.
 - TRCC não lematiza: flexões devem ser listadas como alternativas (`a|b`) na trava.
 - Integrado ao Agente Adaptador (#18) via `CicloComAuditor` no `MultiAgentOrchestrator`. Para a metodologia completa de avaliação dos 4 agentes, consulte [Como Auditamos os Agentes](auditoria_agentes.md).

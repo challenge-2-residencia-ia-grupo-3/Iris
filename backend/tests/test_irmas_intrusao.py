@@ -4,7 +4,7 @@ import json
 
 from iris.agents.auditor import AgenteAuditor
 from iris.eval.benchmark import GoldenQuestion
-from iris.eval.irmas_intrusao import BASELINE_ACUSACOES, CARACTERISTICAS, medir_irmas
+from iris.eval.irmas_intrusao import BASELINE_ACUSACOES, CARACTERISTICAS, TODAS_IRMAS, medir_irmas
 
 Q = GoldenQuestion(
     id="Q1",
@@ -51,3 +51,21 @@ def test_acusacao_fora_do_grupo_nao_conta_como_irma():
 
 def test_sem_acusacao_da_zero():
     assert medir_irmas([Q], _adaptar, AgenteAuditor(Juiz([])))["acusou_irma"] == 0
+
+
+def test_sinaliza_fallback_para_enunciado_original():
+    rel = medir_irmas([Q], lambda q, _cid: q.enunciado, AgenteAuditor(Juiz([])))
+    assert rel["fallbacks_original"] == 3
+    assert all(r["fallback_original"] for r in rel["registros"])
+    assert all(
+        rel["por_caracteristica"][cid]["fallbacks_original"] == 1 for cid in CARACTERISTICAS
+    )
+
+
+def test_aceita_grupo_completo_com_quatro_irmas():
+    assert "retencao_dados_intermediarios_problemas_multietapas" in TODAS_IRMAS
+    irma = TODAS_IRMAS[1]
+    rel = medir_irmas([Q], _adaptar, AgenteAuditor(Juiz([irma])), caracteristicas=TODAS_IRMAS)
+    assert rel["adaptacoes"] == 4
+    assert rel["acusou_irma"] == 3
+    assert rel["fallbacks_original"] == 0
