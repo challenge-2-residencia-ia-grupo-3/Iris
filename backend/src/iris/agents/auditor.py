@@ -50,10 +50,39 @@ class Caracteristica:
     descricao: str = ""
 
 
+# Decisão de produto da #111: estas características produzem, no nível 2, adaptações de mesma forma visível
+# (uma lista em etapas ou campos numerados) e nenhum juiz, lendo só o texto final, sabe qual delas foi pedida
+# (medido: 14 de 30 adaptações corretas acusadas de aplicar uma irmã). Quando o professor seleciona UMA do grupo,
+# as irmãs saem da checagem de intrusão: o aviso falso some e o grupo continua verificado contra as demais
+# características (ex.: impulsividade, ritmo).
+GRUPOS_FORMA_PARECIDA: tuple[frozenset[str], ...] = (
+    frozenset(
+        {
+            "sobrecarga_memoria_trabalho_comandos_multiplos",
+            "organizacao_sequencial_expressao_escrita",
+            "bloqueio_iniciacao_tarefas_abertas",
+            "retencao_dados_intermediarios_problemas_multietapas",
+        }
+    ),
+)
+
+
+def irmas_de_forma_parecida(selecionadas: Iterable[str]) -> set[str]:
+    """Ids do mesmo grupo de forma parecida que alguma selecionada (inclui as próprias selecionadas)."""
+    sel = set(selecionadas)
+    return {i for grupo in GRUPOS_FORMA_PARECIDA if grupo & sel for i in grupo}
+
+
 def caracteristicas_nao_selecionadas(
-    selecionadas: Iterable[str], catalogos: Mapping[str, Any] | None = None
+    selecionadas: Iterable[str],
+    catalogos: Mapping[str, Any] | None = None,
+    *,
+    agrupar_forma_parecida: bool = True,
 ) -> list[Caracteristica]:
     """Características do catálogo que o professor NÃO escolheu (insumo da checagem de intrusão).
+
+    Com `agrupar_forma_parecida` (padrão, decisão da #111), as irmãs de uma característica selecionada que
+    produzem adaptação de mesma forma (`GRUPOS_FORMA_PARECIDA`) também ficam de fora: o juiz não as distingue.
 
     `catalogos` segue o formato de `iris.schemas.catalog.load_all_catalogs()` (padrão): objetos
     com `.caracteristicas`, cada uma com `id_caracteristica`, `nome` e `descricao_observavel`.
@@ -75,7 +104,8 @@ def caracteristicas_nao_selecionadas(
     desconhecidos = [i for i in sel if i not in todas]
     if desconhecidos:
         raise KeyError(f"Características selecionadas não encontradas no catálogo: {desconhecidos}")
-    return [c for i, c in todas.items() if i not in set(sel)]
+    fora = set(sel) | (irmas_de_forma_parecida(sel) if agrupar_forma_parecida else set())
+    return [c for i, c in todas.items() if i not in fora]
 
 
 # Conceito que o Extrator grava quando o enunciado não oferece candidatos (não é literal do texto).
