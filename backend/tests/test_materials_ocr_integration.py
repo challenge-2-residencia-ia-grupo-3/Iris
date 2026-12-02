@@ -1166,6 +1166,98 @@ class TestMaterialsOcrHttpEndpoints(unittest.TestCase):
         # Se o event loop estivesse bloqueado por 4 * 0.25s = 1.0s, essa chamada demoraria > 0.25s
         self.assertLess(catalog_latency, 0.20)
 
+    def test_http_13_pdf_textual_nao_espera_fila_ocr(self) -> None:
+        """Ressalva D: PDF puramente textual não aguarda o semáforo ocupado por envios digitalizados em OCR."""
+        import httpx
+
+        ocr_started = threading.Event()
+        release_ocr = threading.Event()
+
+        def blocking_ocr(*args, **kwargs):
+            ocr_started.set()
+            release_ocr.wait(timeout=5.0)
+            return OcrPageResult(
+                page_number=1,
+                raw_text="Prova digitalizada de Ciências com conteúdo suficiente para validação mínima.",
+                confidence=91.0,
+                word_count=11,
+                valid_confidence_count=11,
+                low_confidence_word_count=0,
+                has_text=True,
+            )
+
+        pdf_scanned = self._create_synthetic_pdf([("", True)])
+        pdf_textual = self._create_synthetic_pdf(
+            [
+                (
+                    "Atividade textual de Língua Portuguesa sobre coesão e coerência textual para o 7º ano.",
+                    False,
+                )
+            ]
+        )
+
+        async def run_scenario() -> tuple[int, int]:
+            transport = httpx.ASGITransport(app=self.client.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as async_client:
+                scanned_task = asyncio.create_task(
+                    async_client.post(
+                        "/api/v1/materials/upload",
+                        files={"file": ("prova_escaneada.pdf", pdf_scanned, "application/pdf")},
+                    )
+                )
+                for _ in range(100):
+                    if ocr_started.is_set():
+                        break
+                    await asyncio.sleep(0.02)
+                self.assertTrue(ocr_started.is_set(), "Upload digitalizado não entrou na fila/execução OCR a tempo.")
+
+                # Enquanto o único slot do semáforo OCR está preso, um PDF só de texto deve responder sem bloquear
+                textual_res = await asyncio.wait_for(
+                    async_client.post(
+                        "/api/v1/materials/upload",
+                        files={"file": ("prova_textual.pdf", pdf_textual, "application/pdf")},
+                    ),
+                    timeout=1.5,
+                )
+                self.assertEqual(textual_res.status_code, 200)
+                self.assertEqual(textual_res.json()["metadata"]["source_type"], "pdf")
+                self.assertIn("coesão e coerência", textual_res.json()["raw_text"])
+
+                release_ocr.set()
+                scanned_res = await scanned_task
+                return textual_res.status_code, scanned_res.status_code
+
+        with (
+            mock.patch.dict("os.environ", {"IRIS_MAX_CONCURRENT_OCR": "1"}),
+            mock.patch("iris.api.routes.materials.extract_text_from_page_image", side_effect=blocking_ocr),
+        ):
+            textual_status, scanned_status = asyncio.run(run_scenario())
+
+        self.assertEqual(textual_status, 200)
+        self.assertEqual(scanned_status, 200)
+
+    def test_http_14_falha_tesseract_todas_paginas_retorna_mensagem_ptbr(self) -> None:
+        """Ressalva F: falha do Tesseract em todas as páginas devolve orientação em PT-BR sem erro bruto em inglês."""
+        import pytesseract
+
+        pdf_scanned = self._create_synthetic_pdf([("", True), ("", True)])
+        with mock.patch(
+            "iris.parsers.ocr_extractor.pytesseract.image_to_data",
+            side_effect=pytesseract.TesseractError(1, "Error in fopenReadStream: file not found"),
+        ):
+            res = self.client.post(
+                "/api/v1/materials/upload",
+                files={"file": ("escaneado_erro.pdf", pdf_scanned, "application/pdf")},
+            )
+
+        self.assertEqual(res.status_code, 422)
+        detail = res.json()["detail"]
+        self.assertEqual(detail["code"], "OCR_EXECUTION_ERROR")
+        msg = detail["detail"]
+        self.assertIn("Não foi possível concluir a leitura", msg)
+        self.assertNotIn("Error in fopenReadStream", msg)
+        self.assertNotIn("file not found", msg)
+
 
 if __name__ == "__main__":
     unittest.main()

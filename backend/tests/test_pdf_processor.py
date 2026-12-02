@@ -954,6 +954,50 @@ class TestPdfMemoryAndBBoxGuardsEtapa4B2(unittest.TestCase):
                     self.assertEqual(ctx.exception.code, "INVALID_BBOX")
                     mock_get_pixmap.assert_not_called()
 
+    def test_recorte_imagem_pagina_rotacionada_cobre_figura(self) -> None:
+        """Ressalva C: recorte em páginas rotacionadas (0°, 90°, 180°, 270°) deve cobrir >= 98% da figura."""
+        fig = Image.new("RGB", (200, 100), (220, 20, 20))
+        fig_buf = io.BytesIO()
+        fig.save(fig_buf, format="PNG")
+        fig_bytes = fig_buf.getvalue()
+
+        enunciado = (
+            "Avaliação de Ciências - Questão 1: "
+            "Observe atentamente o diagrama colorido representado nesta página para responder."
+        )
+
+        for rot in (0, 90, 180, 270):
+            with self.subTest(rotation=rot):
+                doc = fitz.open()
+                page = doc.new_page(width=400, height=600)
+                page.insert_text((40, 40), enunciado, fontsize=11)
+                page.insert_image(fitz.Rect(50, 80, 250, 180), stream=fig_bytes)
+                page.set_rotation(rot)
+                pdf_bytes = doc.tobytes()
+                doc.close()
+
+                res = inspect_and_classify_pdf(pdf_bytes)
+                self.assertEqual(len(res.pages), 1)
+                regions = res.pages[0].image_regions
+                self.assertEqual(len(regions), 1)
+
+                crop = render_pdf_region_image(
+                    pdf_bytes,
+                    page_number=1,
+                    bbox=regions[0].bbox,
+                    dpi=72,
+                    as_pil=True,
+                ).convert("RGB")
+                pixels = list(crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata())
+                red_count = sum(1 for r, g, b in pixels if r > 180 and g < 80 and b < 80)
+                red_fraction = red_count / max(1, len(pixels))
+                crop.close()
+                self.assertGreaterEqual(
+                    red_fraction,
+                    0.98,
+                    f"Cobertura insuficiente da figura em página com rotação {rot}°: {red_fraction:.2%}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

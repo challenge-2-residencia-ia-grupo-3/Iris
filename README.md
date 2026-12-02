@@ -45,6 +45,21 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 brew install uv
 ```
 
+### OCR local (Tesseract + idioma português `'por'`)
+O envio de imagens (`.png`, `.jpg`, `.jpeg`) e PDFs digitalizados/mistos (História 1.1.3) depende do binário do **Tesseract OCR** com o modelo de língua portuguesa (`por`). O `make setup` verifica e tenta instalá-lo automaticamente; caso prefira instalar manualmente:
+
+```bash
+# macOS (Homebrew)
+brew install tesseract tesseract-lang
+
+# Ubuntu / Debian
+sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
+
+# Conferir instalação e idioma português
+tesseract --list-langs | grep -x por
+```
+*(No Windows, utilize o instalador oficial UB Mannheim marcando o pacote de idioma `Portuguese` e adicione o executável ao `PATH`.)*
+
 ### Comandos Rápidos de Documentação
 
 ```bash
@@ -62,7 +77,7 @@ uv run mkdocs build
 
 ### Comandos Rápidos via `Makefile` (Recomendado — Zero Configuração Manual)
 
-Se você acabou de clonar o repositório, **não precisa instalar nada manualmente antes**: os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, pacotes Python, `node_modules`, base RAG, `pgvector` e `Ollama`/`Llama 3`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
+Se você acabou de clonar o repositório, **não precisa instalar nada manualmente antes**: os comandos do `Makefile` verificam o que falta (`uv`, `.venv`, pacotes Python, **Tesseract OCR `por`**, `node_modules`, base RAG, `pgvector` e `Ollama`/`Llama 3`), instalam o que for necessário e **pulam automaticamente tudo o que já estiver instalado**:
 
 ```bash
 # 1. Preparar todo o ambiente após o git clone (instala o que faltar e pula o que já existe)

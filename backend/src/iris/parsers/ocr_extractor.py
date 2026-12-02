@@ -450,7 +450,11 @@ def extract_text_from_page_image(
                         f"O modelo de idioma '{cfg.lang}' não está instalado nos dados do Tesseract (tessdata).",
                         code="OCR_LANGUAGE_NOT_FOUND",
                     ) from exc
-                raise OcrError(f"Falha ao executar o mecanismo Tesseract OCR: {err_msg}", code="OCR_EXECUTION_ERROR") from exc
+                raise OcrError(
+                    "Não foi possível concluir a leitura do texto da imagem pelo mecanismo OCR (Tesseract). "
+                    "Verifique a nitidez ou o formato do arquivo e tente novamente.",
+                    code="OCR_EXECUTION_ERROR",
+                ) from exc
             except Exception as exc:
                 exc_name = type(exc).__name__
                 err_msg_lower = str(exc).lower()
@@ -463,7 +467,11 @@ def extract_text_from_page_image(
                         f"O tempo limite do processamento OCR ({cfg.timeout_seconds:.0f}s) foi excedido.",
                         code="OCR_TIMEOUT",
                     ) from exc
-                raise OcrError(f"Erro inesperado durante processamento de OCR: {exc}", code="OCR_ERROR") from exc
+                raise OcrError(
+                    "Ocorreu uma falha inesperada durante a leitura do texto da imagem pelo OCR. "
+                    "Tente novamente ou envie uma imagem com melhor legibilidade.",
+                    code="OCR_ERROR",
+                ) from exc
     finally:
         if gray_img is not pil_img:
             try:

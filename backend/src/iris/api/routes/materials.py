@@ -46,6 +46,7 @@ from iris.parsers.pdf_processor import (
     PdfCorruptedError,
     PdfEmptyFileError,
     PdfFileSizeError,
+    PdfInspectionResult,
     PdfInvalidBBoxError,
     PdfNoPagesError,
     PdfPageType,
@@ -228,7 +229,10 @@ def _process_image_upload(filename: str, content: bytes, suffix: str) -> OcrMate
     except OcrError as err:
         raise DocumentParsingError(f"Falha no mecanismo de OCR: {err.message}", code=err.code) from err
     except Exception as err:
-        raise DocumentParsingError(f"Erro inesperado durante OCR: {err}", code="OCR_ERROR") from err
+        raise DocumentParsingError(
+            "Ocorreu um erro inesperado durante a leitura OCR da imagem. Tente novamente.",
+            code="OCR_ERROR",
+        ) from err
 
     # 4. Verificar se há texto reconhecido
     raw_extracted_text = ocr_result.raw_text.strip() if ocr_result.raw_text else ""
@@ -321,17 +325,15 @@ def _is_text_redundant(candidate: str, existing_texts: list[str]) -> bool:
     return False
 
 
-def _process_pdf_upload(filename: str, content: bytes) -> MaterialResponse | OcrMaterialResponse:
-    """Processa upload de PDF (textual, escaneado ou misto) com classificação e despache automáticos."""
-    # 1. Validação inicial de limite absoluto seguro de 25 MB
+def _inspect_pdf_for_upload(content: bytes) -> PdfInspectionResult:
+    """Valida limites e inspeciona/classifica o PDF sem reter semáforo de OCR."""
     validate_ocr_file_size_limit(content)
 
     if not content:
         raise DocumentParsingError("O arquivo PDF (.pdf) está vazio.", code="EMPTY_FILE")
 
-    # 2. Inspecionar e classificar o documento PDF
     try:
-        inspection = inspect_and_classify_pdf(content, enforce_size_limits=True)
+        return inspect_and_classify_pdf(content, enforce_size_limits=True)
     except PdfEmptyFileError as err:
         raise DocumentParsingError("O arquivo PDF (.pdf) está vazio.", code="EMPTY_FILE") from err
     except PdfFileSizeError as err:
@@ -350,8 +352,14 @@ def _process_pdf_upload(filename: str, content: bytes) -> MaterialResponse | Ocr
     except Exception as err:
         raise DocumentParsingError(f"Erro inesperado ao inspecionar PDF: {err}", code="PDF_PROCESSING_ERROR") from err
 
-    # 3. Ramo A: PDF puramente TEXTUAL
-    if inspection.doc_type == MaterialSourceType.PDF:
+
+def _process_textual_pdf_from_inspection(
+    filename: str,
+    content: bytes,
+    inspection: PdfInspectionResult,
+) -> MaterialResponse:
+    """Extrai e sanitiza um PDF puramente textual já classificado, sem aguardar a fila de OCR."""
+    with sentinel_context(filename):
         validate_file_size_limit(content)
 
         raw_native = inspection.consolidated_native_text.strip()
@@ -379,7 +387,31 @@ def _process_pdf_upload(filename: str, content: bytes) -> MaterialResponse | Ocr
             ),
         )
 
-    # 4. Ramo B e C: PDF ESCANEADO ou MISTO (com tolerância a falhas parciais e degradação graciosa)
+
+def _process_multimodal_pdf_from_inspection(
+    filename: str,
+    content: bytes,
+    inspection: PdfInspectionResult,
+) -> OcrMaterialResponse:
+    """Processa PDF digitalizado ou misto (OCR + análise visual) a partir da inspeção prévia."""
+    with sentinel_context(filename):
+        return _run_multimodal_pdf_pipeline(filename, content, inspection)
+
+
+def _process_pdf_upload(filename: str, content: bytes) -> MaterialResponse | OcrMaterialResponse:
+    """Processa upload de PDF (textual, escaneado ou misto) com classificação e despache automáticos."""
+    inspection = _inspect_pdf_for_upload(content)
+    if inspection.doc_type == MaterialSourceType.PDF:
+        return _process_textual_pdf_from_inspection(filename, content, inspection)
+    return _run_multimodal_pdf_pipeline(filename, content, inspection)
+
+
+def _run_multimodal_pdf_pipeline(
+    filename: str,
+    content: bytes,
+    inspection: PdfInspectionResult,
+) -> OcrMaterialResponse:
+    """Executa o pipeline multimodal (Ramo B e C) para PDF escaneado ou misto."""
     pages_analysis: list[PageVisualAnalysis] = []
     page_texts: list[str] = []
     failed_pages: list[int] = []
@@ -479,11 +511,14 @@ def _process_pdf_upload(filename: str, content: bytes) -> MaterialResponse | Ocr
                     if first_page_error is None:
                         first_page_error = (err.code, f"Falha de OCR na página {page_num}: {err.message}")
                     processing_warnings.append(f"Página {page_num}: falha de OCR ({err.message}).")
-                except Exception as err:
+                except Exception:
                     failed_pages.append(page_num)
                     if first_page_error is None:
-                        first_page_error = ("OCR_ERROR", f"Erro inesperado no OCR da página {page_num}: {err}")
-                    processing_warnings.append(f"Página {page_num}: erro inesperado no OCR ({err}).")
+                        first_page_error = (
+                            "OCR_ERROR",
+                            f"Ocorreu um erro inesperado durante a leitura OCR da página {page_num}. Tente novamente.",
+                        )
+                    processing_warnings.append(f"Página {page_num}: erro inesperado durante a leitura OCR.")
 
             elif page_info.page_type == PdfPageType.MIXED:
                 # Página mista: preserva sempre o texto nativo e aplica OCR nas regiões de imagem
@@ -534,17 +569,27 @@ def _process_pdf_upload(filename: str, content: bytes) -> MaterialResponse | Ocr
                         processing_warnings.append(
                             f"Página {page_num}: tempo limite de OCR excedido na imagem {idx}; texto nativo preservado."
                         )
-                    except (OcrError, Exception) as err:
+                    except OcrError as err:
                         if page_num not in failed_pages:
                             failed_pages.append(page_num)
-                        err_code = getattr(err, "code", "OCR_ERROR")
                         if first_page_error is None:
                             first_page_error = (
-                                err_code,
-                                f"Falha no OCR da região {idx} na página {page_num}: {err}",
+                                err.code,
+                                f"Falha no OCR da região {idx} na página {page_num}: {err.message}",
                             )
                         processing_warnings.append(
-                            f"Página {page_num}: falha no OCR da imagem {idx} ({err}); texto nativo preservado."
+                            f"Página {page_num}: falha no OCR da imagem {idx} ({err.message}); texto nativo preservado."
+                        )
+                    except Exception:
+                        if page_num not in failed_pages:
+                            failed_pages.append(page_num)
+                        if first_page_error is None:
+                            first_page_error = (
+                                "OCR_ERROR",
+                                f"Ocorreu um erro inesperado durante a leitura OCR da imagem {idx} na página {page_num}.",
+                            )
+                        processing_warnings.append(
+                            f"Página {page_num}: erro inesperado no OCR da imagem {idx}; texto nativo preservado."
                         )
                     finally:
                         if region_img is not None:
@@ -787,9 +832,25 @@ try:
         try:
             # Leitura direta em memória (Zero-Database) e execução em threadpool fora do event loop
             content = await file.read()
-            if suffix in IMAGE_EXTENSIONS or suffix == ".pdf":
+            if suffix in IMAGE_EXTENSIONS:
                 async with _get_ocr_semaphore():
                     return await _run_in_threadpool(process_material_file_service, filename, content)
+            if suffix == ".pdf":
+                inspection = await _run_in_threadpool(_inspect_pdf_for_upload, content)
+                if inspection.doc_type == MaterialSourceType.PDF:
+                    return await _run_in_threadpool(
+                        _process_textual_pdf_from_inspection,
+                        filename,
+                        content,
+                        inspection,
+                    )
+                async with _get_ocr_semaphore():
+                    return await _run_in_threadpool(
+                        _process_multimodal_pdf_from_inspection,
+                        filename,
+                        content,
+                        inspection,
+                    )
             return await _run_in_threadpool(process_material_file_service, filename, content)
         except UnsupportedFileFormatError as err:
             raise HTTPException(

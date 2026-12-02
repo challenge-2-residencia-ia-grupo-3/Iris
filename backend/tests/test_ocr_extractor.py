@@ -668,14 +668,19 @@ class TestSubprocessAndEngineErrorHandling(TestCase):
 
     @mock.patch("pytesseract.image_to_data")
     def test_generic_tesseract_error_mapped(self, mock_to_data: mock.MagicMock) -> None:
+        raw_err = "Error in fopenReadStream: file not found"
         mock_to_data.side_effect = pytesseract.TesseractError(
             status=1,
-            message="Segmentation fault or internal failure",
+            message=raw_err,
         )
         img = Image.new("RGB", (200, 200), color="white")
         with self.assertRaises(OcrError) as ctx:
             extract_text_from_page_image(img, page_number=1)
         self.assertEqual(ctx.exception.code, "OCR_EXECUTION_ERROR")
+        self.assertIn("Não foi possível concluir a leitura", ctx.exception.message)
+        self.assertNotIn("fopenReadStream", ctx.exception.message)
+        self.assertNotIn("file not found", ctx.exception.message)
+        self.assertIsNotNone(ctx.exception.__cause__)
 
 
 class TestRealTesseractIntegration(TestCase):

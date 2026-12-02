@@ -384,8 +384,16 @@ def inspect_and_classify_pdf(
                 total_image_area = 0.0
                 has_relevant_individual_image = False
 
-                # Coleta imagens via get_images e obtém seus bboxes na página
+                # Coleta imagens via get_images e obtém seus bboxes em coordenadas de exibição da página
                 images_meta = page.get_images(full=True)
+                page_rotation = getattr(page, "rotation", 0)
+                rotation_matrix = getattr(page, "rotation_matrix", None)
+                is_rotated = (
+                    isinstance(page_rotation, (int, float))
+                    and not isinstance(page_rotation, bool)
+                    and (page_rotation % 360) != 0
+                    and rotation_matrix is not None
+                )
                 img_idx_counter = 0
 
                 for img_info in images_meta:
@@ -393,7 +401,12 @@ def inspect_and_classify_pdf(
                     # Uma imagem com mesmo xref pode ser referenciada em múltiplos pontos da página
                     rects = page.get_image_rects(xref)
                     for r in rects:
-                        clipped = clip_bbox_to_page(r, page_rect)
+                        candidate_rect = r
+                        if is_rotated:
+                            candidate_rect = r * rotation_matrix
+                            if hasattr(candidate_rect, "normalize"):
+                                candidate_rect = candidate_rect.normalize()
+                        clipped = clip_bbox_to_page(candidate_rect, page_rect)
                         if clipped is None:
                             continue
 

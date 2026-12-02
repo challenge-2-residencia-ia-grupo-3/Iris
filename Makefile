@@ -18,7 +18,7 @@ help:
 	@echo "=========================================================================================="
 	@echo "  Íris — Comandos Essenciais do Projeto (Makefile)"
 	@echo "=========================================================================================="
-	@echo "  make setup (ou install)  Instala tudo que faltar (uv, .venv, npm, RAG, Ollama) e pula o que já existe"
+	@echo "  make setup (ou install)  Instala tudo que faltar (uv, .venv, Tesseract OCR, npm, RAG, Ollama) e pula o que já existe"
 	@echo "  make up                  Verifica/instala tudo (pulando o que já existe) e sobe Backend + Frontend"
 	@echo "  make check               Smoke-check rápido de ambiente, catálogo, PII, API, RAG e Extrator"
 	@echo "  make test                Executa toda a bateria de testes automatizados em backend/tests"
