@@ -24,6 +24,7 @@ import {
   MaterialMetadata,
   MIN_MATERIAL_CHARS,
   computeTextMetrics,
+  extractPartialProcessingNotice,
   submitMaterialText,
   uploadMaterialFile,
   validateClientFileFormat,
@@ -55,7 +56,7 @@ interface Step1MaterialIntakeProps {
  * - Exibição imediata do conteúdo extraído e sanitizado (Zero-Retention PII Scrubber) para conferência docente.
  */
 export function Step1MaterialIntake({
-  teacherEmail,
+  teacherEmail = "marina.alves@escola.edu.br",
   onBackToLogin,
   onAdvanceToStep2,
   darkMode,
@@ -78,9 +79,10 @@ export function Step1MaterialIntake({
   // Resultado processado pelo Backend FastAPI (`POST /api/v1/materials/upload` ou `POST /api/v1/materials/text`)
   const [serverMetadata, setServerMetadata] = useState<MaterialMetadata | null>(null);
   const [feedbackBanner, setFeedbackBanner] = useState<{
-    type: "success" | "error";
+    type: "success" | "warning" | "error";
     title: string;
     message?: string;
+    details?: string[];
     code?: string;
   } | null>(null);
 
@@ -100,7 +102,7 @@ export function Step1MaterialIntake({
   }, []);
 
   useEffect(() => {
-    if (!feedbackBanner) return;
+    if (!feedbackBanner || feedbackBanner.type === "warning") return;
     const timer = window.setTimeout(() => {
       setFeedbackBanner(null);
     }, 4000);
@@ -152,11 +154,13 @@ export function Step1MaterialIntake({
 
     try {
       const response = await uploadMaterialFile(file);
+      const partialNotice = extractPartialProcessingNotice(response);
       const acceptedFileInfo: Step1SelectedFileInfo = {
         name: file.name,
         sizeBytes: file.size,
         extension: validation.extension,
         status: "accepted",
+        partialExtraction: Boolean(partialNotice),
       };
       setTextContent(response.raw_text);
       setServerMetadata(response.metadata);
@@ -170,10 +174,19 @@ export function Step1MaterialIntake({
         confirmedForStep2: false,
       });
 
-      setFeedbackBanner({
-        type: "success",
-        title: "Confira o texto abaixo antes de prosseguir.",
-      });
+      if (partialNotice) {
+        setFeedbackBanner({
+          type: "warning",
+          title: partialNotice.title,
+          message: partialNotice.message,
+          details: partialNotice.notes,
+        });
+      } else {
+        setFeedbackBanner({
+          type: "success",
+          title: "Confira o texto abaixo antes de prosseguir.",
+        });
+      }
     } catch (err) {
       const serverReason = err instanceof IrisApiError ? err.message : undefined;
       setSelectedFile({
@@ -397,15 +410,24 @@ export function Step1MaterialIntake({
       >
         {feedbackBanner && (
           <div
+            data-testid="step1-feedback-banner"
+            data-banner-type={feedbackBanner.type}
             role={feedbackBanner.type === "error" ? "alert" : "status"}
             className={`pointer-events-auto rounded-2xl p-4 border border-l-4 flex items-start gap-3 shadow-[0_12px_32px_-8px_rgba(13,2,33,0.28)] backdrop-blur-md transition-all animate-in fade-in slide-in-from-top-2 duration-200 ${
               feedbackBanner.type === "error"
                 ? "bg-white/95 dark:bg-[#160A30]/95 border-red-200 dark:border-red-800/60 border-l-red-600 text-red-950 dark:text-red-100"
+                : feedbackBanner.type === "warning"
+                ? "bg-amber-50/95 dark:bg-[#23180B]/95 border-amber-300 dark:border-amber-700/70 border-l-amber-500 text-amber-950 dark:text-amber-100"
                 : "bg-white/95 dark:bg-[#160A30]/95 border-emerald-200 dark:border-emerald-800/60 border-l-emerald-600 text-emerald-950 dark:text-emerald-100"
             }`}
           >
             {feedbackBanner.type === "error" ? (
               <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            ) : feedbackBanner.type === "warning" ? (
+              <AlertCircle
+                className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
             ) : (
               <CheckCircle2
                 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5"
@@ -425,13 +447,20 @@ export function Step1MaterialIntake({
               {feedbackBanner.message && (
                 <p className="text-xs mt-1 leading-relaxed opacity-85">{feedbackBanner.message}</p>
               )}
+              {feedbackBanner.details && feedbackBanner.details.length > 0 && (
+                <ul className="mt-2 space-y-1 text-xs leading-relaxed opacity-90 list-disc pl-4">
+                  {feedbackBanner.details.map((detail, idx) => (
+                    <li key={idx}>{detail}</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <button
               type="button"
               onClick={() => setFeedbackBanner(null)}
               aria-label="Fechar mensagem de feedback"
-              className="text-xs font-bold opacity-60 hover:opacity-100 px-1.5 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity flex-shrink-0"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold opacity-75 hover:opacity-100 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity flex-shrink-0"
             >
               ✕
             </button>
@@ -444,6 +473,9 @@ export function Step1MaterialIntake({
         id={fileInputId}
         type="file"
         accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+        hidden
+        tabIndex={-1}
+        aria-label="Selecionar arquivo de material didático (.pdf, .docx ou .txt)"
         onChange={handleFileInputChange}
         className="hidden"
       />
@@ -517,7 +549,6 @@ export function Step1MaterialIntake({
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Área de envio de arquivo. Arraste e solte um arquivo .pdf, .docx ou .txt aqui ou pressione Enter para selecionar do dispositivo."
                 aria-describedby="formatos-suportados-hint"
                 onClick={() => fileInputRef.current?.click()}
                 onKeyDown={(e) => {
@@ -526,7 +557,7 @@ export function Step1MaterialIntake({
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-2xl border-2 border-dashed px-5 py-5 cursor-pointer transition-all flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left ${
+                className={`rounded-2xl border-2 border-dashed px-5 py-5 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#160A30] flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left ${
                   isDragging
                     ? "border-[#E35336] bg-[#E35336]/10 scale-[1.005]"
                     : selectedFile?.status === "rejected"
@@ -534,7 +565,7 @@ export function Step1MaterialIntake({
                     : "border-[#335C67]/30 dark:border-white/20 hover:border-[#E35336] bg-[#F5EDF0]/45 dark:bg-white/5"
                 }`}
               >
-                <div className="w-11 h-11 rounded-xl bg-[#E35336]/15 text-[#E35336] flex items-center justify-center flex-shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#E35336]/15 text-[#B53319] dark:text-[#FF9E88] flex items-center justify-center flex-shrink-0">
                   {isProcessing ? (
                     <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
                   ) : (
@@ -548,8 +579,8 @@ export function Step1MaterialIntake({
                       ? "Solte o arquivo aqui para extrair o texto"
                       : "Arraste e solte sua atividade aqui"}
                   </p>
-                  <p className="text-xs text-[#0D0221]/70 dark:text-white/70">
-                    ou <span className="text-[#E35336] font-bold underline">clique para selecionar do dispositivo</span>
+                  <p className="text-xs text-[#0D0221]/75 dark:text-white/75">
+                    ou <span className="text-[#B53319] dark:text-[#FF9E88] font-bold underline">clique para selecionar do dispositivo</span>
                   </p>
                 </div>
               </div>
@@ -588,7 +619,7 @@ export function Step1MaterialIntake({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/80 dark:bg-white/10 hover:bg-white transition-colors flex-shrink-0"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white/80 dark:bg-white/10 hover:bg-white transition-colors flex-shrink-0"
                     >
                       <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                       Nova tentativa
@@ -600,7 +631,7 @@ export function Step1MaterialIntake({
               {/* Divisor discreto entre upload e colagem */}
               <div className="relative flex items-center py-0.5" aria-hidden="true">
                 <div className="flex-grow border-t border-[#335C67]/15 dark:border-white/15" />
-                <span className="flex-shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-[#0D0221]/50 dark:text-white/50">
+                <span className="flex-shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-[#0D0221]/70 dark:text-white/75">
                   ou cole o material abaixo
                 </span>
                 <div className="flex-grow border-t border-[#335C67]/15 dark:border-white/15" />
@@ -698,24 +729,39 @@ export function Step1MaterialIntake({
             </div>
           </div>
 
-          {/* Card verde de arquivo anexado embaixo da conferência do material */}
+          {/* Card de arquivo anexado embaixo da conferência do material */}
           {selectedFile?.status === "accepted" && (
             <div
               aria-live="polite"
-              className="rounded-xl px-3.5 py-2 border bg-emerald-500/10 border-emerald-600/35 text-emerald-950 dark:text-emerald-100 flex items-center justify-between gap-3"
+              className={`rounded-xl px-3.5 py-2 border flex items-center justify-between gap-3 ${
+                selectedFile.partialExtraction
+                  ? "bg-amber-500/10 border-amber-500/40 text-amber-950 dark:text-amber-100"
+                  : "bg-emerald-500/10 border-emerald-600/35 text-emerald-950 dark:text-emerald-100"
+              }`}
             >
               <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                <FileCheck2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" aria-hidden="true" />
+                {selectedFile.partialExtraction ? (
+                  <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
+                ) : (
+                  <FileCheck2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" aria-hidden="true" />
+                )}
                 <p className="text-xs sm:text-sm font-bold truncate" title={serverMetadata?.filename || selectedFile.name}>
                   Extraído de: {serverMetadata?.filename || selectedFile.name}
                 </p>
+                {selectedFile.partialExtraction && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200 flex-shrink-0">
+                    Processamento parcial
+                  </span>
+                )}
               </div>
 
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-[#0D0221] dark:text-white border border-emerald-600/25 transition-colors flex-shrink-0"
+                className={`inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-[#0D0221] dark:text-white border transition-colors flex-shrink-0 ${
+                  selectedFile.partialExtraction ? "border-amber-600/30" : "border-emerald-600/25"
+                }`}
               >
                 {isProcessing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -727,13 +773,13 @@ export function Step1MaterialIntake({
             </div>
           )}
 
-          {/* Rodapé de Ação Principal (Estilo Fiery Terracotta #E35336 do Figma) */}
+          {/* Rodapé de Ação Principal */}
           <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-[#335C67]/15 dark:border-white/10">
             {(textContent.length > 0 || selectedFile !== null) && (
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-xs font-semibold text-red-700 dark:text-red-300 bg-red-500/10 hover:bg-red-500/20 transition-colors"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-xs font-semibold text-red-700 dark:text-red-300 bg-red-500/10 hover:bg-red-500/20 transition-colors"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
                 Limpar
@@ -744,7 +790,7 @@ export function Step1MaterialIntake({
               type="button"
               disabled={!metrics.meetsMinimum || metrics.exceedsSafeContext || isProcessing}
               onClick={handleValidateAndAdvance}
-              className="sm:ml-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#E35336] hover:bg-[#c94429] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(227,83,54,0.45)] transition-all flex-shrink-0"
+              className="sm:ml-auto inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-colors flex-shrink-0"
             >
               {isProcessing ? (
                 <>

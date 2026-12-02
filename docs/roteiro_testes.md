@@ -61,7 +61,7 @@ make test
 make up
 ```
 * **O que o `make up` (`scripts/start_all.sh`) faz automaticamente:**
-  1. Verifica `.venv` e dependências Python (executando `uv sync` se faltar algo).
+  1. Verifica `.venv`, dependências Python (executando `uv sync` se faltar algo) e a disponibilidade do **Tesseract OCR (`por`)** para leitura de provas digitalizadas.
   2. Verifica a base de chunks do RAG (`rag/setup_rag.sh --padrao`).
   3. Sobe `pgvector` no Docker caso o Docker esteja ativo (ou segue em modo BM25 local sem erro).
   4. Garante `ollama serve` ativo e verifica o modelo `llama3:latest`.
@@ -94,10 +94,10 @@ Com o `make up` ativo, teste os dois portais web:
      Questão 1: Leia o texto e explique como os cloroplastos produzem glicose e oxigênio durante a fotossíntese.
      ```
      * *Esperado:* O sistema exibe o texto sanitizado para conferência imediata substituindo os dados pessoais por marcadores irreversíveis (`[ESCOLA]`, `[ESTUDANTE]`, `[CPF]`, `[EMAIL]`, `[TELEFONE]`) e exibe a contagem exata de substituições nos metadados.
-   * **Teste de Upload de Arquivos (`.txt`, `.docx`, `.pdf`):**
-     * Arraste um arquivo `.txt` ou `.pdf`/`.docx` com texto selecionável na zona de upload.
-     * Teste enviar um formato não permitido (ex.: `.png` ou `.csv`) para validar a rejeição orientativa imediata no cliente.
-     * Se enviar um PDF apenas imagem (sem camada de texto), o backend informa que o arquivo não possui texto extraível (OCR entra na Semana 5 — `#6`).
+   * **Teste de Upload de Arquivos (`.txt`, `.docx`, `.pdf`, `.png`, `.jpg`, `.jpeg`):**
+     * Arraste um arquivo `.txt`, `.pdf`/`.docx`, imagem (`.png`/`.jpg`/`.jpeg`) ou PDF digitalizado/misto na zona de upload.
+     * Teste enviar um formato não permitido (ex.: `.csv` ou `.exe`) para validar a rejeição orientativa imediata no cliente.
+     * Em PDFs mistos/digitalizados ou imagens, o sistema executa análise visual e extração por OCR local em português (requer Tesseract + idioma `por`, verificados pelo `make setup`).
 
 ### 4.2. Playground RAG & API Swagger (`http://127.0.0.1:8000`) — Issues `#16`, `#39`, `#42`, `#43`
 1. Abra `http://127.0.0.1:8000` no navegador.
