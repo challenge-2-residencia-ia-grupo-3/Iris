@@ -183,10 +183,12 @@ const API_BASE_URL =
     ? process.env.NEXT_PUBLIC_API_BASE_URL
     : "http://127.0.0.1:8000";
 
-export const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".txt"] as const;
+export const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".txt", ".png", ".jpg", ".jpeg"] as const;
+export const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg"] as const;
 export const MIN_MATERIAL_CHARS = 50;
 export const MAX_SAFE_CONTEXT_CHARS = 100_000;
-export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB (.txt, .docx)
+export const MAX_OCR_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB (.pdf, .png, .jpg, .jpeg)
 
 /**
  * Conta caracteres e palavras em tempo real no cliente (sem impor limite máximo fixo de palavras na UI).
@@ -213,7 +215,7 @@ export function computeTextMetrics(text: string): {
 }
 
 /**
- * Valida se o arquivo selecionado tem extensão suportada (.pdf, .docx, .txt).
+ * Valida se o arquivo selecionado tem extensão suportada (.pdf, .docx, .txt, .png, .jpg, .jpeg).
  */
 export function validateClientFileFormat(file: File): {
   valid: boolean;
@@ -230,7 +232,7 @@ export function validateClientFileFormat(file: File): {
       valid: false,
       extension: extension || "(sem extensão)",
       errorCode: "UNSUPPORTED_FORMAT",
-      errorMessage: `Formato de arquivo '${extension || "desconhecido"}' não suportado. Os formatos aceitos pela plataforma são: .docx, .pdf, .txt.`,
+      errorMessage: `Formato de arquivo '${extension || "desconhecido"}' não suportado. Os formatos aceitos pela plataforma são: ${ALLOWED_EXTENSIONS.join(", ")}.`,
     };
   }
 
@@ -243,13 +245,19 @@ export function validateClientFileFormat(file: File): {
     };
   }
 
-  if (file.size > MAX_FILE_SIZE_BYTES) {
+  const maxBytes =
+    extension === ".pdf" || IMAGE_EXTENSIONS.includes(extension as (typeof IMAGE_EXTENSIONS)[number])
+      ? MAX_OCR_FILE_SIZE_BYTES
+      : MAX_FILE_SIZE_BYTES;
+  const maxMb = Math.round(maxBytes / (1024 * 1024));
+
+  if (file.size > maxBytes) {
     const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
     return {
       valid: false,
       extension,
       errorCode: "FILE_TOO_LARGE",
-      errorMessage: `O arquivo enviado (${sizeMb} MB) excede o limite técnico seguro de processamento em memória (10 MB).`,
+      errorMessage: `O arquivo enviado (${sizeMb} MB) excede o limite técnico seguro de processamento em memória (${maxMb} MB).`,
     };
   }
 
