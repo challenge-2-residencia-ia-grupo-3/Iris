@@ -54,11 +54,14 @@ uv run --frozen pytest backend/tests
 # Auditoria AST Zero-Database / Stateless (RNF-01)
 uv run --frozen python scripts/audit_zero_database.py
 
-# Frontend (tipagem TypeScript + 300+ casos Vitest/axe-core + build de produção)
+# Frontend (tipagem TypeScript + 315+ casos Vitest/axe-core + build de produção)
 make test-front
 cd frontend && npx tsc --noEmit && npm run build
+
+# E2E Real Multimodal, Perfil Portátil, Higiene de Rotas (/iris-intro-preview -> 404) e Usabilidade RNF-10 (< 3 min)
+USABILITY_REPORT_PATH=reports/usabilidade_rnf10.json IRIS_STT_MODEL=tiny node frontend/e2e/smoke.mjs
 ```
-* **Resultado esperado:** Suítes backend e frontend sem regressões, compilação Next.js limpa e auditoria Zero-DB reportando `0 modelos ORM ou tabelas de estudantes encontrados`.
+* **Resultado esperado:** Suítes backend e frontend sem regressões, compilação Next.js limpa, auditoria Zero-DB reportando `0 modelos ORM ou tabelas de estudantes encontrados` e E2E validando fluxo completo + OCR + voz + Perfil Portátil + telemetria em `reports/usabilidade_rnf10.json` (protocolo de piloto docente em `reports/usabilidade_rnf10.md`).
 
 ---
 
