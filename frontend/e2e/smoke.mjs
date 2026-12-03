@@ -7,10 +7,15 @@ import { resolveChromeExecutable } from "./wcag-audit.mjs";
 
 const require = createRequire(import.meta.url);
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const FIXTURES_DIR = path.resolve(SCRIPT_DIR, "fixtures");
+const OCR_FIXTURE = path.join(FIXTURES_DIR, "atividade_ocr.png");
+const AUDIO_FIXTURE = path.join(FIXTURES_DIR, "observacao_voz_ptbr.wav");
 
 const FRONTEND_URL = (process.env.FRONTEND_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || path.resolve(SCRIPT_DIR, "artifacts");
+const USABILITY_REPORT_PATH = process.env.USABILITY_REPORT_PATH || "";
+const REQUIRE_MULTIMODAL = process.env.REQUIRE_MULTIMODAL === "1" || process.env.CI === "true";
 
 fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
 
@@ -18,6 +23,10 @@ function assert(cond, message) {
   if (!cond) {
     throw new Error(`E2E Assertion failed: ${message}`);
   }
+}
+
+function roundSec(ms) {
+  return Math.round((ms / 1000) * 100) / 100;
 }
 
 async function runAxeWithContrast(page, label, { strictContrast = true } = {}) {
@@ -60,15 +69,22 @@ async function runAxeWithContrast(page, label, { strictContrast = true } = {}) {
 }
 
 async function main() {
-  // 1. Healthcheck real do backend
+  // 1. Healthcheck real do backend + Higiene de Rotas (/iris-intro-preview -> 404 em produção)
   const healthResp = await fetch(`${BACKEND_URL}/api/v1/health`);
   assert(healthResp.ok, `/api/v1/health retornou HTTP ${healthResp.status}`);
   const health = await healthResp.json();
   assert(health.zero_student_database === true, "zero_student_database deve ser true");
-  console.log("[1/5] Backend health OK:", {
+
+  const previewResp = await fetch(`${FRONTEND_URL}/iris-intro-preview`);
+  assert(
+    previewResp.status === 404,
+    `Rota de desenvolvimento /iris-intro-preview deveria retornar 404 em produção, retornou HTTP ${previewResp.status}`
+  );
+  console.log("[1/7] Backend health OK e /iris-intro-preview isolada (HTTP 404):", {
     status: health.status,
     zero_student_database: health.zero_student_database,
     rag_backend: health.rag_backend,
+    preview_status: previewResp.status,
   });
 
   // Verifica se autenticação/histórico com Postgres está ativa nesta branch
@@ -90,19 +106,46 @@ async function main() {
     ...(executablePath ? { executablePath } : {}),
   });
   // reducedMotion: "reduce" garante regressão contínua contra travamento do preloader (PR #143/#145)
-  const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({
+    reducedMotion: "reduce",
+    viewport: { width: 1280, height: 800 },
+    acceptDownloads: true,
+  });
   const page = await context.newPage();
 
   const pageErrors = [];
   const serverErrors = [];
+  let allowLocalOcr503 = false;
   page.on("pageerror", (err) => pageErrors.push(err.message));
   page.on("response", (resp) => {
     if (resp.status() >= 500) {
+      if (allowLocalOcr503 && resp.status() === 503 && resp.url().includes("/api/v1/materials/upload")) {
+        return;
+      }
       serverErrors.push(`${resp.status()} ${resp.url()}`);
     }
   });
 
   const teacherEmail = `e2e.${Date.now()}@escola.edu.br`;
+  const timings = {
+    etapa_1_s: 0,
+    etapa_2_s: 0,
+    etapa_3_s: 0,
+    parametrizacao_etapas_1_a_3_s: 0,
+    etapa_4_s: 0,
+    etapa_5_s: 0,
+    fluxo_completo_etapas_1_a_5_s: 0,
+    multimodal_ocr_s: null,
+    multimodal_audio_s: null,
+    perfil_portatil_roundtrip_s: null,
+  };
+  const coverage = {
+    iris_intro_preview_404: true,
+    ocr_image_upload: "not_run",
+    audio_voice_transcription: "not_run",
+    portable_profile_export_import: "not_run",
+    portable_profile_pdf_export: "not_run",
+  };
 
   try {
     // 2. Tela inicial (/): preloader sai sozinho + acessibilidade real em Chromium (com color-contrast)
@@ -114,7 +157,7 @@ async function main() {
     }
     await page.getByLabel("E-mail").waitFor({ state: "visible", timeout: 10_000 });
     await runAxeWithContrast(page, "login", { strictContrast: true });
-    console.log("[2/5] Tela de login & preloader em reduced-motion OK.");
+    console.log("[2/7] Tela de login & preloader em reduced-motion OK.");
 
     // 3. Autenticação real (se branch incluir /api/v1/auth com Postgres) ou Modo Convidado
     if (authEnabled) {
@@ -135,17 +178,70 @@ async function main() {
 
       const headerText = await page.locator("header").innerText();
       assert(headerText.includes(teacherEmail), `Header deve exibir ${teacherEmail}, exibiu: ${headerText}`);
-      console.log("[3/5] Cadastro real + sessionStorage + IrisHeader OK.");
+      console.log("[3/7] Cadastro real + sessionStorage + IrisHeader OK.");
     } else {
       await page.goto(`${FRONTEND_URL}/etapa-1`, { waitUntil: "networkidle" });
-      console.log("[3/5] Fluxo convidado na Etapa 1 iniciado.");
+      console.log("[3/7] Fluxo convidado na Etapa 1 iniciado.");
     }
 
-    // 4. Fluxo completo Etapas 1 -> 2 -> 3 -> 4 -> 5 com backend real + auditoria WCAG 2.1 AA em cada rota
-    // Etapa 1: texto com PII real e 2 questões
+    // 4. Multimodal 1: Upload de imagem PNG via OCR na Etapa 1 (#6 / #154)
     const textarea1 = page.locator("#conteudo-principal textarea").first();
     await textarea1.waitFor({ state: "visible", timeout: 10_000 });
     await runAxeWithContrast(page, "etapa-1", { strictContrast: true });
+
+    assert(fs.existsSync(OCR_FIXTURE), `Fixture OCR ausente: ${OCR_FIXTURE}`);
+    const ocrInput = page.locator('input[type="file"][accept*=".png"]');
+    assert((await ocrInput.count()) > 0, "Input de arquivo da Etapa 1 deve aceitar imagens .png/.jpg/.jpeg");
+
+    const tOcrStart = Date.now();
+    allowLocalOcr503 = !REQUIRE_MULTIMODAL;
+    const [ocrResp] = await Promise.all([
+      page.waitForResponse(
+        (resp) => resp.url().includes("/api/v1/materials/upload") && resp.request().method() === "POST",
+        { timeout: 30_000 }
+      ),
+      ocrInput.setInputFiles(OCR_FIXTURE),
+    ]);
+    allowLocalOcr503 = false;
+    timings.multimodal_ocr_s = roundSec(Date.now() - tOcrStart);
+
+    if (ocrResp.status() === 200) {
+      const ocrJson = await ocrResp.json();
+      assert(ocrJson.metadata?.source_type === "png", `source_type OCR esperado 'png', recebido '${ocrJson.metadata?.source_type}'`);
+      await page.waitForFunction(
+        () => {
+          const ta = document.querySelector("#conteudo-principal textarea");
+          return Boolean(ta instanceof HTMLTextAreaElement && ta.value.trim().length >= 50);
+        },
+        null,
+        { timeout: 10_000 }
+      );
+      const extracted = await textarea1.inputValue();
+      assert(
+        /fotoss|cloroplastos|quest/i.test(extracted),
+        `Texto extraído por OCR não corresponde ao esperado: ${extracted.slice(0, 120)}`
+      );
+      coverage.ocr_image_upload = "passed";
+      console.log(`[4/7] Multimodal OCR (atividade_ocr.png -> ${extracted.length} chars em ${timings.multimodal_ocr_s}s) OK.`);
+      // Limpa o formulário para iniciar o fluxo cronometrado RNF-10 com o texto padrão (com PII)
+      await page.getByRole("button", { name: /^Limpar$/i }).click();
+    } else if (ocrResp.status() === 503 && !REQUIRE_MULTIMODAL) {
+      coverage.ocr_image_upload = "skipped_local_tesseract_missing";
+      console.warn(
+        `[4/7] [aviso] Tesseract local ausente (HTTP 503); validação de contrato multipart da imagem concluída. Em CI (REQUIRE_MULTIMODAL=1) OCR é obrigatório.`
+      );
+      const btnLimpar = page.getByRole("button", { name: /^Limpar$/i });
+      if ((await btnLimpar.count()) > 0) {
+        await btnLimpar.click();
+      }
+    } else {
+      const bodyTxt = await ocrResp.text().catch(() => "");
+      throw new Error(`Upload OCR falhou com HTTP ${ocrResp.status()}: ${bodyTxt}`);
+    }
+
+    // 5. Fluxo completo Etapas 1 -> 2 -> 3 -> 4 -> 5 com cronometragem RNF-10 (< 3 min)
+    // Etapa 1 (cronometrada): texto com PII real e 2 questões
+    const tEtapa1Start = Date.now();
     await textarea1.fill(
       "Escola Municipal Cecília Meireles\n" +
         "Aluno: Gabriel Silva de Oliveira\n" +
@@ -172,24 +268,146 @@ async function main() {
       await btnAvancar2.click();
     }
     await page.waitForURL("**/etapa-2", { timeout: 15_000 });
-    console.log("[4/5] Etapa 1 (PII Scrubber real) -> Etapa 2 OK.");
+    timings.etapa_1_s = roundSec(Date.now() - tEtapa1Start);
+    console.log(`[5/7] Etapa 1 (PII Scrubber real) -> Etapa 2 OK (${timings.etapa_1_s}s).`);
 
-    // Etapa 2: selecionar a primeira característica funcional e avançar
+    // Etapa 2: Multimodal 2 (Áudio Whisper real) + Perfil Pedagógico Portátil (Exportar JSON/PDF + Reimportar)
     const firstCheckbox = page.locator('[role="checkbox"]').first();
     await firstCheckbox.waitFor({ state: "visible", timeout: 10_000 });
     await runAxeWithContrast(page, "etapa-2", { strictContrast: true });
-    await firstCheckbox.click();
+
+    // 5a. Multimodal Áudio (Observação por Voz — Faster-Whisper real + confirmação HITL)
+    assert(fs.existsSync(AUDIO_FIXTURE), `Fixture de áudio ausente: ${AUDIO_FIXTURE}`);
+    const audioInput = page.locator('input[type="file"][accept*="audio"]');
+    assert((await audioInput.count()) > 0, "Input de áudio da Observação por Voz não encontrado na Etapa 2");
+
+    const tAudioStart = Date.now();
+    const [audioResp] = await Promise.all([
+      page.waitForResponse(
+        (resp) => resp.url().includes("/api/v1/audio/transcribe") && resp.request().method() === "POST",
+        { timeout: 60_000 }
+      ),
+      audioInput.setInputFiles(AUDIO_FIXTURE),
+    ]);
+    assert(
+      audioResp.status() === 200,
+      `POST /api/v1/audio/transcribe retornou HTTP ${audioResp.status()}: ${await audioResp.text().catch(() => "")}`
+    );
+    const audioJson = await audioResp.json();
+    assert(
+      typeof audioJson.transcricao === "string" && audioJson.transcricao.trim().length > 10,
+      `Transcrição de áudio vazia ou muito curta: ${JSON.stringify(audioJson)}`
+    );
+    assert(
+      Array.isArray(audioJson.sugestoes) && audioJson.sugestoes.length >= 1,
+      `Nenhuma característica sugerida pelo áudio: ${JSON.stringify(audioJson)}`
+    );
+
+    await page.getByRole("heading", { name: /O que a Íris entendeu/i }).waitFor({ state: "visible", timeout: 10_000 });
+    const btnConfirmarVoz = page.getByRole("button", { name: /Confirmar \d+ sugestão/i });
+    await btnConfirmarVoz.waitFor({ state: "visible", timeout: 10_000 });
+    await btnConfirmarVoz.click();
+
+    await page.waitForFunction(
+      () => document.querySelectorAll('[role="checkbox"][aria-checked="true"]').length >= 1,
+      null,
+      { timeout: 10_000 }
+    );
+    timings.multimodal_audio_s = roundSec(Date.now() - tAudioStart);
+    coverage.audio_voice_transcription = "passed";
+    console.log(
+      `[5/7] Multimodal Áudio (Whisper -> ${audioJson.sugestoes.length} sugestão(ões) HITL em ${timings.multimodal_audio_s}s) OK.`
+    );
+
+    // 5b. Perfil Pedagógico Portátil: Exportação (.json + .pdf) na Etapa 2 e Reimportação na Etapa 1
+    const tPerfilStart = Date.now();
+    await page.getByRole("button", { name: /Salvar perfil/i }).click();
+    const btnBaixarJson = page.getByRole("button", { name: /Baixar para reutilizar/i });
+    await btnBaixarJson.waitFor({ state: "visible", timeout: 10_000 });
+
+    const [jsonDownload] = await Promise.all([
+      page.waitForEvent("download", { timeout: 15_000 }),
+      btnBaixarJson.click(),
+    ]);
+    const exportedJsonPath = path.join(ARTIFACTS_DIR, "perfil-portatil-e2e.json");
+    await jsonDownload.saveAs(exportedJsonPath);
+    const exportedProfile = JSON.parse(fs.readFileSync(exportedJsonPath, "utf8"));
+    assert(
+      typeof exportedProfile.codigo_anonimo === "string" && exportedProfile.codigo_anonimo.startsWith("aluno-"),
+      `Código anônimo inválido no perfil exportado: ${exportedProfile.codigo_anonimo}`
+    );
+    assert(
+      Array.isArray(exportedProfile.caracteristicas_selecionadas) &&
+        exportedProfile.caracteristicas_selecionadas.length >= 1,
+      "Perfil exportado deve conter ao menos 1 característica funcional"
+    );
+
+    // Exportação PDF (PDI) via backend real
+    const btnBaixarPdfPerfil = page.getByRole("button", { name: /Baixar PDF \(PDI\)/i });
+    const [pdfResp, pdfDownload] = await Promise.all([
+      page.waitForResponse(
+        (resp) => resp.url().includes("/api/v1/perfil/exportar") && resp.request().method() === "POST",
+        { timeout: 20_000 }
+      ),
+      page.waitForEvent("download", { timeout: 20_000 }),
+      btnBaixarPdfPerfil.click(),
+    ]);
+    assert(pdfResp.status() === 200, `POST /api/v1/perfil/exportar retornou HTTP ${pdfResp.status()}`);
+    const exportedPdfPath = path.join(ARTIFACTS_DIR, "perfil-portatil-e2e.pdf");
+    await pdfDownload.saveAs(exportedPdfPath);
+    const pdfMagic = fs.readFileSync(exportedPdfPath).subarray(0, 4).toString("ascii");
+    assert(pdfMagic === "%PDF", `PDF do perfil portátil inválido (header: ${pdfMagic})`);
+    coverage.portable_profile_pdf_export = "passed";
+
+    // Reimportação do .json na Etapa 1 -> restauração automática na Etapa 2
+    await page.goto(`${FRONTEND_URL}/etapa-1`, { waitUntil: "networkidle" });
+    const perfilInput = page.locator('input[type="file"][accept*=".json"]');
+    assert((await perfilInput.count()) > 0, "Input de importação de perfil .json não encontrado na Etapa 1");
+    await perfilInput.setInputFiles(exportedJsonPath);
+    await page.getByTestId("previa-importacao").waitFor({ state: "visible", timeout: 10_000 });
+    await page.getByRole("button", { name: /Aplicar ao fluxo/i }).click();
+    await page.getByTestId("perfil-aplicado").waitFor({ state: "visible", timeout: 10_000 });
+
+    await page.getByRole("button", { name: /Avançar para Etapa 2/i }).click();
+    await page.waitForURL("**/etapa-2", { timeout: 15_000 });
+    await page.waitForFunction(
+      (expectedCount) => document.querySelectorAll('[role="checkbox"][aria-checked="true"]').length >= expectedCount,
+      exportedProfile.caracteristicas_selecionadas.length,
+      { timeout: 15_000 }
+    );
+    timings.perfil_portatil_roundtrip_s = roundSec(Date.now() - tPerfilStart);
+    coverage.portable_profile_export_import = "passed";
+    console.log(
+      `[5/7] Perfil Portátil (.json + .pdf + reimportação ${exportedProfile.codigo_anonimo} em ${timings.perfil_portatil_roundtrip_s}s) OK.`
+    );
+
+    // 5c. Etapa 2 -> Etapa 3 (cronometrada)
+    const tEtapa2Start = Date.now();
     await page.getByRole("button", { name: /Confirmar e Ir para Etapa 3/i }).first().click();
     await page.waitForURL("**/etapa-3", { timeout: 15_000 });
+    timings.etapa_2_s = roundSec(Date.now() - tEtapa2Start);
 
-    // Etapa 3: calibrar andaime e avançar
+    // Etapa 3 (cronometrada): calibrar andaime e avançar
+    const tEtapa3Start = Date.now();
     const btnEtapa3 = page.getByRole("button", { name: /Confirmar nível e travas/i });
     await btnEtapa3.waitFor({ state: "visible", timeout: 10_000 });
+    await page.waitForFunction(
+      () => {
+        const b = Array.from(document.querySelectorAll("button")).find((el) =>
+          /Confirmar nível e travas/i.test(el.textContent || "")
+        );
+        return Boolean(b && !b.disabled);
+      },
+      null,
+      { timeout: 15_000 }
+    );
     await runAxeWithContrast(page, "etapa-3", { strictContrast: true });
     await btnEtapa3.click();
     await page.waitForURL("**/etapa-4", { timeout: 15_000 });
+    timings.etapa_3_s = roundSec(Date.now() - tEtapa3Start);
 
-    // Etapa 4: executar multiagentes em modo extractive (determinístico) e avançar
+    // Etapa 4 (cronometrada): executar multiagentes em modo extractive (determinístico) e avançar
+    const tEtapa4Start = Date.now();
     const btnExecutar = page.getByRole("button", { name: /Executar Sistema Multiagentes/i });
     await btnExecutar.waitFor({ state: "visible", timeout: 10_000 });
     await page.waitForFunction(
@@ -209,8 +427,10 @@ async function main() {
     await btnParaEtapa5.waitFor({ state: "visible", timeout: 25_000 });
     await btnParaEtapa5.click();
     await page.waitForURL("**/etapa-5", { timeout: 15_000 });
+    timings.etapa_4_s = roundSec(Date.now() - tEtapa4Start);
 
-    // Etapa 5: verificar trava HITL real antes e depois da homologação + auditoria WCAG 2.1 AA
+    // Etapa 5 (cronometrada): verificar trava HITL real antes e depois da homologação + auditoria WCAG 2.1 AA
+    const tEtapa5Start = Date.now();
     const btnExportarPdf = page.getByRole("button", { name: /Exportar PDF/i });
     await btnExportarPdf.waitFor({ state: "visible", timeout: 15_000 });
     await runAxeWithContrast(page, "etapa-5", { strictContrast: true });
@@ -233,9 +453,27 @@ async function main() {
     await page.getByRole("button", { name: /Revisão confirmada/i }).waitFor({ state: "visible", timeout: 10_000 });
     assert(await btnExportarPdf.isEnabled(), "Exportar PDF deve habilitar após confirmar revisão final");
     await runAxeWithContrast(page, "etapa-5-homologada", { strictContrast: true });
-    console.log("[4/5] Etapas 2 -> 3 -> 4 -> 5 (HITL real) OK.");
+    timings.etapa_5_s = roundSec(Date.now() - tEtapa5Start);
 
-    // 5. Persistência real no Histórico + Exclusão LGPD (quando authEnabled) + auditoria WCAG em /historico
+    timings.parametrizacao_etapas_1_a_3_s = roundSec(
+      (timings.etapa_1_s + timings.etapa_2_s + timings.etapa_3_s) * 1000
+    );
+    timings.fluxo_completo_etapas_1_a_5_s = roundSec(
+      (timings.etapa_1_s + timings.etapa_2_s + timings.etapa_3_s + timings.etapa_4_s + timings.etapa_5_s) * 1000
+    );
+    assert(
+      timings.parametrizacao_etapas_1_a_3_s < 180,
+      `RNF-10 violado: parametrização Etapas 1–3 levou ${timings.parametrizacao_etapas_1_a_3_s}s (>= 180s)`
+    );
+    assert(
+      timings.fluxo_completo_etapas_1_a_5_s < 180,
+      `RNF-10 violado: fluxo completo Etapas 1–5 levou ${timings.fluxo_completo_etapas_1_a_5_s}s (>= 180s)`
+    );
+    console.log(
+      `[5/7] Etapas 2 -> 3 -> 4 -> 5 (HITL real) OK | RNF-10: Etapas 1–3 = ${timings.parametrizacao_etapas_1_a_3_s}s, Etapas 1–5 = ${timings.fluxo_completo_etapas_1_a_5_s}s (< 180s).`
+    );
+
+    // 6. Persistência real no Histórico + Exclusão LGPD (quando authEnabled) + auditoria WCAG em /historico
     if (authEnabled) {
       const btnSalvarHist = page.getByRole("button", { name: /Salvar no Meu Histórico/i });
       await btnSalvarHist.click();
@@ -263,16 +501,44 @@ async function main() {
       await page.getByRole("button", { name: /Excluir minha conta e histórico/i }).click();
       await page.getByRole("button", { name: /Confirmar exclusão da conta/i }).click();
       await page.waitForURL(`${FRONTEND_URL}/`, { timeout: 15_000 });
-      console.log("[5/5] Histórico no Postgres real + reabertura ?historyId + atualização homologada + exclusão LGPD OK.");
+      console.log("[6/7] Histórico no Postgres real + reabertura ?historyId + atualização homologada + exclusão LGPD OK.");
     } else {
       await page.goto(`${FRONTEND_URL}/historico`, { waitUntil: "networkidle" });
       await page.locator("#conteudo-principal h1").waitFor({ state: "visible", timeout: 10_000 });
       await runAxeWithContrast(page, "historico-convidado", { strictContrast: true });
-      console.log("[5/5] Histórico docente em modo convidado auditado com WCAG 2.1 AA.");
+      console.log("[6/7] Histórico docente em modo convidado auditado com WCAG 2.1 AA.");
     }
 
     assert(pageErrors.length === 0, `Erros de runtime no navegador: ${pageErrors.join(" | ")}`);
     assert(serverErrors.length === 0, `Respostas HTTP >= 500 observadas: ${serverErrors.join(" | ")}`);
+
+    // 7. Registro da telemetria automatizada RNF-10 (< 3 min)
+    const usabilityReport = {
+      generatedAt: new Date().toISOString(),
+      requirement: "RNF-10",
+      threshold_seconds: 180,
+      measurement_type: "automated_e2e_baseline",
+      environment: {
+        frontendUrl: FRONTEND_URL,
+        backendUrl: BACKEND_URL,
+        ci: process.env.CI === "true",
+        authEnabled,
+        sttModel: process.env.IRIS_STT_MODEL || "small",
+        ragBackend: health.rag_backend,
+      },
+      passed:
+        timings.parametrizacao_etapas_1_a_3_s < 180 && timings.fluxo_completo_etapas_1_a_5_s < 180,
+      timings_seconds: timings,
+      coverage,
+    };
+
+    const artifactUsabilityPath = path.join(ARTIFACTS_DIR, "usabilidade-rnf10.json");
+    fs.writeFileSync(artifactUsabilityPath, JSON.stringify(usabilityReport, null, 2), "utf8");
+    if (USABILITY_REPORT_PATH) {
+      fs.mkdirSync(path.dirname(USABILITY_REPORT_PATH), { recursive: true });
+      fs.writeFileSync(USABILITY_REPORT_PATH, JSON.stringify(usabilityReport, null, 2), "utf8");
+    }
+    console.log(`[7/7] Telemetria RNF-10 salva em: ${artifactUsabilityPath}`);
     console.log("E2E REAL CONCLUÍDO COM SUCESSO!");
   } catch (err) {
     try {
