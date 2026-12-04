@@ -189,10 +189,6 @@ export async function fetchAgentsPrivacyStatus(): Promise<AgentsPrivacyStatus | 
   }
 }
 
-/**
- * Fontes que a diretiva do Estrategista cita de fato, na ordem dos rótulos (T1, T2, ...).
- * A busca devolve mais trechos do que a diretiva usa; só os citados sustentam o que foi escrito.
- */
 /** Busca por sentido (vetores no pgvector com reordenação): a preferida quando a API informa que ela existe. */
 export const METODO_BUSCA_POR_SENTIDO = "qwen3+rerank50";
 /** Busca por palavra, em memória: funciona em qualquer instalação e é a reserva. */
@@ -223,6 +219,10 @@ export async function fetchMetodoDeBusca(): Promise<string> {
   }
 }
 
+/**
+ * Fontes que a diretiva do Estrategista cita de fato, na ordem dos rótulos (T1, T2, ...).
+ * A busca devolve mais trechos do que a diretiva usa; só os citados sustentam o que foi escrito.
+ */
 export function fontesCitadas(est: StrategistTrace): StrategistTrace["fontes"] {
   const citados = new Set(est.intervencoes.flatMap((i) => i.citacoes));
   return est.fontes.filter((f) => citados.has(f.rotulo));
