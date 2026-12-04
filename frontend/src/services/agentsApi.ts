@@ -193,6 +193,36 @@ export async function fetchAgentsPrivacyStatus(): Promise<AgentsPrivacyStatus | 
  * Fontes que a diretiva do Estrategista cita de fato, na ordem dos rótulos (T1, T2, ...).
  * A busca devolve mais trechos do que a diretiva usa; só os citados sustentam o que foi escrito.
  */
+/** Busca por sentido (vetores no pgvector com reordenação): a preferida quando a API informa que ela existe. */
+export const METODO_BUSCA_POR_SENTIDO = "qwen3+rerank50";
+/** Busca por palavra, em memória: funciona em qualquer instalação e é a reserva. */
+export const METODO_BUSCA_POR_PALAVRA = "bm25";
+
+/**
+ * Método de busca que a Etapa 4 deve pedir ao RAG (#86).
+ *
+ * Pergunta à API quais buscas estão disponíveis (`available_search_methods` em `GET /api/v1/health`) e escolhe a
+ * busca por sentido quando ela está na lista. Sem ela, sem resposta ou com resposta fora do formato, fica a busca
+ * por palavra, que era o valor fixo até aqui. A instalação por contêiner sem o grupo `rag` continua em `bm25`.
+ */
+export async function fetchMetodoDeBusca(): Promise<string> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/health`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!response.ok) return METODO_BUSCA_POR_PALAVRA;
+    const data = (await response.json().catch(() => null)) as { available_search_methods?: unknown } | null;
+    const disponiveis = data?.available_search_methods;
+    return Array.isArray(disponiveis) && disponiveis.includes(METODO_BUSCA_POR_SENTIDO)
+      ? METODO_BUSCA_POR_SENTIDO
+      : METODO_BUSCA_POR_PALAVRA;
+  } catch {
+    return METODO_BUSCA_POR_PALAVRA;
+  }
+}
+
 export function fontesCitadas(est: StrategistTrace): StrategistTrace["fontes"] {
   const citados = new Set(est.intervencoes.flatMap((i) => i.citacoes));
   return est.fontes.filter((f) => citados.has(f.rotulo));
