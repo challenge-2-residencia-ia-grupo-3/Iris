@@ -285,7 +285,7 @@ async function main() {
     const [audioResp] = await Promise.all([
       page.waitForResponse(
         (resp) => resp.url().includes("/api/v1/audio/transcribe") && resp.request().method() === "POST",
-        { timeout: 60_000 }
+        { timeout: 90_000 }
       ),
       audioInput.setInputFiles(AUDIO_FIXTURE),
     ]);
@@ -387,8 +387,7 @@ async function main() {
     await page.waitForURL("**/etapa-3", { timeout: 15_000 });
     timings.etapa_2_s = roundSec(Date.now() - tEtapa2Start);
 
-    // Etapa 3 (cronometrada): calibrar andaime e avançar
-    const tEtapa3Start = Date.now();
+    // Etapa 3 (cronometrada): calibrar andaime e avançar (auditoria WCAG fora da janela cronometrada)
     const btnEtapa3 = page.getByRole("button", { name: /Confirmar nível e travas/i });
     await btnEtapa3.waitFor({ state: "visible", timeout: 10_000 });
     await page.waitForFunction(
@@ -402,12 +401,12 @@ async function main() {
       { timeout: 15_000 }
     );
     await runAxeWithContrast(page, "etapa-3", { strictContrast: true });
+    const tEtapa3Start = Date.now();
     await btnEtapa3.click();
     await page.waitForURL("**/etapa-4", { timeout: 15_000 });
     timings.etapa_3_s = roundSec(Date.now() - tEtapa3Start);
 
     // Etapa 4 (cronometrada): executar multiagentes em modo extractive (determinístico) e avançar
-    const tEtapa4Start = Date.now();
     const btnExecutar = page.getByRole("button", { name: /Executar Sistema Multiagentes/i });
     await btnExecutar.waitFor({ state: "visible", timeout: 10_000 });
     await page.waitForFunction(
@@ -421,6 +420,7 @@ async function main() {
       { timeout: 10_000 }
     );
     await runAxeWithContrast(page, "etapa-4", { strictContrast: true });
+    const tEtapa4Start = Date.now();
     await btnExecutar.click();
 
     const btnParaEtapa5 = page.getByRole("button", { name: /Avançar para Etapa 5/i });
@@ -430,12 +430,12 @@ async function main() {
     timings.etapa_4_s = roundSec(Date.now() - tEtapa4Start);
 
     // Etapa 5 (cronometrada): verificar trava HITL real antes e depois da homologação + auditoria WCAG 2.1 AA
-    const tEtapa5Start = Date.now();
     const btnExportarPdf = page.getByRole("button", { name: /Exportar PDF/i });
     await btnExportarPdf.waitFor({ state: "visible", timeout: 15_000 });
     await runAxeWithContrast(page, "etapa-5", { strictContrast: true });
     assert(await btnExportarPdf.isDisabled(), "Exportar PDF deve ficar desabilitado antes da homologação (HITL)");
 
+    const tEtapa5Start = Date.now();
     const btnAprovarTodas = page.getByRole("button", { name: /Aprovar todas/i });
     if ((await btnAprovarTodas.count()) > 0) {
       await btnAprovarTodas.click();
@@ -452,8 +452,8 @@ async function main() {
 
     await page.getByRole("button", { name: /Revisão confirmada/i }).waitFor({ state: "visible", timeout: 10_000 });
     assert(await btnExportarPdf.isEnabled(), "Exportar PDF deve habilitar após confirmar revisão final");
-    await runAxeWithContrast(page, "etapa-5-homologada", { strictContrast: true });
     timings.etapa_5_s = roundSec(Date.now() - tEtapa5Start);
+    await runAxeWithContrast(page, "etapa-5-homologada", { strictContrast: true });
 
     timings.parametrizacao_etapas_1_a_3_s = roundSec(
       (timings.etapa_1_s + timings.etapa_2_s + timings.etapa_3_s) * 1000

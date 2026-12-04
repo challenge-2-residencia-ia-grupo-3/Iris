@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T17:48:38.552Z",
+  "generatedAt": "2026-12-04T12:26:34.552Z",
   "requirement": "RNF-10",
   "threshold_seconds": 180,
   "measurement_type": "automated_e2e_baseline",
@@ -13,16 +13,16 @@
   },
   "passed": true,
   "timings_seconds": {
-    "etapa_1_s": 0.35,
-    "etapa_2_s": 0.32,
-    "etapa_3_s": 1.33,
-    "parametrizacao_etapas_1_a_3_s": 2,
-    "etapa_4_s": 7.28,
-    "etapa_5_s": 3.3,
-    "fluxo_completo_etapas_1_a_5_s": 12.58,
-    "multimodal_ocr_s": 0.4,
-    "multimodal_audio_s": 3.61,
-    "perfil_portatil_roundtrip_s": 5.88
+    "etapa_1_s": 0.13,
+    "etapa_2_s": 0.05,
+    "etapa_3_s": 0.03,
+    "parametrizacao_etapas_1_a_3_s": 0.21,
+    "etapa_4_s": 0.83,
+    "etapa_5_s": 0.91,
+    "fluxo_completo_etapas_1_a_5_s": 1.95,
+    "multimodal_ocr_s": 0.03,
+    "multimodal_audio_s": 17.83,
+    "perfil_portatil_roundtrip_s": 0.86
   },
   "coverage": {
     "iris_intro_preview_404": true,
