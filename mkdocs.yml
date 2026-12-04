@@ -82,6 +82,7 @@ nav:
       - Backlog & Rastreabilidade: backlog_rastreabilidade.md
   - Métricas Finais (Semana 7): metricas_finais.md
   - Arquitetura: arquitetura.md
+  - Deploy em Nuvem (Gratuito): deploy_nuvem.md
   - Agentes:
       - Sistema Multiagentes (Semana 4): sistema_multiagentes.md
       - Como Auditamos os Agentes: auditoria_agentes.md
