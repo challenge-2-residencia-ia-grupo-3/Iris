@@ -11,7 +11,7 @@ export const STEP_TITLES: Record<IrisMacroStep, string> = {
   1: "Etapa 1 de 5 • Gestão de Insumos Pedagógicos",
   2: "Etapa 2 de 5 • Mapeamento Funcional Cirúrgico",
   3: "Etapa 3 de 5 • Calibragem de Nível de Andaime e Travas",
-  4: "Etapa 4 de 5 • Orquestração do Sistema Multiagentes",
+  4: "Etapa 4 de 5 • Geração da Adaptação Pedagógica",
   5: "Etapa 5 de 5 • Revisão Lado a Lado",
 };
 

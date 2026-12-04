@@ -189,13 +189,13 @@ async function main() {
     await btnEtapa3.click();
     await page.waitForURL("**/etapa-4", { timeout: 15_000 });
 
-    // Etapa 4: executar multiagentes em modo extractive (determinístico) e avançar
-    const btnExecutar = page.getByRole("button", { name: /Executar Sistema Multiagentes/i });
+    // Etapa 4: gerar adaptação pedagógica e avançar
+    const btnExecutar = page.getByRole("button", { name: /Gerar adaptação pedagógica|Executar Sistema Multiagentes/i });
     await btnExecutar.waitFor({ state: "visible", timeout: 10_000 });
     await page.waitForFunction(
       () => {
         const b = Array.from(document.querySelectorAll("button")).find((el) =>
-          /Executar Sistema Multiagentes/i.test(el.textContent || "")
+          /Gerar adaptação pedagógica|Executar Sistema Multiagentes/i.test(el.textContent || "")
         );
         return Boolean(b && !b.disabled);
       },
