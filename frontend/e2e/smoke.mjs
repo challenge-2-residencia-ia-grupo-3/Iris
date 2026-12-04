@@ -526,8 +526,10 @@ async function main() {
         sttModel: process.env.IRIS_STT_MODEL || "small",
         ragBackend: health.rag_backend,
       },
-      passed:
+      baseline_ok:
         timings.parametrizacao_etapas_1_a_3_s < 180 && timings.fluxo_completo_etapas_1_a_5_s < 180,
+      passed: null,
+      human_pilot_status: "pending",
       timings_seconds: timings,
       coverage,
     };

@@ -15,15 +15,15 @@ Por rigor metodológico, este relatório **separa explicitamente** a **medição
 - **Critério de cronometragem:** as auditorias automatizadas WCAG 2.1 AA (`axe-core`) rodam no mesmo script E2E, porém **fora** das janelas cronometradas das Etapas 1–5, medindo estritamente a resposta da interface e do backend.
 - **Meta RNF-10:** `< 180 s` (3 minutos).
 
-| Etapa / Fluxo Medido | Tempo (s) | Meta | Situação |
+| Etapa / Fluxo Medido | Tempo (s) | Meta RNF-10 | Situação (baseline) |
 |---|---:|---:|:---:|
 | Etapa 1 — Entrada do material + Sanitização PII + Avanço | **0,13 s** | — | OK |
 | Etapa 2 — Confirmação de barreiras funcionais → Etapa 3 | **0,05 s** | — | OK |
 | Etapa 3 — Calibração de andaime e travas → Etapa 4 | **0,03 s** | — | OK |
-| **Subtotal Parametrização (Etapas 1–3)** | **0,21 s** | **< 180 s** | **APROVADO** |
+| **Subtotal Parametrização (Etapas 1–3)** | **0,21 s** | **< 180 s** | **Baseline técnica OK** |
 | Etapa 4 — Execução Multiagentes (modo determinístico) → Etapa 5 | **0,83 s** | — | OK |
 | Etapa 5 — Revisão lado a lado + Homologação HITL | **0,91 s** | — | OK |
-| **Fluxo Completo (Etapas 1–5)** | **1,95 s** | **< 180 s** | **APROVADO** |
+| **Fluxo Completo (Etapas 1–5)** | **1,95 s** | **< 180 s** | **Baseline técnica OK** |
 
 ### Fluxos Multimodais e Portabilidade Exercitados no Mesmo E2E
 
