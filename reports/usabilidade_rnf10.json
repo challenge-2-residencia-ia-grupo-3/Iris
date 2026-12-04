@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-04T12:26:34.552Z",
+  "requirement": "RNF-10",
+  "threshold_seconds": 180,
+  "measurement_type": "automated_e2e_baseline",
+  "environment": {
+    "frontendUrl": "http://127.0.0.1:3000",
+    "backendUrl": "http://127.0.0.1:8000",
+    "ci": false,
+    "authEnabled": false,
+    "sttModel": "tiny",
+    "ragBackend": "bm25"
+  },
+  "baseline_ok": true,
+  "passed": null,
+  "human_pilot_status": "pending",
+  "timings_seconds": {
+    "etapa_1_s": 0.13,
+    "etapa_2_s": 0.05,
+    "etapa_3_s": 0.03,
+    "parametrizacao_etapas_1_a_3_s": 0.21,
+    "etapa_4_s": 0.83,
+    "etapa_5_s": 0.91,
+    "fluxo_completo_etapas_1_a_5_s": 1.95,
+    "multimodal_ocr_s": 0.03,
+    "multimodal_audio_s": 17.83,
+    "perfil_portatil_roundtrip_s": 0.86
+  },
+  "coverage": {
+    "iris_intro_preview_404": true,
+    "ocr_image_upload": "skipped_local_tesseract_missing",
+    "audio_voice_transcription": "passed",
+    "portable_profile_export_import": "passed",
+    "portable_profile_pdf_export": "passed"
+  }
+}
