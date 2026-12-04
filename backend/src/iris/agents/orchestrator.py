@@ -39,9 +39,11 @@ from iris.core.llm_client import (
     get_llm_client,
 )
 from iris.eval.escopo import ID_COMANDOS_MULTIPLOS, verificar_escopo
+from iris.parsers.prose_organizer import organize_prose_structure
 from iris.parsers.structural_decomposer import decompose_material
 from iris.schemas.adaptation import AdaptationRequest, ScopeReport
 from iris.schemas.curriculum import CurriculumInvariants, ExtractionResult
+from iris.schemas.materials import ProseStructure, StructuralNode
 from iris.schemas.strategy import StrategyRequest, StrategyResult
 from iris.security.operational_logger import (
     categorizar_violacoes_escopo,
@@ -56,6 +58,9 @@ PROVEDORES_SEM_MODELO = frozenset({"extractive", "mock", "offline"})
 PROVEDORES_ACEITOS = frozenset(
     {"auto", "extractive", "mock", "offline", "ollama", "groq", "anthropic", "claude", "sonnet"}
 )
+MODOS_CONTEUDO_ACEITOS = frozenset({"auto", "questions", "prose"})
+PROSE_BLOCK_MAX_CHARS = 4_000
+MIN_ADAPTATION_CHARS = 15
 _CONCEITO_GENERICO = "conteudo_curricular"
 
 AVISO_DOCENTE_EXTERNO = (
@@ -104,7 +109,7 @@ class AuditAttemptTrace(BaseModel):
 
 
 class QuestionMultiAgentTrace(BaseModel):
-    """Rastreamento completo da colaboração dos 4 agentes em uma questão."""
+    """Rastreamento completo da colaboração dos 4 agentes em uma questão ou bloco de texto corrido."""
 
     id: str
     numero_original: str
@@ -119,6 +124,8 @@ class QuestionMultiAgentTrace(BaseModel):
     adaptacao_aplicada: bool
     aprovado_final: bool
     requer_revisao_humana: bool
+    tipo_unidade: str = "questao"
+    rotulo_unidade: Optional[str] = None
     extrator: ExtractionResult
     estrategista: StrategyResult
     tentativas: list[AuditAttemptTrace] = Field(default_factory=list)
@@ -130,6 +137,10 @@ class MultiAgentMaterialRequest(BaseModel):
 
     text: str = Field(..., min_length=15, description="Texto integral ou questão a adaptar.")
     titulo: Optional[str] = Field(default=None, description="Título opcional da atividade.")
+    content_mode: str = Field(
+        default="auto",
+        description="Modo estrutural do material ('auto', 'questions', 'prose').",
+    )
     selected_ids: list[str] = Field(
         default_factory=lambda: [ID_COMANDOS_MULTIPLOS],
         min_length=1,
@@ -158,6 +169,20 @@ class MultiAgentMaterialRequest(BaseModel):
         default=False,
         description="Demonstração controlada: injeta falha curricular na 1ª tentativa para exibir o Auditor corrigindo o Adaptador na 2ª.",
     )
+
+    @field_validator("content_mode", mode="before")
+    @classmethod
+    def _validar_content_mode(cls, valor: Any) -> str:
+        if valor is None:
+            return "auto"
+        norm = str(valor).strip().lower()
+        if not norm:
+            return "auto"
+        if norm not in MODOS_CONTEUDO_ACEITOS:
+            raise ValueError(
+                f"Modo de conteúdo inválido: {valor!r}. Valores aceitos: auto, questions, prose."
+            )
+        return norm
 
     @field_validator("selected_ids")
     @classmethod
@@ -196,10 +221,12 @@ class MultiAgentMaterialRequest(BaseModel):
 
 
 class MultiAgentMaterialResponse(BaseModel):
-    """Resposta consolidada do pipeline multiagentes (telemetria, trace por questão e payload Etapa 5)."""
+    """Resposta consolidada do pipeline multiagentes (telemetria, trace por questão/bloco e payload Etapa 5)."""
 
     status: str = "success"
     titulo: str
+    content_mode: str = "questions"
+    prose_structure: Optional[dict[str, Any]] = None
     provider: str
     model: str
     provedores_por_agente: dict[str, str] = Field(
@@ -446,14 +473,216 @@ def _escolher_caracteristica_principal(selected_ids: list[str]) -> str:
     return selected_ids[0]
 
 
-def _extrair_titulo_padrao(titulo_solicitado: Optional[str], header: Optional[str]) -> str:
+def _extrair_titulo_padrao(
+    titulo_solicitado: Optional[str],
+    header: Optional[str],
+    prose_title: Optional[str] = None,
+) -> str:
     if titulo_solicitado and titulo_solicitado.strip():
         return titulo_solicitado.strip()[:120]
+    if prose_title and prose_title.strip():
+        return prose_title.strip()[:120]
     if header and header.strip():
         primeira_linha = next((ln.strip() for ln in header.splitlines() if ln.strip()), "")
         if primeira_linha:
             return primeira_linha[:120]
     return "Atividade Pedagógica Adaptada"
+
+
+def _texto_no_prosa(node: StructuralNode) -> str:
+    """Extrai o texto preservado de um nó estrutural sem perder quebras nem marcadores."""
+    if node.element_type == "paragraph" and node.metadata and node.metadata.get("raw_text"):
+        return str(node.metadata["raw_text"]).strip()
+    return (node.content or "").strip()
+
+
+def _coletar_partes_no(node: StructuralNode) -> list[str]:
+    """Serializa um nó e seus descendentes em ordem de ocorrência sem duplicar itens de lista."""
+    partes: list[str] = []
+    texto = _texto_no_prosa(node)
+    if texto:
+        partes.append(texto)
+    # Em `prose_organizer.py`, o nó `list` já carrega todas as linhas dos seus `list_item` em `content`.
+    if node.element_type == "list":
+        return partes
+    for filho in node.children or []:
+        partes.extend(_coletar_partes_no(filho))
+    return partes
+
+
+def _fatiar_texto_longo(texto: str, max_chars: int = PROSE_BLOCK_MAX_CHARS) -> list[str]:
+    """Divide um bloco longo respeitando limites de parágrafo/linha/palavra sem perder conteúdo (Zero-Loss)."""
+    limpo = texto.strip()
+    if not limpo:
+        return []
+    if len(limpo) <= max_chars:
+        return [limpo]
+
+    paragrafos = [p.strip() for p in re.split(r"\n\s*\n", limpo) if p.strip()]
+    blocos: list[str] = []
+    atual = ""
+
+    def _adicionar_fragmento(frag: str) -> None:
+        nonlocal atual
+        if len(frag) <= max_chars:
+            if not atual:
+                atual = frag
+            elif len(atual) + 2 + len(frag) <= max_chars:
+                atual = f"{atual}\n\n{frag}"
+            else:
+                blocos.append(atual)
+                atual = frag
+            return
+
+        if atual:
+            blocos.append(atual)
+            atual = ""
+
+        # Parágrafo único acima do teto: divide por sentenças ou palavras
+        palavras = frag.split()
+        pedaco = ""
+        for palavra in palavras:
+            candidato = f"{pedaco} {palavra}".strip() if pedaco else palavra
+            if len(candidato) <= max_chars:
+                pedaco = candidato
+            else:
+                if pedaco:
+                    blocos.append(pedaco)
+                # Palavra gigante isolada (caso extremo)
+                while len(palavra) > max_chars:
+                    blocos.append(palavra[:max_chars])
+                    palavra = palavra[max_chars:]
+                pedaco = palavra
+        if pedaco:
+            atual = pedaco
+
+    for p in paragrafos:
+        _adicionar_fragmento(p)
+    if atual:
+        blocos.append(atual)
+
+    # Evita fatia final abaixo do mínimo de 15 caracteres exigido por AdaptationRequest.
+    # Como len(blocos[-1]) <= max_chars e len(cauda) < 15, o bloco mesclado fica em no máximo max_chars + 16.
+    if len(blocos) >= 2 and len(blocos[-1]) < MIN_ADAPTATION_CHARS:
+        cauda = blocos.pop()
+        blocos[-1] = f"{blocos[-1]}\n\n{cauda}"
+
+    return blocos
+
+
+def _segmentar_prose_structure(
+    prose: Optional[ProseStructure],
+    texto_fallback: str,
+    max_chars: int = PROSE_BLOCK_MAX_CHARS,
+) -> list[tuple[str, str, str, Optional[str], str, str]]:
+    """Converte `ProseStructure` em blocos adaptáveis preservando ordem, hierarquia e limite de sessão.
+
+    Retorna tuplas ``(id, numero_original, texto_bloco, contexto_apoio, tipo_unidade, rotulo_unidade)``.
+    """
+    blocos_brutos: list[tuple[str, str, str]] = []  # (tipo_unidade, rotulo, texto)
+
+    def _emitir_bloco(tipo: str, rotulo: str, partes: list[str]) -> None:
+        texto = "\n\n".join(p for p in partes if p and p.strip()).strip()
+        if texto:
+            blocos_brutos.append((tipo, rotulo.strip()[:90], texto))
+
+    if prose and prose.root_nodes:
+        buffer_solto: list[str] = []
+
+        def _descarregar_solto() -> None:
+            if not buffer_solto:
+                return
+            _emitir_bloco("bloco", f"Bloco {len(blocos_brutos) + 1}", list(buffer_solto))
+            buffer_solto.clear()
+
+        for root in prose.root_nodes:
+            filhos = list(root.children or [])
+            if root.element_type == "title":
+                _descarregar_solto()
+                secoes_filhas = [f for f in filhos if f.element_type in ("section", "subtitle")]
+                if secoes_filhas:
+                    titulo_txt = _texto_no_prosa(root)
+                    partes_iniciais: list[str] = []
+                    encontrou_secao = False
+                    for filho in filhos:
+                        if filho.element_type in ("section", "subtitle"):
+                            if not encontrou_secao:
+                                encontrou_secao = True
+                                if partes_iniciais:
+                                    _emitir_bloco("secao", titulo_txt or "Introdução", [titulo_txt, *partes_iniciais])
+                                    partes_iniciais = []
+                                    _emitir_bloco("secao", _texto_no_prosa(filho) or f"Seção {len(blocos_brutos) + 1}", _coletar_partes_no(filho))
+                                else:
+                                    partes_sec = _coletar_partes_no(filho)
+                                    if titulo_txt:
+                                        partes_sec = [titulo_txt, *partes_sec]
+                                    _emitir_bloco("secao", _texto_no_prosa(filho) or titulo_txt or f"Seção {len(blocos_brutos) + 1}", partes_sec)
+                            else:
+                                _emitir_bloco("secao", _texto_no_prosa(filho) or f"Seção {len(blocos_brutos) + 1}", _coletar_partes_no(filho))
+                        else:
+                            if not encontrou_secao:
+                                partes_iniciais.extend(_coletar_partes_no(filho))
+                            else:
+                                _emitir_bloco("bloco", f"Bloco {len(blocos_brutos) + 1}", _coletar_partes_no(filho))
+                else:
+                    _emitir_bloco("secao", _texto_no_prosa(root) or "Texto Principal", _coletar_partes_no(root))
+            elif root.element_type in ("section", "subtitle", "subsection"):
+                _descarregar_solto()
+                _emitir_bloco("secao", _texto_no_prosa(root) or f"Seção {len(blocos_brutos) + 1}", _coletar_partes_no(root))
+            else:
+                partes_no = _coletar_partes_no(root)
+                texto_no = "\n\n".join(partes_no)
+                if not texto_no:
+                    continue
+                if buffer_solto and sum(len(x) for x in buffer_solto) + len(texto_no) + 2 * len(buffer_solto) > max_chars:
+                    _descarregar_solto()
+                buffer_solto.append(texto_no)
+
+        _descarregar_solto()
+
+    if not blocos_brutos:
+        _emitir_bloco("bloco", "Bloco 1", [texto_fallback])
+
+    # Mescla blocos muito curtos (< MIN_ADAPTATION_CHARS) ao bloco vizinho para evitar rejeição no Adaptador
+    normalizados: list[tuple[str, str, str]] = []
+    idx_b = 0
+    while idx_b < len(blocos_brutos):
+        tipo, rotulo, texto = blocos_brutos[idx_b]
+        if len(texto) < MIN_ADAPTATION_CHARS:
+            if idx_b + 1 < len(blocos_brutos):
+                next_tipo, next_rotulo, next_texto = blocos_brutos[idx_b + 1]
+                blocos_brutos[idx_b + 1] = (next_tipo, next_rotulo or rotulo, f"{texto}\n\n{next_texto}")
+                idx_b += 1
+                continue
+            if normalizados:
+                prev_tipo, prev_rotulo, prev_texto = normalizados[-1]
+                normalizados[-1] = (prev_tipo, prev_rotulo, f"{prev_texto}\n\n{texto}")
+                idx_b += 1
+                continue
+        normalizados.append((tipo, rotulo, texto))
+        idx_b += 1
+
+    # Fatiamento seguro para respeitar MAX_ENUNCIADO na Etapa 5 (com margem para marcações de andaime)
+    unidades: list[tuple[str, str, str, Optional[str], str, str]] = []
+    contador = 1
+    for tipo, rotulo, texto in normalizados:
+        fatias = _fatiar_texto_longo(texto, max_chars=max_chars)
+        total_fatias = len(fatias)
+        for pos, fatia in enumerate(fatias, start=1):
+            rotulo_final = f"{rotulo} (parte {pos}/{total_fatias})" if total_fatias > 1 else rotulo
+            unidades.append(
+                (
+                    f"prose_{contador}",
+                    str(contador),
+                    fatia,
+                    None,
+                    tipo,
+                    rotulo_final or f"Bloco {contador}",
+                )
+            )
+            contador += 1
+
+    return unidades
 
 
 class MultiAgentOrchestrator:
@@ -541,31 +770,65 @@ class MultiAgentOrchestrator:
                         pii_substituicoes += n_sub
                         invariantes_etapa3_sanitizadas[chave_str] = s_limpa.strip()
 
-            # 2. Decomposição estrutural determinística do material em questões e textos de apoio
-            estrutura = decompose_material(texto_limpo)
-            ctx_por_id = {cb.id: cb for cb in estrutura.context_blocks}
+            # 2. Decomposição estrutural determinística do material (questões numeradas ou texto corrido)
             id_carac_principal = _escolher_caracteristica_principal(req.selected_ids)
-            titulo_final = _extrair_titulo_padrao(req.titulo, estrutura.header)
+            prose_struct: Optional[ProseStructure] = None
+            modo_efetivo = "questions"
+            itens_questoes: list[tuple[str, str, str, Optional[str], str, Optional[str]]] = []
 
-            itens_questoes: list[tuple[str, str, str, Optional[str]]] = []
-            if estrutura.questions:
-                for idx, q in enumerate(estrutura.questions, start=1):
-                    contextos = [
-                        ctx_por_id[cid].text
-                        for cid in (q.context_refs or [])
-                        if cid in ctx_por_id and ctx_por_id[cid].text.strip()
-                    ]
-                    ctx_apoio = "\n\n".join(contextos) if contextos else None
-                    enunciado_q = _montar_texto_questao(
-                        statement=q.statement,
-                        options=list(q.options or []),
-                        raw_text=q.raw_text,
-                        original_number=q.original_number,
-                        contexto_apoio=ctx_apoio,
-                    )
-                    itens_questoes.append((q.id or f"q_{idx}", q.original_number or str(idx), enunciado_q, ctx_apoio))
+            if req.content_mode == "prose":
+                prose_struct = organize_prose_structure(texto_limpo)
+                modo_efetivo = "prose"
+                titulo_final = _extrair_titulo_padrao(req.titulo, None, prose_title=prose_struct.title)
+                itens_questoes = _segmentar_prose_structure(prose_struct, texto_limpo)
             else:
-                itens_questoes.append(("q_1", "1", texto_limpo, None))
+                estrutura = decompose_material(texto_limpo)
+                ctx_por_id = {cb.id: cb for cb in estrutura.context_blocks}
+                usar_prosa = (
+                    req.content_mode == "auto"
+                    and not estrutura.questions
+                    and estrutura.prose_structure is not None
+                    and bool(estrutura.prose_structure.root_nodes)
+                )
+
+                if usar_prosa:
+                    prose_struct = estrutura.prose_structure
+                    modo_efetivo = "prose"
+                    titulo_final = _extrair_titulo_padrao(
+                        req.titulo,
+                        estrutura.header,
+                        prose_title=prose_struct.title if prose_struct else None,
+                    )
+                    itens_questoes = _segmentar_prose_structure(prose_struct, texto_limpo)
+                else:
+                    titulo_final = _extrair_titulo_padrao(req.titulo, estrutura.header)
+                    if estrutura.questions:
+                        for idx, q in enumerate(estrutura.questions, start=1):
+                            contextos = [
+                                ctx_por_id[cid].text
+                                for cid in (q.context_refs or [])
+                                if cid in ctx_por_id and ctx_por_id[cid].text.strip()
+                            ]
+                            ctx_apoio = "\n\n".join(contextos) if contextos else None
+                            enunciado_q = _montar_texto_questao(
+                                statement=q.statement,
+                                options=list(q.options or []),
+                                raw_text=q.raw_text,
+                                original_number=q.original_number,
+                                contexto_apoio=ctx_apoio,
+                            )
+                            itens_questoes.append(
+                                (
+                                    q.id or f"q_{idx}",
+                                    q.original_number or str(idx),
+                                    enunciado_q,
+                                    ctx_apoio,
+                                    "questao",
+                                    None,
+                                )
+                            )
+                    else:
+                        itens_questoes.append(("q_1", "1", texto_limpo, None, "questao", None))
 
             traces: list[QuestionMultiAgentTrace] = []
             etapa5_questoes: list[dict[str, Any]] = []
@@ -581,7 +844,7 @@ class MultiAgentOrchestrator:
             rag_fallbacks_busca: list[bool] = []
             rag_top1_scores: list[float] = []
 
-            for qid, num_orig, enunciado_q, ctx_apoio in itens_questoes:
+            for qid, num_orig, enunciado_q, ctx_apoio, tipo_unidade, rotulo_unidade in itens_questoes:
                 # --- Agente 1: Extrator Curricular (#17) ---
                 extracao = extrator.extract_with_telemetry(
                     request=enunciado_q,
@@ -749,24 +1012,28 @@ class MultiAgentOrchestrator:
                         adaptacao_aplicada=adaptacao_aplicada,
                         aprovado_final=relatorio.aprovado,
                         requer_revisao_humana=relatorio.requer_revisao_humana,
+                        tipo_unidade=tipo_unidade,
+                        rotulo_unidade=rotulo_unidade,
                         extrator=extracao,
                         estrategista=estrategia,
                         tentativas=tentativas_trace,
                         ciclo_resumo=resumo_q,
                     )
                 )
-                etapa5_questoes.append(
-                    {
-                        "id": qid,
-                        "original": enunciado_q,
-                        "adaptado": relatorio.texto_final,
-                        "justificativas": list(ultimo_adap.justificativas),
-                        "recomendacao_docente": recomendacao_docente,
-                        "id_caracteristica": id_carac_principal,
-                        "nivel": req.nivel,
-                        "adaptacao_aplicada": adaptacao_aplicada,
-                    }
-                )
+                item_etapa5: dict[str, Any] = {
+                    "id": qid,
+                    "original": enunciado_q,
+                    "adaptado": relatorio.texto_final,
+                    "justificativas": list(ultimo_adap.justificativas),
+                    "recomendacao_docente": recomendacao_docente,
+                    "id_caracteristica": id_carac_principal,
+                    "nivel": req.nivel,
+                    "adaptacao_aplicada": adaptacao_aplicada,
+                    "tipo_unidade": tipo_unidade,
+                }
+                if rotulo_unidade:
+                    item_etapa5["rotulo"] = rotulo_unidade
+                etapa5_questoes.append(item_etapa5)
 
             total_ms = round((time.perf_counter() - t_inicio) * 1000, 2)
             aprovadas = sum(1 for t in traces if t.aprovado_final)
@@ -815,9 +1082,20 @@ class MultiAgentOrchestrator:
                 providers_by_agent=provedores_por_agente,
             )
 
+        prose_dump = prose_struct.model_dump() if prose_struct is not None else None
+        etapa5_payload: dict[str, Any] = {
+            "titulo": titulo_final,
+            "content_mode": modo_efetivo,
+            "questoes": etapa5_questoes,
+        }
+        if prose_dump is not None:
+            etapa5_payload["prose_structure"] = prose_dump
+
         return MultiAgentMaterialResponse(
             status="success",
             titulo=titulo_final,
+            content_mode=modo_efetivo,
+            prose_structure=prose_dump,
             provider=provider_str,
             model=model_str,
             provedores_por_agente=provedores_por_agente,
@@ -830,10 +1108,7 @@ class MultiAgentOrchestrator:
             requerem_revisao_humana=revisao_humana,
             total_ms=total_ms,
             total_tokens=total_tokens,
-            etapa5_entrada={
-                "titulo": titulo_final,
-                "questoes": etapa5_questoes,
-            },
+            etapa5_entrada=etapa5_payload,
             questoes_trace=traces,
         )
 

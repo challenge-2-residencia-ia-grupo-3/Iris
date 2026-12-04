@@ -33,20 +33,23 @@ function ComCaixas({ linha }: { linha: string }) {
 
 interface PreviaProps {
   texto: string;
-  /** Número da questão, para o nome acessível do bloco. */
+  /** Número da questão ou bloco, para o nome acessível do bloco. */
   numero: number;
+  /** Tipo de unidade para o nome acessível (padrão: "questão"). */
+  unidade?: "questão" | "bloco";
 }
 
 /**
- * Como o aluno verá a questão adaptada: o mesmo texto da caixa de edição, sem a marcação (`**negrito**`,
- * `[ ]`). Acompanha o que o professor digita. A caixa de edição continua sendo a fonte de verdade.
+ * Como o aluno verá a questão ou bloco adaptado: o mesmo texto da caixa de edição, sem a marcação
+ * (`**negrito**`, `[ ]`). Acompanha o que o professor digita. A caixa de edição continua sendo a fonte de verdade.
  */
-export function PreviaAdaptada({ texto, numero }: PreviaProps) {
+export function PreviaAdaptada({ texto, numero, unidade = "questão" }: PreviaProps) {
   const linhas = texto.split("\n");
+  const artigo = unidade === "bloco" ? "o bloco" : "a questão";
   return (
     <div
       role="group"
-      aria-label={`Como o aluno verá a questão ${numero}`}
+      aria-label={`Como o aluno verá ${artigo} ${numero}`}
       data-testid={`previa-adaptada-${numero}`}
       className="mt-2 rounded-md border border-dashed border-slate-400 bg-slate-50 p-2 text-sm text-slate-900 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100"
     >

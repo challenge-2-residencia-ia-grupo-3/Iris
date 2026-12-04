@@ -821,7 +821,8 @@ function sanitizeInlinePiiLocally(texto: string): string {
  * diretamente do texto do material enviado/colado na Etapa 1.
  */
 export function extractCurriculumLocksFromMaterialLocally(
-  materialText: string
+  materialText: string,
+  proseStructure?: { title?: string | null; root_nodes?: Array<{ element_type: string; content: string; children?: unknown[] }> } | null
 ): CurriculumLockInput {
   if (!materialText || !materialText.trim()) {
     return {
@@ -864,6 +865,18 @@ export function extractCurriculumLocksFromMaterialLocally(
 
   const aspas = text.match(/"([^"]{3,45})"|“([^”]{3,45})”/g) || [];
   aspas.forEach(addTermo);
+
+  // Quando há ProseStructure, prioriza termos temáticos do título do documento
+  if (proseStructure?.title) {
+    const palavrasTitulo = sanitizeInlinePiiLocally(proseStructure.title).match(/[A-Za-zÀ-ÖØ-öø-ÿ]{5,}/g) || [];
+    for (const pt of palavrasTitulo) {
+      const low = pt.toLowerCase();
+      if (!STOPWORDS_EXTRACAO.has(low) && !VERBOS_COMANDO_MAP[low]) {
+        addTermo(low);
+      }
+      if (conceitos.length >= 3) break;
+    }
+  }
 
   for (const p of palavras) {
     const low = p.toLowerCase();

@@ -22,9 +22,14 @@ export default function Etapa5Page() {
           const item = await getHistoryActivity(historyId);
           if (!mounted) return;
           const fallbackCarac = item.caracteristicas_ids[0] ?? "sobrecarga_memoria_trabalho_comandos_multiplos";
+          const savedMode =
+            item.metricas?.content_mode === "prose" || item.metricas?.content_mode === "questions"
+              ? item.metricas.content_mode
+              : undefined;
           setHistoryItem(item);
           setEntrada({
             titulo: item.titulo,
+            ...(savedMode ? { content_mode: savedMode } : {}),
             questoes: item.questoes.map((q) => ({
               id: q.id,
               original: q.original,
