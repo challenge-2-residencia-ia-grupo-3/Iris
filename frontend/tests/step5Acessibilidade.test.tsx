@@ -213,4 +213,126 @@ describe("Etapa 5: navegação", () => {
     expect(itens.length).toBeGreaterThanOrEqual(6);
     for (const el of itens) expect(el.className, el.textContent ?? "").toContain("min-h-[44px]");
   });
+
+  it("cartão da Etapa 5 mostra conceitos-chave em lista e mantém detalhes técnicos recolhidos por padrão", async () => {
+    const d = ETAPA5_DEMO.questoes[0];
+    const { container } = render(
+      <JustificativaCard
+        numero={1}
+        cartao={montarCartao(d, CATALOGO)}
+        original={d.original}
+        adaptado={d.adaptado}
+        indicadores={indicadoresAndaime(d.adaptado)}
+        inicialAberto
+        apresentacao={{
+          conceitosChave: ["fotossíntese", "cloroplastos"],
+          termosTecnicos: ["cloroplastos"],
+          verboAvaliado: "Explicar",
+          operacaoCognitiva: "Explicar como ocorre a fotossíntese",
+          habilidadeBncc: "EF06CI05",
+          cuidadoPedagogico: "Não entregar a resposta pronta.",
+          estrategiasAplicadas: [
+            { caracteristicaNome: "Múltiplos comandos na mesma questão", acao: "Dividir em etapas curtas" },
+          ],
+          referenciasPedagogicas: [{ chave: "T1-c1", texto: "Diretrizes DUA, p. 10" }],
+          mudancasAplicadas: ["Comandos separados em lista."],
+          recomendacaoDocente: null,
+          integridade: {
+            aprovada: true,
+            titulo: "Conteúdo e objetivo preservados",
+            resumo: "Os conceitos essenciais foram mantidos.",
+            pontosAtencao: [],
+          },
+        }}
+        traceTecnico={{
+          id: "q1",
+          numero_original: "1",
+          original: d.original,
+          adaptado: d.adaptado,
+          justificativas: d.justificativas,
+          id_caracteristica: d.id_caracteristica,
+          caracteristicas_selecionadas: [d.id_caracteristica],
+          nivel: d.nivel,
+          adaptacao_aplicada: true,
+          aprovado_final: true,
+          requer_revisao_humana: false,
+          extrator: {
+            invariants: {
+              conceitos_obrigatorios: ["fotossíntese", "cloroplastos"],
+              termos_tecnicos_intocaveis: ["cloroplastos"],
+              verbo_comando_bncc: "explicar",
+              operacao_cognitiva: "explicar como ocorre a fotossíntese",
+              habilidade_bncc_sugerida: "EF06CI05",
+              alerta_anti_muleta: "Não entregar a resposta pronta.",
+              justificativa_preservacao: "Preserva conceitos.",
+            },
+            telemetry: { provider: "extractive", model: "fallback", used_fallback: true, total_ms: 1, prompt_tokens: 0, completion_tokens: 0 },
+          },
+          estrategista: {
+            diretiva: "",
+            intervencoes: [],
+            fontes: [],
+            caracteristicas_sem_evidencia: [],
+            trechos_fora_do_filtro: [],
+            intervencoes_descartadas: [],
+            telemetry: {
+              metodo_solicitado: "bm25",
+              metodo_efetivo: "bm25",
+              provider: "extractive",
+              model: "fallback",
+              used_fallback: true,
+              motivo_fallback: null,
+              n_trechos: 0,
+              total_ms: 1,
+              total_tokens: 0,
+            },
+          },
+          tentativas: [
+            {
+              tentativa: 1,
+              texto_minuta: d.adaptado,
+              justificativas: d.justificativas,
+              escopo_aprovado: true,
+              violacoes_escopo: [],
+              trcc: 1.0,
+              conceitos_retidos: ["fotossíntese"],
+              conceitos_ausentes: [],
+              intocaveis_ausentes: [],
+              resolucao_indevida: false,
+              intrusoes: [],
+              aprovado_auditor: true,
+              motivos_auditor: [],
+              feedback_gerado: null,
+              total_ms: 2,
+            },
+          ],
+          ciclo_resumo: {
+            chamadas: 2,
+            chamadas_com_fallback: 2,
+            total_ms: 5,
+            prompt_tokens: 0,
+            completion_tokens: 0,
+            total_tokens: 0,
+            nivel: d.nivel,
+            limite_ms: 40000,
+            dentro_do_limite: true,
+          },
+        }}
+      />
+    );
+
+    const listaConceitos = screen.getByRole("list", { name: "Conceitos-chave da questão 1" });
+    expect(within(listaConceitos).getByText("fotossíntese")).toBeTruthy();
+    expect(within(listaConceitos).getByText("cloroplastos")).toBeTruthy();
+
+    const btnTec = screen.getByRole("button", { name: /Detalhes técnicos da IA · questão 1/i });
+    expect(btnTec.getAttribute("aria-expanded")).toBe("false");
+    expect(document.getElementById(btnTec.getAttribute("aria-controls")!)?.hasAttribute("hidden")).toBe(true);
+    expect(await violacoes(container)).toEqual([]);
+
+    fireEvent.click(btnTec);
+    expect(btnTec.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(/TRCC 100%/)).toBeTruthy();
+    expect(await violacoes(container)).toEqual([]);
+  });
 });

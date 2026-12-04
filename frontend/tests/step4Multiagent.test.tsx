@@ -228,7 +228,7 @@ describe("fontes citadas na Etapa 4", () => {
         <Step4AgentAdaptation />
       </ThemeProvider>
     );
-    fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
     await waitFor(() => expect(screen.getByTestId("fontes-citadas")).toBeTruthy());
     const bloco = screen.getByTestId("fontes-citadas").textContent ?? "";
     expect(bloco).toContain("Fonte T1");
@@ -258,9 +258,30 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     });
     expect(initialAxe.violations).toEqual([]);
 
-    fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
-    await waitFor(() => expect(screen.getByText(/1\. Agente Extrator Curricular/i)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
+    await waitFor(() => expect(screen.getByText(/Conceitos-chave extraídos do exercício/i)).toBeTruthy());
 
+    expect(screen.getByText(/Estratégias pedagógicas aplicadas/i)).toBeTruthy();
+    expect(screen.getByText(/Sugestão de exercício adaptado/i)).toBeTruthy();
+    expect(screen.getAllByText(/Conferência de integridade/i).length).toBeGreaterThan(0);
+
+    // Detalhes técnicos dos 4 agentes começam recolhidos por padrão
+    const toggleTecnico = screen.getByRole("button", { name: /Detalhes técnicos da IA .* Questão 1/i });
+    expect(toggleTecnico.getAttribute("aria-expanded")).toBe("false");
+    const painelTecnico = document.getElementById(toggleTecnico.getAttribute("aria-controls")!)!;
+    expect(painelTecnico.hasAttribute("hidden")).toBe(true);
+
+    const afterAxeCollapsed = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] },
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
+    expect(afterAxeCollapsed.violations).toEqual([]);
+
+    // Ao expandir, exibe os detalhes técnicos dos agentes e segue acessível
+    fireEvent.click(toggleTecnico);
+    expect(toggleTecnico.getAttribute("aria-expanded")).toBe("true");
+    expect(painelTecnico.hasAttribute("hidden")).toBe(false);
+    expect(screen.getByText(/1\. Agente Extrator Curricular/i)).toBeTruthy();
     expect(screen.getByText(/2\. Agente Estrategista RAG/i)).toBeTruthy();
     expect(screen.getByText(/3\. Agente Adaptador/i)).toBeTruthy();
     expect(screen.getByText(/4\. Agente Auditor/i)).toBeTruthy();
@@ -282,8 +303,8 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => comRecado }));
     renderStep4();
-    fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
-    await waitFor(() => expect(screen.getByText(/3\. Agente Adaptador/i)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
+    await waitFor(() => expect(screen.getByText(/Sugestão de exercício adaptado/i)).toBeTruthy());
     const bloco = screen.getByTestId("recomendacao-docente");
     expect(bloco.textContent).toContain("Ofereça tempo flexível.");
     expect(bloco.textContent).toContain("não vai para a prova");
@@ -293,8 +314,8 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     window.sessionStorage.clear();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_RESPONSE }));
     renderStep4();
-    fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
-    await waitFor(() => expect(screen.getByText(/3\. Agente Adaptador/i)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
+    await waitFor(() => expect(screen.getByText(/Sugestão de exercício adaptado/i)).toBeTruthy());
     expect(screen.queryByTestId("recomendacao-docente")).toBeNull();
   });
 
@@ -328,6 +349,7 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     await waitFor(() =>
       expect(screen.getByTestId("aviso-privacidade-llm").textContent).toContain("Processamento 100% local")
     );
+    fireEvent.click(screen.getByRole("button", { name: /Configurações avançadas de IA/i }));
     const anthropicOpt = screen.getByRole("option", { name: /Anthropic Claude Haiku/i }) as HTMLOptionElement;
     expect(anthropicOpt.disabled).toBe(true);
     expect(anthropicOpt.textContent).toContain("desativado pela escola");
@@ -369,6 +391,7 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     await waitFor(() =>
       expect(screen.getByTestId("aviso-privacidade-llm").textContent).toContain("Processamento com IA externa")
     );
+    fireEvent.click(screen.getByRole("button", { name: /Configurações avançadas de IA/i }));
     const anthropicOpt = screen.getByRole("option", { name: /Anthropic Claude Haiku/i }) as HTMLOptionElement;
     expect(anthropicOpt.disabled).toBe(false);
 
@@ -387,6 +410,7 @@ describe("Step4AgentAdaptation: renderização e acessibilidade (WCAG 2.1 AA)", 
     expect(aviso.textContent).toContain("Não foi possível confirmar a política de privacidade deste servidor");
     expect(aviso.textContent).not.toContain("Processamento 100% local");
 
+    fireEvent.click(screen.getByRole("button", { name: /Configurações avançadas de IA/i }));
     const select = screen.getByLabelText(/Provedor de IA/i) as HTMLSelectElement;
     fireEvent.change(select, { target: { value: "ollama" } });
     expect(screen.getByTestId("aviso-privacidade-llm").textContent).toContain(
