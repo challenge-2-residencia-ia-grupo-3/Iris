@@ -31,14 +31,19 @@ from iris.schemas.materials import (
 # ==============================================================================
 
 # Marcador de Início de Questão
+# O marcador vale com texto depois dele na mesma linha ("Questão 1: Explique...") ou sozinho na linha ("QUESTÃO 130",
+# como no ENEM), caso em que o enunciado começa na linha seguinte. Aceita negrito de Markdown em volta ("**Questão 1**")
+# e o ordinal antes da palavra ("1ª Questão:"). Os grupos 1 a 7 mantêm a posição antiga; 8 e 9 são do ordinal.
 RE_QUESTION_MARKER = re.compile(
-    r"(?im)^[ \t]*(?:"
+    r"(?im)^[ \t]*(?:\*\*|__)?(?:"
     r"((?:quest[aã]o|atividade|exerc[ií]cio|item)\s+(\d{1,3}|[ivxlcdm]+))\s*[:.\-–)]?"
     r"|"
     r"((?:q)\.?\s*(\d{1,3}))\s*[:.\-–)]?"
     r"|"
     r"((\d{1,3})\s*(?:º|ª|\.º|\.ª)?\s*([.\-–)]))"
-    r")[ \t]+",
+    r"|"
+    r"((\d{1,3})\s*(?:º|ª|\.º|\.ª)\s*(?:quest[aã]o|atividade|exerc[ií]cio|item))\s*[:.\-–)]?"
+    r")(?:\*\*|__)?\s*[:.\-–)]?(?:[ \t]+|[ \t]*$)",
 )
 
 # Marcador de Início de Texto de Apoio / Leitura Compartilhada
@@ -314,6 +319,64 @@ def _parse_context_block(block_text: str, index: int) -> ContextBlock:
     )
 
 
+def _tem_rotulo(m_q: Any) -> bool:
+    """O marcador traz a palavra ("Questão 1", "Q.1", "1ª Questão"), e não só o número ("1.")."""
+    return bool(m_q.group(1) or m_q.group(3) or m_q.group(8))
+
+
+def _sem_listas_internas(
+    markers: list[tuple[str, int, Any, str]], lines: list[str]
+) -> list[tuple[str, int, Any, str]]:
+    """Tira dos marcadores as listas numeradas que estão dentro de uma questão com rótulo.
+
+    Em "Questão 1: Considere as afirmações / 1. ... / 2. ... / 3. ... / Estão corretas apenas:", os itens "1.", "2." e
+    "3." são afirmações da questão, não questões novas. Uma sequência de itens só com número é lista interna quando:
+
+    1. vem depois de um título com rótulo ("Questão N"), ou seja, está dentro de uma questão com rótulo;
+    2. tem dois itens ou mais, em linhas seguidas, sem linha em branco nem alternativa entre eles;
+    3. a prova tem dois títulos com rótulo ou mais, ou a lista é seguida de mais texto da mesma questão (o comando
+       final ou as alternativas).
+
+    A condição 3 protege a folha que tem um título com rótulo ("Atividade 2 - Ciências") e questões só com número
+    abaixo dele. Prova que usa só números nas questões e também nas listas internas não é resolvida aqui.
+    """
+    com_rotulo = sum(1 for tipo, _, m, _ in markers if tipo == "question" and _tem_rotulo(m))
+    if com_rotulo == 0:
+        return markers
+
+    manter = [True] * len(markers)
+    dentro_de_rotulo = False
+    i = 0
+    while i < len(markers):
+        tipo, _, m, _ = markers[i]
+        if tipo != "question":
+            dentro_de_rotulo = False
+            i += 1
+            continue
+        if _tem_rotulo(m):
+            dentro_de_rotulo = True
+            i += 1
+            continue
+
+        # Sequência de itens só com número, um marcador depois do outro
+        j = i
+        while j + 1 < len(markers) and markers[j + 1][0] == "question" and not _tem_rotulo(markers[j + 1][2]):
+            j += 1
+        primeira, ultima = markers[i][1], markers[j][1]
+        fim_do_bloco = markers[j + 1][1] if j + 1 < len(markers) else len(lines)
+        trecho = lines[primeira : ultima + 1]
+        linhas_seguidas = all(l.strip() and not RE_OPTION_LINE.match(l) for l in trecho)
+        tem_continuacao = any(l.strip() for l in lines[ultima + 1 : fim_do_bloco])
+        if dentro_de_rotulo and j > i and linhas_seguidas and (com_rotulo >= 2 or tem_continuacao):
+            for k in range(i, j + 1):
+                manter[k] = False
+        else:
+            dentro_de_rotulo = False
+        i = j + 1
+
+    return [marcador for marcador, fica in zip(markers, manter) if fica]
+
+
 def decompose_material(raw_text: str) -> MaterialStructure:
     """Segmenta deterministicamente o material pedagógico bruto em componentes estruturados.
 
@@ -351,7 +414,7 @@ def decompose_material(raw_text: str) -> MaterialStructure:
         # Bloco de instruções gerais antes da primeira questão: itens numerados não são questões.
         # O bloco termina em linha em branco, em texto de apoio ou em questão com rótulo ("Questão 1").
         if in_instructions:
-            labeled_question = bool(m_q and (m_q.group(1) or m_q.group(3)))
+            labeled_question = bool(m_q and _tem_rotulo(m_q))
             if not line.strip() or m_c or labeled_question:
                 in_instructions = False
             else:
@@ -372,12 +435,15 @@ def decompose_material(raw_text: str) -> MaterialStructure:
                 m_q.group(1)
                 or (f"Q.{m_q.group(4)}" if m_q.group(3) else None)
                 or m_q.group(5)
+                or m_q.group(8)
                 or (m_q.group(6) if len(m_q.groups()) >= 6 else None)
                 or "1"
             ).strip()
             # Limpa caracteres de pontuação externa redundantes
             orig_num_clean = re.sub(r"[:.\-–)]+$", "", orig_num).strip()
             markers.append(("question", idx, m_q, orig_num_clean))
+
+    markers = _sem_listas_internas(markers, lines)
 
     # Se nenhum marcador de questão ou contexto for encontrado
     if not markers:
