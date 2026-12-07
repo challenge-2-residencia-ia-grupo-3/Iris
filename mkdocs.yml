@@ -74,6 +74,7 @@ extra_javascript:
 
 nav:
   - Início: index.md
+  - Aplicação End-to-End: aplicacao_e2e.md
   - Entrega Semanal: definicao_projeto_entrega.md
   - Visão do Produto: visao_produto.md
   - Requisitos:
