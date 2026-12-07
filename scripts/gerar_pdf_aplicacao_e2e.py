@@ -521,44 +521,40 @@ cd frontend &amp;&amp; npm ci &amp;&amp; NEXT_PUBLIC_API_BASE_URL=http://127.0.0
 
     page6 = _wrap_page("""
   <h1>9. Evidência de Integração das Entregas Anteriores</h1>
-  <p>
-    A aplicação funcional End-to-End não substitui nem isola os marcos anteriores: cada entregável das Semanas 1 a 5 opera como camada ativa
-    do fluxo de produção atual:
-  </p>
   <table>
     <tr>
-      <th style="width:18%;">Marco Anterior</th>
-      <th style="width:32%;">Artefatos Consolidados</th>
-      <th style="width:50%;">Papel Integrado na Aplicação End-to-End</th>
+      <th style="width:17%;">Marco Anterior</th>
+      <th style="width:31%;">Artefatos Consolidados</th>
+      <th style="width:52%;">Papel Integrado na Aplicação End-to-End</th>
     </tr>
     <tr>
-      <td><b>Semana 1</b><br/>CBL, LGPD &amp; Requisitos</td>
-      <td><code>docs/cbl.md</code>, <code>requisitos_*.md</code>, <code>tdah_caracteristicas_funcionais.json</code>, <code>security/</code></td>
-      <td>Define o catálogo SSOT exibido na Etapa 2, o gateway local de PII na Etapa 1, o bloqueio clínico (<code>RNF-03</code>) e a auditoria AST Zero-Database no CI.</td>
+      <td><b>Semana 1</b><br/>CBL &amp; LGPD</td>
+      <td><code>cbl.md</code>, <code>requisitos_*.md</code>, <code>tdah_caracteristicas_funcionais.json</code></td>
+      <td>Catálogo SSOT na Etapa 2, gateway PII na Etapa 1, bloqueio clínico (<code>RNF-03</code>) e auditoria AST Zero-Database no CI.</td>
     </tr>
     <tr class="alt">
-      <td><b>Semanas 2 e 3</b><br/>RAG, <code>pgvector</code> &amp; LLM &times; RAG</td>
-      <td><code>rag/iris-rag/</code>, <code>public.iris_trechos</code> (Supabase), <code>docs/rag/relatorio.md</code>, <code>semana3/relatorio.md</code></td>
-      <td>Fornece os <b>1.881 chunks científicos</b> (DUA/MEC/TDAH) consultados pelo Agente Estrategista na Etapa 4, gerando diretivas citadas <code>[T1]..[Tn]</code> e justificativas DUA na Etapa 5.</td>
+      <td><b>Semanas 2–3</b><br/>RAG &amp; <code>pgvector</code></td>
+      <td><code>rag/iris-rag/</code>, <code>public.iris_trechos</code>, <code>rag/relatorio.md</code></td>
+      <td><b>1.881 chunks científicos</b> (DUA/MEC/TDAH) consultados pelo Estrategista na Etapa 4 com citações <code>[T1]..[Tn]</code> e justificativas DUA.</td>
     </tr>
     <tr>
-      <td><b>Semana 4</b><br/>Sistema Multiagentes</td>
-      <td><code>backend/src/iris/agents/</code>, <code>docs/sistema_multiagentes.md</code>, <code>semana4_sistema_multiagentes.pdf</code></td>
-      <td>Executa a orquestração sequencial <b>Extrator &rarr; Estrategista RAG &rarr; Adaptador &harr; Auditor</b> em <code>POST /api/v1/agents/adapt</code> com telemetria expansível por questão.</td>
+      <td><b>Semana 4</b><br/>Multiagentes</td>
+      <td><code>iris/agents/</code>, <code>sistema_multiagentes.md</code>, <code>semana4_*.pdf</code></td>
+      <td>Orquestração sequencial <b>Extrator &rarr; Estrategista RAG &rarr; Adaptador &harr; Auditor</b> em <code>/api/v1/agents/adapt</code> com telemetria na UI.</td>
     </tr>
     <tr class="alt">
-      <td><b>Semana 5</b><br/>Multimodalidade</td>
-      <td><code>backend/src/iris/parsers/</code>, <code>backend/src/iris/audio/</code>, <code>VoiceObservation.tsx</code></td>
-      <td>Habilita upload de fotos/scans de provas impressas (Tesseract OCR <code>por</code> + análise visual) na Etapa 1 e transcrição de observações docentes por voz (<code>faster-whisper</code>) na Etapa 2.</td>
+      <td><b>Semana 5</b><br/>Multimodal</td>
+      <td><code>iris/parsers/</code>, <code>iris/audio/</code>, <code>VoiceObservation.tsx</code></td>
+      <td>Upload de fotos/scans (Tesseract OCR <code>por</code> + análise visual) na Etapa 1 e ditado docente por voz (<code>faster-whisper</code>) na Etapa 2.</td>
     </tr>
     <tr>
-      <td><b>Entrega Atual</b><br/>Aplicação E2E &amp; Nuvem</td>
-      <td><code>frontend/</code>, <code>deploy_nuvem.md</code>, <code>aplicacao_e2e.md</code>, <code>semana6_aplicacao_e2e.pdf</code>, <code>demo_aplicacao_e2e.mp4</code></td>
-      <td>Integra toda a jornada docente (Etapas 1–5 + <code>/historico</code> + exportação PDF/DOCX + Perfil Portátil) com deploy contínuo Vercel + Render + Supabase + logs Zero-PII.</td>
+      <td><b>Entrega Atual</b><br/>E2E &amp; Nuvem</td>
+      <td><code>frontend/</code>, <code>deploy_nuvem.md</code>, <code>aplicacao_e2e.md</code>, vídeo HD</td>
+      <td>Jornada completa (Etapas 1–5 + <code>/historico</code> + PDF/DOCX + Perfil Portátil) em produção Vercel + Render + Supabase + logs Zero-PII.</td>
     </tr>
   </table>
 
-  <h1>10. Estabilidade e Verificação Automatizada da Release</h1>
+  <h1>10. Estabilidade, Testes e Resumo das Métricas Objetivas (RNF-04 a RNF-08)</h1>
   <table class="kpi-table">
     <tr>
       <td><div class="kpi-val">1.678</div><div class="kpi-lbl">Testes Backend (<code>pytest</code>)<br/>+ 333 subtestes aprovados</div></td>
@@ -568,17 +564,56 @@ cd frontend &amp;&amp; npm ci &amp;&amp; NEXT_PUBLIC_API_BASE_URL=http://127.0.0
     </tr>
   </table>
 
-  <ul>
-    <li><b>Determinismo e Integridade:</b> <code>uv lock --check</code>, <code>python -m compileall backend/src/iris</code>, <code>scripts/audit_zero_database.py</code> e <code>scripts/smoke_check.py</code> executados e aprovados sem falhas.</li>
-    <li><b>Build de Produção Frontend &amp; Docs:</b> <code>npx tsc --noEmit</code> (0 erros), <code>npm run build</code> (12/12 rotas Next.js compiladas) e <code>mkdocs build --strict</code> aprovados.</li>
-    <li><b>Limitações Explícitas e Transparência:</b> no plano gratuito do Render (512 MB RAM), a busca utiliza <code>BM25</code> em memória (enquanto o ambiente Docker / nuvem &ge; 4 GB RAM habilita <code>pgvector</code> + <code>Qwen3 + mminilm</code>); o sistema <b>não diagnostica alunos</b> e exige revisão docente obrigatória em todas as adaptações.</li>
-  </ul>
+  <table>
+    <tr>
+      <th style="width:12%;">Requisito</th>
+      <th style="width:20%;">Meta</th>
+      <th style="width:18%;">Situação</th>
+      <th style="width:50%;">Evidência Empírica e Ressalva (metricas_finais.md)</th>
+    </tr>
+    <tr>
+      <td><b>RNF-04</b></td>
+      <td>TRCC &ge; 95%</td>
+      <td><b>Cumpre (c/ ressalva)</b></td>
+      <td>TRCC <b>1,00</b> (N1–N3) na saída entregue via Auditor <i>fail-closed</i> / reserva por regras (em <code>llama3.1:8b</code> local, 55/90 caíram na reserva).</td>
+    </tr>
+    <tr class="alt">
+      <td><b>RNF-05</b></td>
+      <td>Redução ASL (N2/N3)</td>
+      <td><b>Cumpre (c/ ressalva)</b></td>
+      <td>&Delta;ASL = <b>&minus;5,50</b> [&minus;6,92; &minus;4,09] (N2) e <b>&minus;8,36</b> [&minus;9,51; &minus;7,20] (N3), IC 95% fora do zero (saída de regras).</td>
+    </tr>
+    <tr>
+      <td><b>RNF-06</b></td>
+      <td>Faith. &ge; 0,90; Prec. &ge; 0,85; Rel. &ge; 0,88</td>
+      <td><b>Não cumpre</b></td>
+      <td>Fidelidade próxima/acima da meta (<code>haiku</code> 0,905; <code>opus</code> 0,950); precisão de contexto (<code>qwen3+rerank50</code>: 0,326) e relevância (0,678) abaixo.</td>
+    </tr>
+    <tr class="alt">
+      <td><b>RNF-07</b></td>
+      <td>&le; 15 s (N1); &le; 40 s (N2/N3)</td>
+      <td><b>Não cumpre</b></td>
+      <td>Prova de 5 questões sequencial em <code>ollama/llama3.1:8b</code>: p95 de <b>237 s a 464 s</b> (próximo passo: paralelizar questões e cache RAG).</td>
+    </tr>
+    <tr>
+      <td><b>RNF-08</b></td>
+      <td>&le; 8.000 tokens / 5 questões</td>
+      <td><b>Não cumpre</b></td>
+      <td><b>31.517 a 31.957 tokens</b> por ciclo completo (~61–63% concentrados nas chamadas repetidas do Estrategista RAG por questão).</td>
+    </tr>
+  </table>
+
+  <div class="callout-warn">
+    <b>Transparência e Limites:</b> o sistema é seguro por construção (Auditor <i>fail-closed</i> + revisão docente obrigatória) e <b>não diagnostica alunos</b>.
+    O detalhamento completo com ICs 95%, âncora humana (Kappa) e plano de otimização consta em <code>docs/metricas_finais.md</code>. Checks de release
+    aprovados: <code>uv lock --check</code>, <code>compileall</code>, <code>audit_zero_database.py</code>, <code>smoke_check.py</code>, <code>tsc --noEmit</code>, <code>next build</code> e <code>mkdocs build --strict</code>.
+  </div>
 
   <div class="callout">
     <b>Pacote Final de Entrega (Teams — <code>4_Second Challenge</code>):</b>
-    (1) este documento técnico consolidado em PDF (<code>docs/entregas/semana6_aplicacao_e2e.pdf</code>);
-    (2) vídeo demonstrativo HD da jornada completa em produção (<code>docs/entregas/demo_aplicacao_e2e.mp4</code>);
-    (3) documentação técnica viva no portal MkDocs (<code>docs/aplicacao_e2e.md</code>) e aplicação acessível em <code>https://iris-two-tan.vercel.app</code>.
+    (1) este PDF técnico consolidado (<code>docs/entregas/semana6_aplicacao_e2e.pdf</code>);
+    (2) vídeo demonstrativo HD (<code>docs/entregas/demo_aplicacao_e2e.mp4</code>, 1m22s);
+    (3) documentação viva em <code>docs/aplicacao_e2e.md</code> e app em produção em <code>https://iris-two-tan.vercel.app</code>.
   </div>
 """)
 

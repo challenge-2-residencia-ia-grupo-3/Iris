@@ -194,3 +194,16 @@ O vídeo completo da jornada ponta a ponta foi gravado diretamente sobre a aplic
 | **Semana 4 — Sistema Multiagentes** | `backend/src/iris/agents/`, `docs/sistema_multiagentes.md`, `docs/entregas/semana4_sistema_multiagentes.pdf` | Opera no núcleo da Etapa 4 (`POST /api/v1/agents/adapt`), encadeando Extrator Curricular, Estrategista RAG, Adaptador e Auditor com ciclo de auto-correção e telemetria expansível na UI. |
 | **Semana 5 — Multimodalidade (OCR, Visão e Voz)** | `backend/src/iris/parsers/`, `backend/src/iris/audio/`, `frontend/src/components/VoiceObservation.tsx` | Integrada diretamente nas Etapas 1 e 2: upload de fotos/scans (`.png`/`.jpg`/PDFs digitalizados via Tesseract OCR `por`) na Etapa 1 e ditado/envio de áudio (`faster-whisper` em memória com confirmação HITL) na Etapa 2. |
 | **Validação Contínua & Qualidade (E2E + WCAG)** | `backend/tests/` (**1.678 passed**), `frontend/tests/` (**339 passed**), `frontend/e2e/smoke.mjs`, `docs/metricas_finais.md` | Garante estabilidade de regressão, acessibilidade WCAG 2.1 AA em todas as rotas, tempo total da jornada abaixo de 3 minutos (`RNF-10`) e rastreabilidade objetiva das métricas. |
+
+### 6.4. Resumo das Métricas Objetivas e Limitações (`RNF-04` a `RNF-08`)
+
+Em conformidade com a exigência de transparência científica do Challenge 2, a tabela abaixo resume a bateria consolidada (`python -m iris.eval.bateria_final`, detalhada integralmente em [Métricas Finais (`metricas_finais.md`)](metricas_finais.md)):
+
+| Requisito | Meta | Situação | Evidência Empírica e Ressalva |
+| :--- | :--- | :--- | :--- |
+| **RNF-04** (TRCC) | $\ge 95\%$ | **Cumpre (c/ ressalva)** | **TRCC = 1,00** nos Níveis 1, 2 e 3 na saída entregue (garantido pelo Auditor *fail-closed* / reserva por regras; com `llama3.1:8b` local, 55/90 saídas caíram na reserva). |
+| **RNF-05** (Legibilidade) | Redução de ASL (N2/N3) | **Cumpre (c/ ressalva)** | $\Delta\text{ASL} = -5{,}50\ [-6{,}92;\,-4{,}09]$ (N2) e $-8{,}36\ [-9{,}51;\,-7{,}20]$ (N3), com IC 95% fora do zero (medido na saída de regras). |
+| **RNF-06** (RAGAS) | Faith. $\ge 0{,}90$; Prec. $\ge 0{,}85$; Rel. $\ge 0{,}88$ | **Não cumpre** | Fidelidade atinge/tangencia meta (`haiku` $0{,}905$, `opus` $0{,}950$); precisão de contexto (`qwen3+rerank50`: $0{,}326$) e relevância (`0,678`) permanecem abaixo da meta. |
+| **RNF-07** (Latência) | $\le 15\text{ s}$ (N1); $\le 40\text{ s}$ (N2/N3) | **Não cumpre** | Prova de 5 questões sequencial em `ollama/llama3.1:8b`: p95 de **237 s a 464 s** (otimização prevista: cache do Estrategista por prova + paralelização). |
+| **RNF-08** (Tokens) | $\le 8.000$ tokens / 5 questões | **Não cumpre** | **31.517 a 31.957 tokens** por ciclo completo (~61–63% concentrados nas chamadas repetidas do Estrategista RAG). |
+
