@@ -20,6 +20,7 @@ import { loadStep4ResultFromSession, QuestionMultiAgentTrace } from "@/services/
 import { FALLBACK_OFFICIAL_CATALOG } from "@/services/catalogsApi";
 import { criarSessao, salvarRevisao, SessaoRevisao, SessaoRevisaoError } from "@/services/sessionReview";
 import { indicadoresAndaime, montarCartao, QuestaoEtapa5, Step5Entrada } from "@/services/comparisonCards";
+import { montarApresentacaoDocente } from "@/services/pedagogicalPresentation";
 import type { EstadoRevisao } from "@/services/reviewState";
 import {
   type HistoryActivityDetail,
@@ -238,9 +239,9 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
             </h1>
           </div>
           <p className="text-sm text-[#0D0221]/80 dark:text-[#F5EDF0]/85">
-            À esquerda, o material original. À direita, a versão sugerida pela IA: você pode editar qualquer palavra. Abra “Por que mudou” para ver a
-            característica funcional tratada e a diretriz do DUA/MEC que fundamenta a mudança. A exportação só é liberada depois que você aprovar{" "}
-            {isProse ? "todos os blocos" : "todas as questões"} e confirmar a revisão final.
+            À esquerda, o material original. À direita, a versão sugerida pela IA: você pode editar qualquer palavra. Abra “Por que mudou” para ver os
+            conceitos-chave preservados, a característica funcional tratada e a diretriz do DUA/MEC que fundamenta a mudança. A exportação só é liberada
+            depois que você aprovar {isProse ? "todos os blocos" : "todas as questões"} e confirmar a revisão final.
           </p>
 
           {demo && (
@@ -262,15 +263,15 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                     Atenção: {reprovadasAuditor.length}{" "}
                     {isProse
                       ? reprovadasAuditor.length === 1
-                        ? "bloco foi reprovado pelo Agente Auditor e requer revisão humana"
-                        : "blocos foram reprovados pelo Agente Auditor e requerem revisão humana"
+                        ? "bloco precisa da sua revisão atenta antes de aprovar"
+                        : "blocos precisam da sua revisão atenta antes de aprovar"
                       : reprovadasAuditor.length === 1
-                      ? "questão foi reprovada pelo Agente Auditor e requer revisão humana"
-                      : "questões foram reprovadas pelo Agente Auditor e requerem revisão humana"}{" "}
+                      ? "questão precisa da sua revisão atenta antes de aprovar"
+                      : "questões precisam da sua revisão atenta antes de aprovar"}{" "}
                     ({reprovadasAuditor.map((r) => `${isProse ? "Bloco" : "Questão"} ${r.numero}`).join(", ")}).
                   </p>
                   <p className="mt-0.5 text-xs opacity-90">
-                    Confira os motivos abaixo de cada {isProse ? "bloco" : "questão"} e ajuste o texto antes de aprovar.
+                    Confira os pontos destacados abaixo de cada {isProse ? "bloco" : "questão"} e ajuste o texto como preferir antes de aprovar.
                   </p>
                 </div>
               </div>
@@ -279,7 +280,7 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                 onClick={() => router.push("/etapa-4")}
                 className="self-start sm:self-center shrink-0 min-h-[44px] rounded-lg border border-[#5C2A00]/30 dark:border-[#FFE2B8]/30 px-3 py-1.5 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
-                Ver parecer do Auditor
+                Ver detalhes na Etapa 4
               </button>
             </div>
           )}
@@ -308,9 +309,11 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                   const dados = porId.get(q.id);
                   if (!dados) return null;
                   const trace = tracesPorId.get(q.id);
-                  const reprovada = trace && (trace.requer_revisao_humana || !trace.aprovado_final);
-                  const ultimaTentativa = trace?.tentativas?.[trace.tentativas.length - 1];
-                  const motivos = ultimaTentativa?.motivos_auditor ?? [];
+                  const apresentacao = trace
+                    ? montarApresentacaoDocente(trace, FALLBACK_OFFICIAL_CATALOG.caracteristicas)
+                    : null;
+                  const reprovada = Boolean(apresentacao && !apresentacao.integridade.aprovada);
+                  const pontosAtencao = apresentacao?.integridade.pontosAtencao ?? [];
                   return (
                     <div className="space-y-2">
                       {reprovada && (
@@ -319,14 +322,18 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                           className="flex items-start gap-2 rounded-lg border border-amber-600/35 bg-[#FFF1DC] px-3 py-2 text-xs text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]"
                         >
                           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                          <div>
-                            <span className="font-bold">
+                          <div className="space-y-1">
+                            <span className="font-bold block">
                               {isProse
-                                ? "Reprovado pelo Agente Auditor (Requer Revisão Humana)"
-                                : "Reprovada pelo Agente Auditor (Requer Revisão Humana)"}
+                                ? "Este bloco precisa da sua atenção antes de aprovar"
+                                : "Esta questão precisa da sua atenção antes de aprovar"}
                             </span>
-                            {motivos.length > 0 && (
-                              <span className="block mt-0.5">Motivo: {motivos.join("; ")}</span>
+                            {pontosAtencao.length > 0 && (
+                              <ul className="list-disc pl-4 space-y-0.5">
+                                {pontosAtencao.map((ponto, idx) => (
+                                  <li key={idx}>{ponto}</li>
+                                ))}
+                              </ul>
                             )}
                           </div>
                         </div>
@@ -338,6 +345,8 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                         original={q.original}
                         adaptado={q.adaptado}
                         indicadores={indicadoresAndaime(q.adaptado)}
+                        apresentacao={apresentacao}
+                        traceTecnico={trace ?? null}
                       />
                     </div>
                   );
@@ -355,7 +364,7 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                       <span>{savedHistoryId ? "Atualizar no Meu Histórico" : "Salvar no Meu Histórico"}</span>
                     </h2>
                     <p className="text-xs opacity-75">
-                      O gate de privacidade verifica o material antes de salvar para garantir ausência de dados pessoais de alunos ou termos clínicos.
+                      A verificação automática de privacidade confere o material antes de salvar para garantir que não haja dados pessoais de alunos nem termos clínicos.
                     </p>
                   </div>
                   {savedHistoryId && (

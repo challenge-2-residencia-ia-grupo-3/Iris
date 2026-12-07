@@ -539,7 +539,7 @@ describe("Etapas 4 e 5: Adaptação multiagentes e revisão HITL de textos corri
     fireEvent.click(radioProse4);
     expect(radioProse4.getAttribute("aria-checked")).toBe("true");
 
-    fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/Bloco 1 · 1\. Introdução/)).toBeTruthy();
@@ -787,7 +787,7 @@ describe("Etapas 4 e 5: Adaptação multiagentes e revisão HITL de textos corri
       </ThemeProvider>
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Executar Sistema Multiagentes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
 
     await waitFor(() => {
       expect(

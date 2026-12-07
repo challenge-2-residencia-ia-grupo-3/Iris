@@ -289,11 +289,13 @@ const ALL_ROUTES = [
     label: "Etapa 4 (/etapa-4)",
     seedSession: true,
     waitForReady: async (page) => {
-      await page.getByRole("button", { name: /Executar Sistema Multiagentes/i }).waitFor({ state: "visible", timeout: 30_000 });
+      await page
+        .getByRole("button", { name: /Gerar adaptação pedagógica|Executar Sistema Multiagentes/i })
+        .waitFor({ state: "visible", timeout: 30_000 });
       await page.waitForFunction(
         () => {
           const btn = Array.from(document.querySelectorAll("button")).find((b) =>
-            /Executar Sistema Multiagentes/i.test(b.textContent || "")
+            /Gerar adaptação pedagógica|Executar Sistema Multiagentes/i.test(b.textContent || "")
           );
           const ta = document.querySelector("#conteudo-principal textarea");
           const hasSeed =
