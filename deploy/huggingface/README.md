@@ -23,17 +23,19 @@ Backend stateless (Zero-Database de estudantes / LGPD) da **Plataforma Íris** p
 Configure em **Settings → Variables and secrets**:
 
 ### Secrets
-- `GROQ_API_KEY`: chave de API gratuita do Groq Cloud.
+- `ANTHROPIC_API_KEY`: chave de API da Anthropic (Claude) usada pelos agentes, gerador RAG e juiz de auditoria.
 - `RAG_PG_DSN`: URI PostgreSQL **Session Pooler (IPv4, porta 5432)** do Supabase com `?sslmode=require`.
 - `IRIS_APP_PG_DSN`: mesma URI Session Pooler do Supabase (schema `docente.*`).
 - `IRIS_JWT_SECRET`: segredo aleatório forte (mínimo 32 caracteres) para autenticação docente opcional.
 
 ### Variables
 - `IRIS_ENV=production`
-- `IRIS_LLM_PROVIDER=groq`
-- `RAG_LLM=groq`
-- `IRIS_LLM_MODEL=llama-3.3-70b-versatile`
-- `RAG_LLM_MODELO=llama-3.3-70b-versatile`
+- `IRIS_LLM_PROVIDER=anthropic`
+- `RAG_LLM=anthropic`
+- `IRIS_LLM_MODEL=claude-haiku-5-5`
+- `RAG_LLM_MODELO=claude-haiku-5-5`
+- `IRIS_ANTHROPIC_ESFORCO=low`
+- `RAG_ANTHROPIC_ESFORCO=low`
 - `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`
 - `RAG_BANCO=pgvector`
 - `RAG_METODO=qwen3+rerank50`

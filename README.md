@@ -25,7 +25,7 @@ A documentação completa do projeto é compilada e servida via **MkDocs Materia
 * **Visão do Produto:** Justificativa pedagógica, personas, proposta de valor e limites do MVP.
 * **Requisitos Funcionais (RF-01 a RF-16):** Especificação técnica completa de entrada de materiais (texto, documentos e voz via `faster-whisper`), parametrização cirúrgica, travas curriculares, motor RAG, multiagentes, revisão lado a lado, exportação PDF/DOCX, Perfil Pedagógico Portátil e histórico docente sanitizado (`ADR-10`).
 * **Requisitos Não Funcionais (RNF-01 a RNF-12):** Critérios de privacidade (LGPD / `ADR-11`), latência, WCAG 2.1 AA, modularidade e métricas objetivas (TRCC $\ge 95\%$, Flesch PT-BR e RAGAS).
-* **Arquitetura & Decisões (`ADR-01` a `ADR-12`):** Diagramas, fluxo *stateless* Zero-Database de estudantes, roteamento híbrido de LLM sob LGPD (`ADR-11`) e decisão sobre orquestração sequencial vs. LangGraph (`ADR-12`).
+* **Arquitetura & Decisões (`ADR-01` a `ADR-13`):** Diagramas, fluxo *stateless* Zero-Database de estudantes, roteamento híbrido de LLM sob LGPD (`ADR-11`), decisão sobre orquestração sequencial vs. LangGraph (`ADR-12`) e arquitetura de deploy em nuvem (`ADR-13`).
 * **Metodologia CBL:** Big Idea, Essential Question, Guiding Questions e Roadmap de 7 semanas.
 * **Catálogo de Skills:** Instruções para agentes e papéis de engenharia/PO.
 
@@ -127,7 +127,11 @@ Variáveis recomendadas para deploy em domínio próprio (veja [.env.example](.e
 * `IRIS_FRONTEND_URL` e `IRIS_CORS_ORIGINS`: origens autorizadas no `CORSMiddleware` do backend FastAPI.
 * `IRIS_ENV` e `IRIS_JWT_SECRET`: por padrão o `docker-compose.yml` inicia com `IRIS_ENV=development` (segredo efêmero em memória para demo e clone limpo funcionarem de primeira). Em deploy de produção real fora de `localhost`, defina `IRIS_ENV=production` junto com um `IRIS_JWT_SECRET` forte no `.env` (`ADR-10`).
 * `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false`: mantém envio externo desligado por padrão (`ADR-11`).
-* *Build args* opcionais do `backend/Dockerfile`: `INSTALL_VOZ=true|false`, `INSTALL_RAG=false|true`, `INSTALL_OCR=true|false` (`INSTALL_OCR=true` e `INSTALL_VOZ=true` vêm ativados por padrão).
+* *Build args* opcionais do `backend/Dockerfile`: `INSTALL_VOZ=true|false`, `INSTALL_RAG=false|true`, `INSTALL_TORCH_CPU=false|true`, `INSTALL_OCR=true|false` (`INSTALL_OCR=true` e `INSTALL_VOZ=true` vêm ativados por padrão).
+
+### Deploy em Nuvem (Produção — Branch `main`)
+
+A topologia oficial em nuvem utiliza **Vercel** (Frontend Next.js 14 em `frontend/`) + **Render Free Docker** (Backend FastAPI via `./backend/Dockerfile`) + **Supabase** (`sa-east-1`, PostgreSQL 17 + `pgvector` para `public.iris_trechos` e `docente.*`, com RLS) + **Anthropic API (Claude `claude-haiku-5-5`)**, com deploy contínuo automático a partir da branch `main` (via PR `dev` → `main`). Consulte o passo a passo completo em [docs/deploy_nuvem.md](docs/deploy_nuvem.md) e o guia operacional para agentes em [AGENTS.md](AGENTS.md).
 
 ### Execução Manual Individual (Backend FastAPI, Frontend Next.js e MkDocs)
 
@@ -156,6 +160,7 @@ uv run --frozen python scripts/audit_zero_database.py
 
 ```text
 iris/
+├── AGENTS.md                     # Guia operacional para agentes de IA, guardrails e topologia de deploy
 ├── .env.example                  # Exemplo padronizado de variáveis de ambiente (inclui CORS e ADR-10/11)
 ├── docker-compose.yml            # PostgreSQL 16 + pgvector + perfil opcional "app" (backend + frontend)
 ├── backend/                      # Camada de Backend Python (FastAPI + Agentes + RAG Bridge)
