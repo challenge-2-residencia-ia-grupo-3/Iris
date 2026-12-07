@@ -1,0 +1,2046 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação oficial do Projeto Íris (Challenge 2 - Residência em IA: UnB / Lab Livre / Eldorado / Softex / MCTI)">
+      
+      
+        <meta name="author" content="Grupo 3 - Residência em IA">
+      
+      
+        <link rel="canonical" href="https://challenge-2-residencia-ia-grupo-3.github.io/Iris/sistema_multiagentes/">
+      
+      
+        <link rel="prev" href="../deploy_nuvem/">
+      
+      
+        <link rel="next" href="../auditoria_agentes/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Sistema Multiagentes (Semana 4) - Íris — Plataforma Inteligente de Adaptação Pedagógica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Plus Jakarta Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#sistema-multiagentes-arquitetura-responsabilidades-e-colaboracao-semana-4" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-header__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../assets/logo.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Íris — Plataforma Inteligente de Adaptação Pedagógica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sistema Multiagentes (Semana 4)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Compartilhar" aria-label="Compartilhar" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../definicao_projeto_entrega/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Entrega Semanal
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../visao_produto/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Visão do Produto
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../requisitos_funcionais/" class="md-tabs__link">
+          
+  
+  
+  Requisitos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../metricas_finais/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas Finais (Semana 7)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../arquitetura/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../deploy_nuvem/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Deploy em Nuvem (Produção)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Agentes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../perfil_pedagogico/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Perfil Pedagógico
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../exportacao_material/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Exportação do Material
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../revisao_docente/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Revisão e Homologação
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../etapa5_revisao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Etapa 5 — Revisão Lado a Lado
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../audio_observacao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Observação por Voz
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../rag/relatorio/" class="md-tabs__link">
+          
+  
+  
+  Base de Conhecimento e RAG
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cbl/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Metodologia CBL
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../skills/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Catálogo de Skills
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../roteiro_testes/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roteiro de Testes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-nav__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../assets/logo.jpg" alt="logo">
+
+    </a>
+    Íris — Plataforma Inteligente de Adaptação Pedagógica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../definicao_projeto_entrega/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entrega Semanal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../visao_produto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão do Produto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requisitos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos_nao_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Não Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backlog_rastreabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog & Rastreabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metricas_finais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas Finais (Semana 7)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_nuvem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy em Nuvem (Produção)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agentes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sistema Multiagentes (Semana 4)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sistema Multiagentes (Semana 4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-diagrama-da-arquitetura-dos-agentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Diagrama da Arquitetura dos Agentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-descricao-das-responsabilidades-de-cada-agente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Descrição das Responsabilidades de Cada Agente
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-fluxo-de-interacao-e-colaboracao-entre-os-agentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Fluxo de Interação e Colaboração entre os Agentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-demonstracao-pratica-execucao-ponta-a-ponta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Demonstração Prática (Execução Ponta a Ponta)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Demonstração Prática (Execução Ponta a Ponta)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-demonstracao-via-terminal-make-multiagentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. Demonstração via Terminal (make multiagentes)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-demonstracao-na-aplicacao-web-etapa-1-etapa-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. Demonstração na Aplicação Web (Etapa 1 → Etapa 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-decisao-arquitetural-sobre-orquestracao-sequencial-vs-langgraph-adr-12-116" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Decisão Arquitetural sobre Orquestração (Sequencial vs. LangGraph — ADR-12 / #116)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auditoria_agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como Auditamos os Agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agente_auditor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agente Auditor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../perfil_pedagogico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perfil Pedagógico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exportacao_material/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exportação do Material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../revisao_docente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Revisão e Homologação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../etapa5_revisao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Etapa 5 — Revisão Lado a Lado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../audio_observacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observação por Voz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de Conhecimento e RAG
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Base de Conhecimento e RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relatório Técnico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/avaliacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avaliação do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/forma_de_julgar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forma de julgar (juiz)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/concordancia_juiz_pessoa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concordância juiz × pessoas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/semana3/relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM x RAG (Semana 3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/painel_qualidade_comparativo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel de qualidade (comparativo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cbl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metodologia CBL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo de Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roteiro_testes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roteiro de Testes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-diagrama-da-arquitetura-dos-agentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Diagrama da Arquitetura dos Agentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-descricao-das-responsabilidades-de-cada-agente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Descrição das Responsabilidades de Cada Agente
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-fluxo-de-interacao-e-colaboracao-entre-os-agentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Fluxo de Interação e Colaboração entre os Agentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-demonstracao-pratica-execucao-ponta-a-ponta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Demonstração Prática (Execução Ponta a Ponta)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Demonstração Prática (Execução Ponta a Ponta)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-demonstracao-via-terminal-make-multiagentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. Demonstração via Terminal (make multiagentes)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-demonstracao-na-aplicacao-web-etapa-1-etapa-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. Demonstração na Aplicação Web (Etapa 1 → Etapa 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-decisao-arquitetural-sobre-orquestracao-sequencial-vs-langgraph-adr-12-116" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Decisão Arquitetural sobre Orquestração (Sequencial vs. LangGraph — ADR-12 / #116)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navegação" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Início
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Agentes
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="sistema-multiagentes-arquitetura-responsabilidades-e-colaboracao-semana-4">Sistema Multiagentes — Arquitetura, Responsabilidades e Colaboração (Semana 4)<a class="headerlink" href="#sistema-multiagentes-arquitetura-responsabilidades-e-colaboracao-semana-4" title="Permanent link">&para;</a></h1>
+<p>Este documento consolida os entregáveis técnicos da <strong>Semana 4 do Challenge 2 (Residência em IA — Grupo 3)</strong> para o <strong>Sistema Multiagentes da plataforma Íris</strong>, conectando os quatro agentes especializados implementados sob o <strong>Épico 2.1 (<code>#15</code>)</strong>:</p>
+<ol>
+<li><strong>Agente Extrator Curricular</strong> (<code>CurriculumExtractorAgent</code> — Issue <code>#17</code>)</li>
+<li><strong>Agente Estrategista RAG</strong> (<code>StrategistAgent</code> — Issue <code>#16</code>)</li>
+<li><strong>Agente Adaptador Pedagógico</strong> (<code>AdapterAgent</code> + <code>CicloComAuditor</code> — Issue <code>#18</code>)</li>
+<li><strong>Agente Auditor de Integridade</strong> (<code>AgenteAuditor</code> — Issue <code>#19</code>)</li>
+</ol>
+<hr />
+<h2 id="1-diagrama-da-arquitetura-dos-agentes">1. Diagrama da Arquitetura dos Agentes<a class="headerlink" href="#1-diagrama-da-arquitetura-dos-agentes" title="Permanent link">&para;</a></h2>
+<p>A orquestração é conduzida de forma <strong>100% stateless e em memória</strong> por <code>MultiAgentOrchestrator</code> (<code>backend/src/iris/agents/orchestrator.py</code>), após sanitização preventiva de dados pessoais (PII) e decomposição estrutural determinística da atividade.</p>
+<blockquote>
+<p><strong>Versão para entrega (Teams / PDF):</strong> <a href="../entregas/semana4_sistema_multiagentes.pdf"><code>docs/entregas/semana4_sistema_multiagentes.pdf</code></a> (com os diagramas vetorizados em <a href="../figuras/multiagentes_arquitetura.svg"><code>docs/figuras/multiagentes_arquitetura.svg</code></a> e <a href="../figuras/multiagentes_sequencia.svg"><code>docs/figuras/multiagentes_sequencia.svg</code></a>).</p>
+</blockquote>
+<pre class="mermaid"><code>flowchart TD
+    In["Insumo Pedagógico + Perfil Funcional (Etapas 1–3)&lt;br/&gt;Texto/Upload + selected_ids + Nível (1, 2 ou 3) + Travas Manuais"] --&gt; PII["Gateway Local de Privacidade&lt;br/&gt;sanitize_pii (Zero-Retention)"]
+    PII --&gt; Dec["Decompositor Estrutural Determinístico&lt;br/&gt;decompose_material (#5)"]
+
+    subgraph Orquestrador["Orquestrador Multiagentes (POST /api/v1/agents/adapt • make multiagentes)"]
+        direction TB
+        Ag1["1. Agente Extrator Curricular (#17)&lt;br/&gt;Papel: Analysis Agent&lt;br/&gt;Extrai invariantes BNCC &amp; alerta anti-muleta"]
+        Ag2["2. Agente Estrategista RAG (#16)&lt;br/&gt;Papel: Research Agent&lt;br/&gt;Busca filtrada por barreira + diretiva citada [T1..Tn]"]
+        Ag3["3. Agente Adaptador Pedagógico (#18)&lt;br/&gt;Papel: Communication Agent&lt;br/&gt;Reescreve apresentação + verificar_escopo"]
+        Ag4["4. Agente Auditor de Integridade (#19)&lt;br/&gt;Papel: Validation Agent&lt;br/&gt;TRCC &gt;= 95%, anti-muleta &amp; não-intrusividade"]
+
+        Ag1 -- "CurriculumInvariants" --&gt; Ag2
+        Ag1 -- "CurriculumInvariants" --&gt; Ag3
+        Ag1 -- "conceitos_obrigatorios&lt;br/&gt;termos_tecnicos_intocaveis&lt;br/&gt;alerta_anti_muleta" --&gt; Ag4
+        Ag2 -- "diretiva_psicopedagogica [Tn]" --&gt; Ag3
+        Ag3 -- "Minuta adaptada" --&gt; Ag4
+        Ag4 -- "Reprovação + feedback() (até 2 retentativas)" --&gt; Ag3
+    end
+
+    KB[("Base Científica RAG (#16)&lt;br/&gt;pgvector / BM25 + Catálogo TDAH (#39)")] &lt;--&gt; Ag2
+
+    Dec --&gt; Ag1
+    Ag4 -- "Aprovado (TRCC &gt;= 95%)&lt;br/&gt;ou Circuit Breaker (requer_revisao_humana)" --&gt; Out["Etapa 5: Revisão Lado a Lado&lt;br/&gt;Human-in-the-Loop + Exportação PDF/DOCX"]</code></pre>
+<hr />
+<h2 id="2-descricao-das-responsabilidades-de-cada-agente">2. Descrição das Responsabilidades de Cada Agente<a class="headerlink" href="#2-descricao-das-responsabilidades-de-cada-agente" title="Permanent link">&para;</a></h2>
+<p>Os quatro agentes foram especializados segundo princípios de <strong>separação estrita de papéis</strong> e <strong>guardrails determinísticos</strong>, garantindo que um único prompt monolítico não simplifique o currículo nem dê respostas prontas (<em>efeito muleta</em>).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Agente no Íris</th>
+<th style="text-align: left;">Papel Multiagentes</th>
+<th style="text-align: left;">Issue / Módulo</th>
+<th style="text-align: left;">Entradas</th>
+<th style="text-align: left;">Saídas (Contrato Pydantic)</th>
+<th style="text-align: left;">Guardrails Determinísticos e Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Agente Extrator Curricular</strong><br/>(<code>CurriculumExtractorAgent</code>)</td>
+<td style="text-align: left;"><strong>Analysis Agent</strong><br/><em>(Análise e síntese de invariantes)</em></td>
+<td style="text-align: left;"><code>#17</code><br/><code>backend/src/iris/agents/curriculum_extractor.py</code></td>
+<td style="text-align: left;">Enunciado da questão, contexto de apoio, disciplina, ano escolar e travas manuais do docente</td>
+<td style="text-align: left;"><code>ExtractionResult</code><br/>(<code>CurriculumInvariants</code> + <code>ExtractionTelemetry</code>)</td>
+<td style="text-align: left;">Normaliza verbo de comando BNCC para infinitivo, injeta travas manuais obrigatoriamente e possui fallback léxico/regex caso o LLM falhe ou esteja offline.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Agente Estrategista RAG</strong><br/>(<code>StrategistAgent</code>)</td>
+<td style="text-align: left;"><strong>Research Agent</strong><br/><em>(Recuperação de evidências científicas)</em></td>
+<td style="text-align: left;"><code>#16</code><br/><code>backend/src/iris/agents/strategist_agent.py</code></td>
+<td style="text-align: left;"><code>StrategyRequest</code> (<code>caracteristicas</code> ativadas, <code>nivel</code>, <code>invariantes</code>, <code>enunciado</code>)</td>
+<td style="text-align: left;"><code>StrategyResult</code><br/>(<code>diretiva</code>, <code>intervencoes</code>, <code>fontes</code>, <code>StrategyTelemetry</code>)</td>
+<td style="text-align: left;">Filtro pré-prompt pela barreira associada (<code>trechos_fora_do_filtro</code>); conferência pós-LLM vetando intervenções sem citação <code>[Tn]</code>, com <span class="arithmatex">\(&gt;40\)</span> palavras, de característica não selecionada ou com cópia literal (<span class="arithmatex">\(\ge 12\)</span> palavras). Fallback para diretiva estruturada do catálogo + citações.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Agente Adaptador Pedagógico</strong><br/>(<code>AdapterAgent</code> + <code>CicloComAuditor</code>)</td>
+<td style="text-align: left;"><strong>Communication Agent</strong><br/><em>(Adaptação da apresentação ao público-alvo)</em></td>
+<td style="text-align: left;"><code>#18</code><br/><code>backend/src/iris/agents/adapter_agent.py</code></td>
+<td style="text-align: left;"><code>AdaptationRequest</code> (<code>enunciado</code>, <code>id_caracteristica</code>, <code>nivel</code>, <code>invariantes</code>, <code>diretiva_psicopedagogica</code>, <code>feedback_auditor</code>, <code>minuta_anterior</code>)</td>
+<td style="text-align: left;"><code>AdaptationResult</code><br/>(<code>texto_adaptado</code>, <code>justificativas</code>, <code>ScopeReport</code>, <code>AdaptationTelemetry</code>)</td>
+<td style="text-align: left;">Toda saída do LLM passa por <code>verificar_escopo()</code> (contagem de palavras, ordem via LCS e retenção da trava). Se reprovar ou falhar, aciona saída de reserva determinística (<code>destacar_comandos</code> no Nível 1; <code>decompor_em_etapas</code> nos Níveis 2 e 3).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Agente Auditor de Integridade</strong><br/>(<code>AgenteAuditor</code>)</td>
+<td style="text-align: left;"><strong>Validation Agent</strong><br/><em>(Validação, inconsistências e auto-correção)</em></td>
+<td style="text-align: left;"><code>#19</code><br/><code>backend/src/iris/agents/auditor.py</code></td>
+<td style="text-align: left;">Enunciado original, minuta adaptada, <code>CurriculumInvariants</code> e <code>caracteristicas_nao_selecionadas</code></td>
+<td style="text-align: left;"><code>ResultadoAuditoria</code> e <code>RelatorioCiclo</code> (<code>aprovado</code>, <code>texto_final</code>, <code>requer_revisao_humana</code>)</td>
+<td style="text-align: left;">Calcula TRCC determinística (<span class="arithmatex">\(\ge 95\%\)</span>), exige 100% dos <code>termos_tecnicos_intocaveis</code>, detecta marcas de gabarito/cálculo resolvido/eliminação de alternativas e usa juiz LLM apenas sobre <code>trechos_novos</code> com citação literal obrigatória. Falha fechado (<em>Circuit Breaker</em> em <code>max_tentativas=3</code>, equivalente a <code>max_retries=2</code> no ADR-06).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-fluxo-de-interacao-e-colaboracao-entre-os-agentes">3. Fluxo de Interação e Colaboração entre os Agentes<a class="headerlink" href="#3-fluxo-de-interacao-e-colaboracao-entre-os-agentes" title="Permanent link">&para;</a></h2>
+<p>O diagrama de sequência abaixo detalha os contratos trocados entre os quatro agentes, incluindo o <strong>ciclo iterativo de auto-correção</strong> entre o <code>AgenteAuditor</code> e o <code>AdapterAgent</code> (via <code>CicloComAuditor</code>):</p>
+<pre class="mermaid"><code>sequenceDiagram
+    autonumber
+    actor Docente as Docente / API
+    participant Orq as MultiAgentOrchestrator
+    participant Ext as Agente Extrator (#17)
+    participant Est as Agente Estrategista RAG (#16)
+    participant RAG as Base Científica (DUA/MEC)
+    participant Adp as Agente Adaptador (#18)
+    participant Aud as Agente Auditor (#19)
+
+    Docente-&gt;&gt;Orq: Material + selected_ids + nivel + travas_manuais
+    Note over Orq: sanitize_pii() + decompose_material()
+
+    Orq-&gt;&gt;Ext: extract_with_telemetry(enunciado, trava_manual)
+    Ext--&gt;&gt;Orq: CurriculumInvariants (conceitos, intocáveis, verbo BNCC, alerta_anti_muleta)
+
+    Orq-&gt;&gt;Est: strategize(selected_ids, nivel, invariantes, enunciado)
+    Est-&gt;&gt;RAG: buscar_por_caracteristica_atomica(barreira estrita)
+    RAG--&gt;&gt;Est: Trechos [T1..Tn] filtrados por metadado
+    Note over Est: Valida citações [Tn], limite &lt;= 40 palavras e anti-cópia
+    Est--&gt;&gt;Orq: StrategyResult (diretiva citada + fontes bibliográficas)
+
+    loop Ciclo de Auto-Correção (até max_tentativas = 3)
+        Aud-&gt;&gt;Adp: adaptar(feedback_auditor, minuta_anterior) via CicloComAuditor
+        Note over Adp: Gera minuta e valida verificar_escopo()
+        Adp--&gt;&gt;Aud: texto_adaptado (Tentativa k)
+
+        Note over Aud: 1. TRCC &gt;= 95% + termos intocáveis&lt;br/&gt;2. Sinais determinísticos anti-muleta&lt;br/&gt;3. Juiz LLM sobre trechos_novos (se houver acréscimo)
+
+        alt Reprovado e tentativas &lt; max_tentativas
+            Aud--&gt;&gt;Adp: feedback() objetivo + minuta_anterior reprovada
+        else Aprovado ou tentativas esgotadas
+            Aud--&gt;&gt;Orq: RelatorioCiclo (aprovado / requer_revisao_humana)
+        end
+    end
+
+    Orq--&gt;&gt;Docente: MultiAgentMaterialResponse (trace dos 4 agentes + payload Etapa 5)</code></pre>
+<hr />
+<h2 id="4-demonstracao-pratica-execucao-ponta-a-ponta">4. Demonstração Prática (Execução Ponta a Ponta)<a class="headerlink" href="#4-demonstracao-pratica-execucao-ponta-a-ponta" title="Permanent link">&para;</a></h2>
+<p>A colaboração entre os quatro agentes pode ser testada tanto pelo <strong>terminal (CLI)</strong> quanto diretamente pela <strong>interface web</strong> da aplicação Íris:</p>
+<h3 id="41-demonstracao-via-terminal-make-multiagentes">4.1. Demonstração via Terminal (<code>make multiagentes</code>)<a class="headerlink" href="#41-demonstracao-via-terminal-make-multiagentes" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>iris
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>make<span class="w"> </span>multiagentes
+</span></code></pre></div>
+<p>Ou executando diretamente com parâmetros customizados:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>iris
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>backend/src:rag/iris-rag/pacote<span class="w"> </span>.venv/bin/python3<span class="w"> </span>scripts/demo_multiagentes.py<span class="w"> </span>--demo<span class="w"> </span>--provider<span class="w"> </span>extractive
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>backend/src:rag/iris-rag/pacote<span class="w"> </span>.venv/bin/python3<span class="w"> </span>scripts/demo_multiagentes.py<span class="w"> </span>--question<span class="w"> </span>Q18<span class="w"> </span>--nivel<span class="w"> </span><span class="m">3</span><span class="w"> </span>--simular-autocorrecao
+</span></code></pre></div>
+<p>A demonstração oficial (<code>--demo</code>) executa dois cenários:
+1. <strong>Cenário 1 (Fluxo Completo com Aprovação Direta — <code>Q13</code> Matemática):</strong>
+   * <strong>Extrator (<code>#17</code>)</strong> isola os invariantes <code>["equação", "2x + 6 = 14"]</code> e o verbo BNCC <code>"resolver"</code>.
+   * <strong>Estrategista RAG (<code>#16</code>)</strong> recupera os trechos <code>[T1..T5]</code> para a barreira <code>memoria_trabalho</code> e monta a diretiva citada.
+   * <strong>Adaptador (<code>#18</code>)</strong> separa os dois comandos em checklist numerado no Nível 2 (<code>1. [ ] **Resolva** a equação 2x + 6 = 14</code> / <code>2. [ ] **Verifique** se o valor encontrado está correto.</code>), passando no laudo de isolamento de escopo.
+   * <strong>Auditor (<code>#19</code>)</strong> confirma <strong>TRCC = 100%</strong>, ausência de resolução indevida e aprova na <strong>Tentativa 1</strong>.
+2. <strong>Cenário 2 (Colaboração e Auto-Correção <code>Auditor ↔ Adaptador</code> — <code>Q18</code> Ciências):</strong>
+   * Na <strong>Tentativa 1</strong>, simula-se uma omissão de conceito obrigatório da trava curricular (<code>plantas</code>).
+   * O <strong>Agente Auditor (<code>#19</code>)</strong> reprova a minuta (<span class="arithmatex">\(\text{TRCC} &lt; 95\%\)</span>) e envia automaticamente o feedback corretivo (<code>"Reinclua os conceitos-chave ausentes, exatamente como no original: plantas."</code>) junto com a minuta reprovada para o <strong>Agente Adaptador (<code>#18</code>)</strong>.
+   * Na <strong>Tentativa 2</strong>, o <strong>Adaptador</strong> regenera a questão preservando todos os conceitos da trava em passos do Nível 3, e o <strong>Auditor</strong> aprova com <strong>TRCC = 100%</strong>.</p>
+<h3 id="42-demonstracao-na-aplicacao-web-etapa-1-etapa-5">4.2. Demonstração na Aplicação Web (<code>Etapa 1</code> → <code>Etapa 5</code>)<a class="headerlink" href="#42-demonstracao-na-aplicacao-web-etapa-1-etapa-5" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Suba o backend e o frontend com <code>make up</code> dentro de <code>iris/</code>.</li>
+<li>Acesse <code>http://localhost:3000</code>:</li>
+<li><strong>Etapa 1 (<code>/etapa-1</code>):</strong> Insira ou faça upload de uma atividade didática (passando pelo sanitizador de PII).</li>
+<li><strong>Etapa 2 (<code>/etapa-2</code>):</strong> Selecione a(s) característica(s) funcional(is) observada(s) no catálogo TDAH.</li>
+<li><strong>Etapa 3 (<code>/etapa-3</code>):</strong> Calibre o nível de andaime (Nível 1, 2 ou 3) e avance para a Etapa 4.</li>
+<li><strong>Etapa 4 (<code>/etapa-4</code>):</strong> Acione <strong>"Executar Sistema Multiagentes"</strong> (com opção de testar em modo <code>auto</code>, <code>extractive</code>, <code>ollama</code> ou <code>groq</code>, informar travas manuais e ativar a simulação de auto-correção) via <code>POST /api/v1/agents/adapt</code>. A tela exibe os 4 cards de colaboração dos agentes e o histórico de tentativas do Auditor.</li>
+<li><strong>Etapa 5 (<code>/etapa-5</code>):</strong> Revise lado a lado o original e a versão adaptada, consulte as justificativas DUA, edite/homologue e exporte em PDF ou DOCX.</li>
+</ol>
+<hr />
+<h2 id="5-decisao-arquitetural-sobre-orquestracao-sequencial-vs-langgraph-adr-12-116">5. Decisão Arquitetural sobre Orquestração (Sequencial vs. LangGraph — ADR-12 / <code>#116</code>)<a class="headerlink" href="#5-decisao-arquitetural-sobre-orquestracao-sequencial-vs-langgraph-adr-12-116" title="Permanent link">&para;</a></h2>
+<p>No MVP, o pipeline de produção mantém o orquestrador sequencial (<code>MultiAgentOrchestrator</code> em <code>backend/src/iris/agents/orchestrator.py</code>), mantendo o protótipo em <strong>LangGraph</strong> isolado no grupo opcional <code>grafo</code> (<code>backend/src/iris/eval/arquitetura_langgraph.py</code> e <code>rag/iris-rag/bancada/langgraph/PROPOSTA.md</code>). A avaliação controlada em 30 questões registrou equivalência integral (<code>30/30</code>, sem ganho de qualidade e com <em>overhead</em> de apenas 0,015 s/questão contra ~39 s dos agentes), enquanto a revisão docente (<em>Human-in-the-Loop</em>) já ocorre na Etapa 5 (<code>#22</code>) fora do grafo e o uso de <em>checkpointer</em>/<code>interrupt</code> entre requisições atritaria com o princípio <em>Zero-Database</em> (<code>ADR-01</code>/<code>RNF-01</code>/<code>RNF-02</code>).</p>
+<p>A migração do fluxo de produção para LangGraph só será reaberta pós-MVP se surgirem os gatilhos definidos na <a href="../arquitetura/#5-quadro-de-decisoes-arquiteturais-e-protocolos-de-teste-adrs"><code>ADR-12</code></a>:
+* <strong>Múltiplos desvios condicionais:</strong> novos ramos de decisão além do laço <code>Adaptador ↔ Auditor</code> (por exemplo, roteamento condicional para OCR ou atalho de agentes no Nível 1).
+* <strong>Retomada após falha entre execuções longas:</strong> necessidade operacional de retomar etapas intermediárias sem reexecutar o Extrator/Estrategista, desde que acompanhada de política <em>Zero-Retention</em> para o estado e garantia explícita de <code>LANGSMITH_TRACING=false</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.path", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tabs.link", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+    
+  </body>
+</html>

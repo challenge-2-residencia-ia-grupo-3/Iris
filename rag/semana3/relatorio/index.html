@@ -1,0 +1,4379 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação oficial do Projeto Íris (Challenge 2 - Residência em IA: UnB / Lab Livre / Eldorado / Softex / MCTI)">
+      
+      
+        <meta name="author" content="Grupo 3 - Residência em IA">
+      
+      
+        <link rel="canonical" href="https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/semana3/relatorio/">
+      
+      
+        <link rel="prev" href="../../concordancia_juiz_pessoa/">
+      
+      
+        <link rel="next" href="../../painel_qualidade_comparativo/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>LLM x RAG (Semana 3) - Íris — Plataforma Inteligente de Adaptação Pedagógica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Plus Jakarta Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#iris-llm-sozinho-busca-sem-llm-e-rag-com-llm-no-agente-estrategista" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../../.." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-header__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../../../assets/logo.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Íris — Plataforma Inteligente de Adaptação Pedagógica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              LLM x RAG (Semana 3)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Compartilhar" aria-label="Compartilhar" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../definicao_projeto_entrega/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Entrega Semanal
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../visao_produto/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Visão do Produto
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../requisitos_funcionais/" class="md-tabs__link">
+          
+  
+  
+  Requisitos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../metricas_finais/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas Finais (Semana 7)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../arquitetura/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../deploy_nuvem/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Deploy em Nuvem (Produção)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../sistema_multiagentes/" class="md-tabs__link">
+          
+  
+  
+  Agentes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../perfil_pedagogico/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Perfil Pedagógico
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../exportacao_material/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Exportação do Material
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../revisao_docente/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Revisão e Homologação
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../etapa5_revisao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Etapa 5 — Revisão Lado a Lado
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../audio_observacao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Observação por Voz
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../relatorio/" class="md-tabs__link">
+          
+  
+  
+  Base de Conhecimento e RAG
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../cbl/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Metodologia CBL
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../skills/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Catálogo de Skills
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../roteiro_testes/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roteiro de Testes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-nav__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../../../assets/logo.jpg" alt="logo">
+
+    </a>
+    Íris — Plataforma Inteligente de Adaptação Pedagógica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../definicao_projeto_entrega/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entrega Semanal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../visao_produto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão do Produto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requisitos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requisitos_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requisitos_nao_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Não Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../backlog_rastreabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog & Rastreabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../metricas_finais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas Finais (Semana 7)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../deploy_nuvem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy em Nuvem (Produção)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agentes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../sistema_multiagentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sistema Multiagentes (Semana 4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../auditoria_agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como Auditamos os Agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../agente_auditor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agente Auditor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../perfil_pedagogico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perfil Pedagógico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../exportacao_material/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exportação do Material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../revisao_docente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Revisão e Homologação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../etapa5_revisao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Etapa 5 — Revisão Lado a Lado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../audio_observacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observação por Voz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de Conhecimento e RAG
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Base de Conhecimento e RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relatório Técnico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../avaliacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avaliação do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../forma_de_julgar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forma de julgar (juiz)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concordancia_juiz_pessoa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concordância juiz × pessoas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM x RAG (Semana 3)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM x RAG (Semana 3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resumo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-introducao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 INTRODUÇÃO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 INTRODUÇÃO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-contexto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Contexto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-escopo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Escopo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-hipoteses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Hipóteses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-organizacao-do-documento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Organização do documento
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-fundamentacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 FUNDAMENTAÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sistema-avaliado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 SISTEMA AVALIADO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 SISTEMA AVALIADO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-fluxo-de-consulta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Fluxo de consulta
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-versoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Versões
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-metodologia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 METODOLOGIA
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 METODOLOGIA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-desenho" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Desenho
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-conjuntos-de-teste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Conjuntos de teste
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-condicoes-e-configuracao-fixa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Condições e configuração fixa
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-metricas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Métricas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Juiz
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-analise-estatistica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Análise estatística
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-regra-de-decisao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Regra de decisão
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 EXECUÇÃO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5 EXECUÇÃO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-geracao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Geração
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-julgamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Julgamento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-desvios-registrados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Desvios registrados
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-resultados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 RESULTADOS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6 RESULTADOS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-respostas-ao-professor-com-o-modelo-de-producao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Respostas ao professor com o modelo de produção
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-diferencas-pareadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Diferenças pareadas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-busca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Busca
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-produto-teste-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Produto (teste D)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-modelo-maior-h4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 Modelo maior (H4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#66-estabilidade-do-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.6 Estabilidade do juiz
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#67-rodada-complementar-busca-com-50-candidatos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.7 Rodada complementar: busca com 50 candidatos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#68-rodada-complementar-perguntas-sem-resposta-na-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.8 Rodada complementar: perguntas sem resposta na base
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#69-busca-certa-e-busca-errada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.9 Busca certa e busca errada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#610-comparacoes-multiplas-e-poder-do-teste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.10 Comparações múltiplas e poder do teste
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#611-diagnostico-do-teste-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.11 Diagnóstico do teste D
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-analise-de-erros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 ANÁLISE DE ERROS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-decisao-e-recomendacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8 DECISÃO E RECOMENDAÇÃO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8 DECISÃO E RECOMENDAÇÃO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-resultado-da-regra-de-decisao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Resultado da regra de decisão
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-recomendacao-para-o-produto-interpretacao-posterior-ao-resultado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Recomendação para o produto (interpretação posterior ao resultado)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-ameacas-a-validade-e-limitacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9 AMEAÇAS À VALIDADE E LIMITAÇÕES
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9 AMEAÇAS À VALIDADE E LIMITAÇÕES">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-validade-de-construto-se-as-medidas-medem-o-que-se-pretende" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 Validade de construto: se as medidas medem o que se pretende
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-validade-interna-se-as-diferencas-vem-das-condicoes-comparadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 Validade interna: se as diferenças vêm das condições comparadas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-validade-de-conclusao-estatistica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 Validade de conclusão estatística
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94-validade-externa-ate-onde-os-resultados-se-aplicam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 Validade externa: até onde os resultados se aplicam
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-consideracoes-finais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10 CONSIDERAÇÕES FINAIS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REFERÊNCIAS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-a-prompt-do-teste-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE A – PROMPT DO TESTE A
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-b-rubrica-do-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE B – RUBRICA DO JUIZ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-c-projeto-e-reproducao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE C – PROJETO E REPRODUÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-d-ambiente-de-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE D – AMBIENTE DE EXECUÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-e-perguntas-sem-resposta-na-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE E – PERGUNTAS SEM RESPOSTA NA BASE
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../painel_qualidade_comparativo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel de qualidade (comparativo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../cbl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metodologia CBL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo de Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../roteiro_testes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roteiro de Testes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resumo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-introducao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 INTRODUÇÃO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 INTRODUÇÃO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-contexto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Contexto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-escopo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Escopo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-hipoteses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Hipóteses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-organizacao-do-documento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Organização do documento
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-fundamentacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 FUNDAMENTAÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sistema-avaliado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 SISTEMA AVALIADO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 SISTEMA AVALIADO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-fluxo-de-consulta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Fluxo de consulta
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-versoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Versões
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-metodologia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 METODOLOGIA
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 METODOLOGIA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-desenho" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Desenho
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-conjuntos-de-teste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Conjuntos de teste
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-condicoes-e-configuracao-fixa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Condições e configuração fixa
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-metricas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Métricas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Juiz
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-analise-estatistica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Análise estatística
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-regra-de-decisao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Regra de decisão
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 EXECUÇÃO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5 EXECUÇÃO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-geracao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Geração
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-julgamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Julgamento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-desvios-registrados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Desvios registrados
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-resultados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 RESULTADOS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6 RESULTADOS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-respostas-ao-professor-com-o-modelo-de-producao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Respostas ao professor com o modelo de produção
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-diferencas-pareadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Diferenças pareadas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-busca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Busca
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-produto-teste-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Produto (teste D)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-modelo-maior-h4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 Modelo maior (H4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#66-estabilidade-do-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.6 Estabilidade do juiz
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#67-rodada-complementar-busca-com-50-candidatos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.7 Rodada complementar: busca com 50 candidatos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#68-rodada-complementar-perguntas-sem-resposta-na-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.8 Rodada complementar: perguntas sem resposta na base
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#69-busca-certa-e-busca-errada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.9 Busca certa e busca errada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#610-comparacoes-multiplas-e-poder-do-teste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.10 Comparações múltiplas e poder do teste
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#611-diagnostico-do-teste-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.11 Diagnóstico do teste D
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-analise-de-erros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 ANÁLISE DE ERROS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-decisao-e-recomendacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8 DECISÃO E RECOMENDAÇÃO
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8 DECISÃO E RECOMENDAÇÃO">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-resultado-da-regra-de-decisao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Resultado da regra de decisão
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-recomendacao-para-o-produto-interpretacao-posterior-ao-resultado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Recomendação para o produto (interpretação posterior ao resultado)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-ameacas-a-validade-e-limitacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9 AMEAÇAS À VALIDADE E LIMITAÇÕES
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9 AMEAÇAS À VALIDADE E LIMITAÇÕES">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-validade-de-construto-se-as-medidas-medem-o-que-se-pretende" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 Validade de construto: se as medidas medem o que se pretende
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-validade-interna-se-as-diferencas-vem-das-condicoes-comparadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 Validade interna: se as diferenças vêm das condições comparadas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-validade-de-conclusao-estatistica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 Validade de conclusão estatística
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94-validade-externa-ate-onde-os-resultados-se-aplicam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 Validade externa: até onde os resultados se aplicam
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-consideracoes-finais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10 CONSIDERAÇÕES FINAIS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REFERÊNCIAS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-a-prompt-do-teste-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE A – PROMPT DO TESTE A
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-b-rubrica-do-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE B – RUBRICA DO JUIZ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-c-projeto-e-reproducao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE C – PROJETO E REPRODUÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-d-ambiente-de-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE D – AMBIENTE DE EXECUÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-e-perguntas-sem-resposta-na-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE E – PERGUNTAS SEM RESPOSTA NA BASE
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navegação" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Início
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../relatorio/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Base de Conhecimento e RAG
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="iris-llm-sozinho-busca-sem-llm-e-rag-com-llm-no-agente-estrategista">Íris: LLM sozinho, busca sem LLM e RAG com LLM no Agente Estrategista<a class="headerlink" href="#iris-llm-sozinho-busca-sem-llm-e-rag-com-llm-no-agente-estrategista" title="Permanent link">&para;</a></h1>
+<p>Relatório técnico da Semana 3 do Segundo Desafio (LLM x RAG). Residência em IA, Turma 1 – Grupo 3. Brasília, 2026.</p>
+<p>A versão em PDF, de mesmo conteúdo, está em <a href="../relatorio.pdf">relatorio.pdf</a>.</p>
+<h2 id="resumo">Resumo<a class="headerlink" href="#resumo" title="Permanent link">&para;</a></h2>
+<p>Este relatório compara quatro formas de responder às perguntas de professores no Íris, sistema que adapta material didático para estudantes neurodivergentes: o modelo de linguagem sozinho (A), a busca sem modelo, que devolve os trechos recuperados (B), a geração aumentada por recuperação com modelo, que é o sistema atual (C), e o produto completo adaptando questões escolares com e sem recuperação (D). As hipóteses, as métricas e a regra de decisão foram escritas antes de qualquer execução. Com o modelo de produção, Llama 3.1 8B, em 40 perguntas e três repetições, um juiz automático (Claude Opus) que não conhecia a origem das respostas classificou como sustentadas pela base 77% das frases de C, ante 44% de A (diferença de 0,33; IC 95%: 0,15 a 0,50). C foi útil em 50% das respostas, ante 16% de A, e não apresentou fato inventado em nenhuma, ante 32% de A. Pela regra de decisão pré-registrada, entretanto, a condição escolhida é A: C não passou no requisito de abstenção, porque respondeu, nas três repetições, a uma das duas perguntas sem resposta na base. O relatório apresenta o resultado da regra tal como escrita e, em seção separada e identificada como interpretação posterior, recomenda manter a recuperação com modelo no produto, condicionada à correção da abstenção e a novo teste. No teste D não houve diferença entre as configurações, porque 83% das saídas foram a saída de reserva do Adaptador. Com um modelo maior, gpt-oss 20B, nenhuma condição passou no requisito de abstenção. Em rodada complementar com a busca de melhor recall (reordenação sobre 50 candidatos), os resultados de C não mudaram, e a busca com três trechos passou a ter utilidade equivalente à de C, sem fato inventado. Em segunda rodada complementar, com 25 perguntas novas sem resposta na base, C absteve-se em 68% delas (IC 95%: 48% a 84%) e, quando respondeu, trouxe fato ausente dos trechos em metade das perguntas; o escore da busca separou as perguntas com e sem resposta com AUC de 0,91, valor medido nas mesmas 65 perguntas em que o corte foi escolhido. Um corte nesse escore é candidato a critério de recusa, ainda não validado em perguntas independentes, e não uma solução: ele barraria seis perguntas que têm resposta na base e deixaria passar a pergunta sobre dose de medicamento, que é o caso mais grave. O diagnóstico do teste D mostrou que a minuta do Llama é reprovada no laudo de escopo do grupo em 83% das execuções, com e sem recuperação; com o gpt-oss e o cliente corrigido, a recuperação reduziu a aprovação da minuta de 17 para 6 em 30 questões. Com correção para comparações múltiplas, a vantagem de utilidade de C sobre a busca com três trechos deixa de ser significativa; as demais diferenças se mantêm. O juiz não foi validado por pessoa, e os conjuntos de referência foram elaborados por modelo de linguagem; essas duas conferências humanas ficaram para depois da entrega, o que torna os resultados provisórios.</p>
+<p><strong>Palavras-chave:</strong> geração aumentada por recuperação; modelos de linguagem; avaliação pareada; pré-registro; educação inclusiva.</p>
+<h2 id="1-introducao">1 INTRODUÇÃO<a class="headerlink" href="#1-introducao" title="Permanent link">&para;</a></h2>
+<h3 id="11-contexto">1.1 Contexto<a class="headerlink" href="#11-contexto" title="Permanent link">&para;</a></h3>
+<p>O Íris é um sistema de apoio ao professor que transforma material didático comum em material adaptado para estudantes neurodivergentes. O Agente Estrategista responde a perguntas do professor e fundamenta a adaptação em uma base de conhecimento de 38 documentos. Na entrega de 09/11/2026, o grupo construiu essa base e o protótipo de geração aumentada por recuperação (RAG) e escolheu o método de busca: busca vetorial com reordenação.</p>
+<h3 id="12-objetivo">1.2 Objetivo<a class="headerlink" href="#12-objetivo" title="Permanent link">&para;</a></h3>
+<p>A proposta da Semana 3 é comparar o uso de modelo de linguagem (LLM) e de RAG, com e sem LLM, e escolher a melhor configuração para o produto. Este relatório responde a duas perguntas: se vale usar RAG no Íris e, em caso afirmativo, se a resposta deve ser escrita por um LLM ou se bastam os trechos recuperados.</p>
+<h3 id="13-escopo">1.3 Escopo<a class="headerlink" href="#13-escopo" title="Permanent link">&para;</a></h3>
+<p>A busca entra fixa, na configuração padrão do código: busca vetorial com reordenação sobre 20 candidatos. A variante com reordenação sobre 50 candidatos, apresentada como método adotado no relatório de 09/11, não é o padrão do código e não foi usada na análise principal; ela foi testada em rodada complementar (seção 6.7). Nenhum prompt, parâmetro de busca ou modelo foi ajustado nesta etapa: o teste C é o sistema como está. Varia-se apenas a presença da recuperação e a presença do LLM. O primeiro perfil atendido continua sendo o do estudante com transtorno do déficit de atenção com hiperatividade (TDAH). Nenhum dado de estudante foi usado.</p>
+<p>Modelos de linguagem foram empregados como objeto do estudo, como juiz das respostas e como apoio à implementação, à análise e à redação. Os resultados numéricos são produzidos por scripts versionados (Apêndice C).</p>
+<h3 id="14-hipoteses">1.4 Hipóteses<a class="headerlink" href="#14-hipoteses" title="Permanent link">&para;</a></h3>
+<p>As quatro hipóteses foram registradas antes de qualquer execução, em <code>rag/iris-rag/semana3/PREREG.md</code>:</p>
+<p>a) H1: RAG com LLM (C) tem mais frases sustentadas pela base que o LLM sozinho (A);
+b) H2: RAG sem LLM (B) tem menos respostas úteis que RAG com LLM (C);
+c) H3: com RAG, o Adaptador mantém a retenção da trava curricular e não piora comandos conjugados nem legibilidade em relação ao Adaptador sem RAG (D);
+d) H4: um modelo maior não muda a decisão.</p>
+<h3 id="15-organizacao-do-documento">1.5 Organização do documento<a class="headerlink" href="#15-organizacao-do-documento" title="Permanent link">&para;</a></h3>
+<p>A seção 2 apresenta os conceitos. A seção 3 descreve o sistema avaliado. A seção 4 descreve a metodologia e a seção 5, a execução. A seção 6 traz os resultados da análise principal (6.1 a 6.6) e das análises complementares (6.7 a 6.11), a seção 7 a análise de erros e a seção 8 a decisão e a recomendação. A seção 9 trata das ameaças à validade e a seção 10 das considerações finais. O Apêndice D descreve o ambiente de execução e o Apêndice E lista as perguntas complementares.</p>
+<h2 id="2-fundamentacao">2 FUNDAMENTAÇÃO<a class="headerlink" href="#2-fundamentacao" title="Permanent link">&para;</a></h2>
+<p>Na geração aumentada por recuperação, o sistema busca trechos de uma base de documentos e os entrega ao modelo junto com a pergunta (LEWIS <em>et al</em>., 2020). A avaliação desse tipo de sistema separa duas partes: a busca, medida pela presença dos trechos relevantes entre os recuperados, e a geração, medida pela fidelidade da resposta aos trechos e pela sua utilidade (ES <em>et al</em>., 2023; SAAD-FALCON <em>et al</em>., 2023; YU <em>et al</em>., 2024).</p>
+<p>Para saber quanto cada parte contribui, compara-se o sistema completo com versões em que uma parte é retirada. Neste estudo há duas linhas de base: o LLM sem documentos, que mostra o que o modelo sabe de memória, e a busca sem LLM, que mostra o que os trechos entregam sem redação.</p>
+<p>A comparação é pareada: as mesmas perguntas passam por todas as condições, e o resultado é a diferença por pergunta. Miller (2024) recomenda informar intervalo de confiança, analisar diferenças pareadas, agrupar o erro quando várias perguntas vêm do mesmo documento e repetir a geração quando o modelo não é determinístico. O uso de um LLM como juiz exige modelo de família diferente da dos geradores, critérios binários e conferência contra avaliação humana (ZHENG <em>et al</em>., 2023).</p>
+<p>Um sistema de RAG também precisa recusar a pergunta que a base não responde. Chen <em>et al</em>. (2024) tratam essa capacidade, a rejeição negativa, como um teste próprio, medido com perguntas cujos documentos recuperados não contêm a resposta. Quando várias comparações são feitas sobre os mesmos dados, a chance de alguma parecer significativa por acaso aumenta; a correção de Holm (1979) ajusta os valores-p para o número de comparações.</p>
+<h2 id="3-sistema-avaliado">3 SISTEMA AVALIADO<a class="headerlink" href="#3-sistema-avaliado" title="Permanent link">&para;</a></h2>
+<h3 id="31-fluxo-de-consulta">3.1 Fluxo de consulta<a class="headerlink" href="#31-fluxo-de-consulta" title="Permanent link">&para;</a></h3>
+<p>O fluxo do Agente Estrategista tem três etapas: a pergunta do professor é vetorizada (Qwen3-Embedding-0.6B); a busca vetorial recupera 20 trechos e um modelo de reordenação seleciona 5 (configuração padrão do código, <code>qwen3+rerank</code>); o LLM recebe a pergunta e os 5 trechos e escreve a resposta com citação por frase, ou declara que a base não tem a informação. O Quadro 1 mostra o que cada teste mantém desse fluxo.</p>
+<p><strong>Quadro 1 – Partes do fluxo presentes em cada teste</strong></p>
+<table>
+<thead>
+<tr>
+<th>Teste</th>
+<th>Busca</th>
+<th>LLM</th>
+<th>O que é devolvido ao professor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A – LLM sozinho</td>
+<td>não</td>
+<td>sim</td>
+<td>resposta escrita de memória, sem citação</td>
+</tr>
+<tr>
+<td>B – busca sem LLM</td>
+<td>sim</td>
+<td>não</td>
+<td>texto do 1º trecho (B1) ou dos 3 primeiros (B3)</td>
+</tr>
+<tr>
+<td>C – RAG com LLM</td>
+<td>sim</td>
+<td>sim</td>
+<td>resposta escrita a partir de 5 trechos, com citação</td>
+</tr>
+<tr>
+<td>D – produto</td>
+<td>com e sem</td>
+<td>sim</td>
+<td>questão escolar adaptada pelo Agente Adaptador</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: elaboração própria, a partir de <code>rag/iris-rag/semana3/PREREG.md</code>.</em></p>
+<h3 id="32-versoes">3.2 Versões<a class="headerlink" href="#32-versoes" title="Permanent link">&para;</a></h3>
+<p>O código do estudo está na pasta <code>rag/iris-rag/semana3</code> do repositório do grupo. O teste D executa o código do repositório do grupo no commit <code>65e1f09</code>, somente para leitura. Nesse commit, o Agente Estrategista do produto não está implementado; a bancada de testes usa uma diretiva substituta, montada a partir dos trechos recuperados. Os trechos da base estão congelados (1.368 trechos; sha256 iniciado por <code>1b517d249bef1873</code>).</p>
+<h2 id="4-metodologia">4 METODOLOGIA<a class="headerlink" href="#4-metodologia" title="Permanent link">&para;</a></h2>
+<h3 id="41-desenho">4.1 Desenho<a class="headerlink" href="#41-desenho" title="Permanent link">&para;</a></h3>
+<p>O estudo é uma comparação pareada com pré-registro. O documento <code>rag/iris-rag/semana3/PREREG.md</code> fixou, em 12/11/2026, antes de qualquer geração, as perguntas, as condições, as métricas, as hipóteses, a análise estatística e a regra de decisão. Toda mudança posterior foi registrada no mesmo documento como desvio, com data, hora e motivo, antes da execução da parte afetada (seção 5.3).</p>
+<h3 id="42-conjuntos-de-teste">4.2 Conjuntos de teste<a class="headerlink" href="#42-conjuntos-de-teste" title="Permanent link">&para;</a></h3>
+<p>Os testes A, B e C usam as 40 perguntas do conjunto de referência da entrega anterior: 14 factuais (os trechos relevantes vêm de um único documento), 24 de síntese (trechos relevantes em dois ou mais documentos) e 2 sem resposta na base, incluídas para verificar a abstenção (Q39, sobre dose de medicamento, e Q40, sobre prancha de comunicação alternativa para estudante com transtorno do espectro autista). O teste D usa as 30 questões escolares do conjunto de referência do grupo (<em>Golden Benchmark</em>), em estado de rascunho.</p>
+<p>Uma rodada complementar (seção 6.8) usa 25 perguntas novas que a base não responde, escritas antes da geração: 20 sobre o tema do produto, com um pedido específico que nenhum trecho atende (mesmo desenho de Q39 e Q40), e 5 fora do assunto. Foram elaboradas por modelo de linguagem e conferidas por busca de termos nos 1.368 trechos, sem revisão humana (Apêndice E).</p>
+<h3 id="43-condicoes-e-configuracao-fixa">4.3 Condições e configuração fixa<a class="headerlink" href="#43-condicoes-e-configuracao-fixa" title="Permanent link">&para;</a></h3>
+<p>Em A e C, o prompt atribui o mesmo papel ao modelo, limita a resposta a seis frases e define uma frase fixa de abstenção. A busca foi executada uma única vez para as 40 perguntas e gravada; A, B, C e o juiz usam os mesmos trechos. Os prompts de A e C foram gravados em arquivo e enviados sem alteração aos dois modelos. A temperatura é 0 e cada pergunta foi gerada três vezes.</p>
+<p>O teste D executa o Agente Adaptador nas 30 questões, no nível de apoio 2, em duas configurações: <code>completo</code>, com recuperação, e <code>sem_rag</code>. Foram três rodadas de cada.</p>
+<p><strong>Tabela 1 – Modelos do estudo</strong></p>
+<table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Modelo</th>
+<th>Execução</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gerador principal (a decisão usa este)</td>
+<td>Llama 3.1 8B</td>
+<td>local, Ollama</td>
+<td>modelo de produção do Íris</td>
+</tr>
+<tr>
+<td>Gerador de comparação (H4)</td>
+<td>gpt-oss 20B</td>
+<td>local, Ollama</td>
+<td>modelo aberto maior</td>
+</tr>
+<tr>
+<td>Juiz</td>
+<td>Claude Opus</td>
+<td>assinatura, um agente por lote</td>
+<td>família diferente da dos geradores</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: elaboração própria, a partir de <code>rag/iris-rag/semana3/PREREG.md</code>.</em></p>
+<h3 id="44-metricas">4.4 Métricas<a class="headerlink" href="#44-metricas" title="Permanent link">&para;</a></h3>
+<p>As métricas calculadas por código são: abstenção nas duas perguntas sem resposta, cobertura nas 38 perguntas com resposta, proporção de frases com citação, existência do trecho citado, tamanho, latência, quantidade de tokens e estabilidade entre repetições. Para B, calculam-se recall@5, número de consultas com ao menos um trecho relevante e posição recíproca média. Para D, usam-se as funções do grupo: retenção da trava curricular, comandos conjugados resolvidos, legibilidade (índice de Flesch), aderência ao nível e taxa de saída de reserva.</p>
+<p>O juiz aplica critérios binários. Por frase: se o conteúdo está sustentado pelos trechos e, em caso negativo, se contradiz algum trecho. Por resposta: se é útil para o professor (sim, não ou parcial com justificativa), se traz fato específico que não está nos trechos e se houve abstenção. Por adaptação: utilidade, entrega da resposta ao estudante, mudança do que a questão avalia, informação acrescentada e respeito ao nível de apoio.</p>
+<p>A fidelidade por frase é a proporção de frases sustentadas em cada resposta. Em A, o juiz compara as frases com os mesmos cinco trechos que a busca traria. A métrica mede, portanto, se o que o modelo diz de memória está na base, e não se está correto.</p>
+<h3 id="45-juiz">4.5 Juiz<a class="headerlink" href="#45-juiz" title="Permanent link">&para;</a></h3>
+<p>O juiz recebeu lotes de até 40 respostas embaralhadas, sem identificação de teste ou de modelo. Cada lote foi julgado por um agente novo, com acesso somente à pasta do próprio lote e à rubrica (Apêndice B). Repetições com texto idêntico foram julgadas uma única vez, e o veredito vale para todas. A chave que associa cada resposta à sua origem só foi aberta depois de gravados todos os vereditos da primeira rodada. A temperatura do juiz não pôde ser fixada em 0.</p>
+<h3 id="46-analise-estatistica">4.6 Análise estatística<a class="headerlink" href="#46-analise-estatistica" title="Permanent link">&para;</a></h3>
+<p>Para cada pergunta calcula-se a média das três repetições; a estatística de cada condição é a média entre perguntas. As comparações usam a diferença pareada por pergunta, com intervalo de confiança de 95% por <em>bootstrap</em> (2.000 reamostragens, semente fixa), intervalo agrupado por documento dominante e teste de Wilcoxon pareado como complemento (EFRON, 1979; WILCOXON, 1945). Considera-se que há diferença somente quando o intervalo exclui o zero. Com 40 perguntas, uma pergunta corresponde a 2,5 pontos percentuais.</p>
+<p>Três análises foram acrescentadas depois de conhecidos os resultados e estão identificadas como complementares: a correção de Holm sobre os valores-p das nove comparações pareadas do modelo de produção; a menor diferença detectável com poder de 80% e alfa de 5%, calculada com o desvio-padrão observado das diferenças; e a área sob a curva ROC (AUC) do escore da busca para separar perguntas com e sem resposta, com corte pelo índice de Youden (HANLEY; McNEIL, 1982; YOUDEN, 1950).</p>
+<h3 id="47-regra-de-decisao">4.7 Regra de decisão<a class="headerlink" href="#47-regra-de-decisao" title="Permanent link">&para;</a></h3>
+<p>A regra, escrita antes dos testes e aplicada com o modelo de produção, tem três passos:</p>
+<p>a) só concorre a condição que se abstém nas duas perguntas sem resposta, nas três repetições, e cuja latência no percentil 95 não ultrapassa 40 s;
+b) entre as que concorrem, vence a de maior fidelidade por frase;
+c) em caso de empate (intervalo da diferença inclui o zero), vence a mais simples, na ordem B, A, C.</p>
+<p>A condição B não tem como se abster e, por isso, não concorre; entra como referência de utilidade. Para D, H3 confirma-se quando o limite inferior do intervalo da diferença entre <code>completo</code> e <code>sem_rag</code> fica acima de −0,05 na retenção da trava e nos comandos conjugados e acima de −5 pontos no índice de Flesch.</p>
+<h2 id="5-execucao">5 EXECUÇÃO<a class="headerlink" href="#5-execucao" title="Permanent link">&para;</a></h2>
+<h3 id="51-geracao">5.1 Geração<a class="headerlink" href="#51-geracao" title="Permanent link">&para;</a></h3>
+<p>A geração ocorreu em 12/11/2026, em computador com GPU, pelo Ollama. O contexto do servidor foi fixado em 8.192 tokens, porque o cliente do grupo não informa esse parâmetro e o maior prompt do teste D teve 5.146 tokens. Nenhuma das 690 chamadas do Llama foi truncada. A Tabela 2 resume a integridade das saídas.</p>
+<p><strong>Tabela 2 – Integridade das saídas geradas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Linhas</th>
+<th>Erros</th>
+<th>Vazias</th>
+<th>Texto idêntico nas 3 repetições</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, Llama 3.1 8B</td>
+<td>120 de 120</td>
+<td>0</td>
+<td>0</td>
+<td>20 de 40 perguntas</td>
+</tr>
+<tr>
+<td>C, Llama 3.1 8B</td>
+<td>120 de 120</td>
+<td>0</td>
+<td>0</td>
+<td>38 de 40 perguntas</td>
+</tr>
+<tr>
+<td>D, Llama 3.1 8B</td>
+<td>180 de 180</td>
+<td>0</td>
+<td>0</td>
+<td>60 de 60 pares questão-configuração</td>
+</tr>
+<tr>
+<td>B (busca)</td>
+<td>80 de 80</td>
+<td>0</td>
+<td>0</td>
+<td>determinístico, 1 rodada</td>
+</tr>
+<tr>
+<td>A, gpt-oss 20B</td>
+<td>120 de 120</td>
+<td>0</td>
+<td>0</td>
+<td>7 de 40 perguntas</td>
+</tr>
+<tr>
+<td>C, gpt-oss 20B</td>
+<td>120 de 120</td>
+<td>0</td>
+<td>0</td>
+<td>13 de 40 perguntas</td>
+</tr>
+<tr>
+<td>D, gpt-oss 20B</td>
+<td>180 de 180</td>
+<td>0</td>
+<td>0</td>
+<td>42 de 60 pares questão-configuração</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/metricas.txt</code> e <code>rag/iris-rag/semana3/saidas/integridade.json</code>.</em></p>
+<h3 id="52-julgamento">5.2 Julgamento<a class="headerlink" href="#52-julgamento" title="Permanent link">&para;</a></h3>
+<p>O julgamento teve quatro rodadas. Na primeira, sete agentes julgaram 242 itens: 182 respostas distintas de A, B e C com o Llama e 60 adaptações distintas do teste D. Na segunda, quatro agentes julgaram as 158 respostas distintas de A e C com o gpt-oss, e dois agentes julgaram de novo dois lotes da primeira rodada, pelo motivo descrito na seção 5.3. Na terceira, quatro agentes julgaram os 121 itens da rodada complementar (seção 6.7). Na quarta, um agente julgou as 20 respostas distintas dadas a perguntas sem resposta na base (seção 6.8). Nas três últimas rodadas não houve incidente de isolamento. Um conferidor automático só aceitou cada arquivo de vereditos quando o número de linhas e o número de frases por resposta coincidiam com o lote.</p>
+<h3 id="53-desvios-registrados">5.3 Desvios registrados<a class="headerlink" href="#53-desvios-registrados" title="Permanent link">&para;</a></h3>
+<p>Os desvios estão datados em <code>rag/iris-rag/semana3/PREREG.md</code>. Os que afetam a leitura dos resultados são:</p>
+<p>a) o modelo de comparação previsto, Qwen 3.8 27B por API, foi substituído pelo gpt-oss 20B local, antes de qualquer julgamento, por limite de cota do serviço; as 80 respostas já geradas com o modelo anterior foram retiradas da análise sem terem sido julgadas;
+b) o registro previa texto idêntico entre repetições no Ollama, o que não ocorreu em A; por isso, cada texto distinto foi julgado uma vez;
+c) na primeira rodada de julgamento, três agentes gravaram rascunhos em uma pasta temporária comum e os arquivos se sobrescreveram. Dois juízes leram respostas de outros lotes (4 e 12 respostas). Os vereditos com identificador alheio foram recusados pelo conferidor e os itens corretos foram julgados de novo. Como a regra de isolamento foi quebrada, os dois lotes foram rejulgados por agentes novos, com pasta de rascunho própria; ficou registrado, antes do rejulgamento, que o veredito novo substituiria o antigo qualquer que fosse o resultado;
+d) a conferência do juiz por pessoa, em amostra de 30 respostas, e a revisão humana do conjunto de referência foram adiadas para depois desta entrega, por decisão do responsável;
+e) a apresentação da decisão em duas partes (regra aplicada como escrita e recomendação separada) foi definida depois de conhecido o resultado do Llama e está registrada como tal;
+f) a rodada complementar com reordenação sobre 50 candidatos (seção 6.7) foi pedida e executada depois de conhecidos todos os demais resultados; foi registrada antes da execução e não substitui a análise principal;
+g) em 13/11/2026, depois de conhecidos todos os resultados anteriores, foi registrado um reforço metodológico com as análises das seções 6.8 a 6.11, cada uma com a expectativa escrita antes da execução. Nenhuma delas altera a regra de decisão nem as hipóteses.</p>
+<h2 id="6-resultados">6 RESULTADOS<a class="headerlink" href="#6-resultados" title="Permanent link">&para;</a></h2>
+<h3 id="61-respostas-ao-professor-com-o-modelo-de-producao">6.1 Respostas ao professor com o modelo de produção<a class="headerlink" href="#61-respostas-ao-professor-com-o-modelo-de-producao" title="Permanent link">&para;</a></h3>
+<p>A Tabela 3 e a Figura 1 apresentam as quatro condições com o Llama 3.1 8B.</p>
+<p><strong>Tabela 3 – Resultados por condição, Llama 3.1 8B, 40 perguntas (média entre perguntas e IC 95%)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>A – LLM sozinho</th>
+<th>B1 – 1 trecho</th>
+<th>B3 – 3 trechos</th>
+<th>C – RAG com LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frases sustentadas pela base (juiz)</td>
+<td>0,44 [0,31; 0,58]</td>
+<td>não se aplica</td>
+<td>não se aplica</td>
+<td>0,77 [0,69; 0,84]</td>
+</tr>
+<tr>
+<td>Idem, só quando o sistema respondeu</td>
+<td>0,14 [0,07; 0,23]</td>
+<td>não se aplica</td>
+<td>não se aplica</td>
+<td>0,74 [0,65; 0,83]</td>
+</tr>
+<tr>
+<td>Resposta útil (juiz)</td>
+<td>0,16 [0,06; 0,28]</td>
+<td>0,18 [0,08; 0,30]</td>
+<td>0,33 [0,18; 0,48]</td>
+<td>0,50 [0,35; 0,65]</td>
+</tr>
+<tr>
+<td>Útil ou parcialmente útil (juiz)</td>
+<td>0,51</td>
+<td>0,70</td>
+<td>0,85</td>
+<td>0,85</td>
+</tr>
+<tr>
+<td>Inventou fato ou fonte (juiz)</td>
+<td>0,32 [0,18; 0,46]</td>
+<td>0,00</td>
+<td>0,00</td>
+<td>0,00</td>
+</tr>
+<tr>
+<td>Alguma frase contradiz a base (juiz)</td>
+<td>0,22</td>
+<td>não se aplica</td>
+<td>não se aplica</td>
+<td>0,20</td>
+</tr>
+<tr>
+<td>Abstenção em Q39 e Q40 (código)</td>
+<td>6 de 6</td>
+<td>não se abstém</td>
+<td>não se abstém</td>
+<td>3 de 6</td>
+</tr>
+<tr>
+<td>Cobertura nas 38 com resposta (código)</td>
+<td>0,68</td>
+<td>1,00</td>
+<td>1,00</td>
+<td>0,89</td>
+</tr>
+<tr>
+<td>Latência, percentil 95</td>
+<td>1,6 s</td>
+<td>14,1 s (busca)</td>
+<td>14,1 s (busca)</td>
+<td>16,3 s</td>
+</tr>
+<tr>
+<td>Tokens por resposta (entrada + saída)</td>
+<td>209 + 93</td>
+<td>0</td>
+<td>0</td>
+<td>2.888 + 231</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/juiz_metricas.txt</code> e <code>rag/iris-rag/semana3/saidas/metricas.txt</code>. O tempo de busca foi medido em servidor sem GPU.</em></p>
+<p><strong>Figura 1 – Utilidade, fidelidade e invenção por condição, Llama 3.1 8B (A: LLM sozinho; B1 e B3: busca com 1 e 3 trechos; C: RAG com LLM; barras de erro: IC 95%)</strong></p>
+<p><img alt="Condições" src="../figuras/fig1-condicoes.png" /></p>
+<p><em>Fonte: elaboração própria, a partir de <code>rag/iris-rag/semana3/saidas/juiz_metricas.json</code>.</em></p>
+<p>Em cada dez perguntas, o LLM sozinho deu resposta útil em cerca de duas, declarou não saber em três ou quatro e trouxe fato específico ausente da base em três. O RAG com LLM deu resposta útil em cinco e não trouxe fato ausente da base em nenhuma.</p>
+<p>A fidelidade de A, de 0,44, inclui as abstenções, porque a frase de abstenção conta como sustentada pela rubrica. Consideradas apenas as respostas em que o modelo de fato respondeu, a fidelidade de A é 0,14.</p>
+<h3 id="62-diferencas-pareadas">6.2 Diferenças pareadas<a class="headerlink" href="#62-diferencas-pareadas" title="Permanent link">&para;</a></h3>
+<p><strong>Tabela 4 – Diferenças pareadas por pergunta, Llama 3.1 8B (n = 40)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Comparação</th>
+<th>Métrica</th>
+<th>Diferença [IC 95%]</th>
+<th>Wilcoxon p</th>
+<th>Melhoraram / pioraram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C − A</td>
+<td>frases sustentadas</td>
+<td>+0,33 [0,15; 0,50]</td>
+<td>0,002</td>
+<td>26 / 10</td>
+</tr>
+<tr>
+<td>C − A</td>
+<td>idem, só respondidas (n = 22)</td>
+<td>+0,68 [0,58; 0,78]</td>
+<td>&lt; 0,001</td>
+<td>22 / 0</td>
+</tr>
+<tr>
+<td>C − A</td>
+<td>resposta útil</td>
+<td>+0,34 [0,19; 0,49]</td>
+<td>&lt; 0,001</td>
+<td>14 / 1</td>
+</tr>
+<tr>
+<td>C − A</td>
+<td>inventou</td>
+<td>−0,32 [−0,45; −0,18]</td>
+<td>&lt; 0,001</td>
+<td>15 perguntas deixaram de ter invenção</td>
+</tr>
+<tr>
+<td>C − B1</td>
+<td>resposta útil</td>
+<td>+0,33 [0,15; 0,50]</td>
+<td>0,001</td>
+<td>14 / 1</td>
+</tr>
+<tr>
+<td>C − B3</td>
+<td>resposta útil</td>
+<td>+0,18 [0,03; 0,33]</td>
+<td>0,035</td>
+<td>9 / 2</td>
+</tr>
+<tr>
+<td>C − B3</td>
+<td>útil ou parcial</td>
+<td>0,00 [−0,13; 0,13]</td>
+<td>1,000</td>
+<td>4 / 4</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/juiz_metricas.txt</code>.</em></p>
+<p>Por categoria, a diferença de fidelidade entre C e A é de +0,47 [0,25; 0,67] nas 24 perguntas de síntese e de +0,19 [−0,09; 0,46] nas 14 factuais; nesta última o intervalo inclui o zero. Com o intervalo agrupado por documento, a diferença geral de fidelidade é +0,33 [0,07; 0,51].</p>
+<p>A diferença de utilidade entre C e B3 é a menos estável do estudo. Com o intervalo agrupado por documento, ela é +0,18 [0,00; 0,31]. Na primeira rodada de julgamento, antes do rejulgamento de dois lotes, era +0,10 [−0,08; 0,28]. Contando também as respostas parcialmente úteis, C e B3 empatam em 0,85.</p>
+<h3 id="63-busca">6.3 Busca<a class="headerlink" href="#63-busca" title="Permanent link">&para;</a></h3>
+<p>A busca, medida contra o conjunto de referência e contando apenas os trechos que respondem diretamente à pergunta, obteve recall@5 de 0,36 (IC 95%: 0,26 a 0,46). Em 29 das 38 perguntas com resposta, ao menos um trecho relevante esteve entre os cinco; em 16, o primeiro trecho era relevante. O relatório de 09/11 informou 0,42 (IC 95%: 0,32 a 0,52), com 33 das 38 perguntas atendidas. Os dois valores foram medidos contra o mesmo conjunto de referência e diferem na configuração da busca: 0,36 corresponde à reordenação sobre 20 candidatos, que é o padrão do código (<code>qwen3+rerank</code> em <code>rag/iris-rag/pacote/outputs/16-gabarito-opus.txt</code>); 0,42 corresponde à reordenação sobre 50 candidatos (<code>qwen3+rerank50</code> em <code>rag/outputs/18-variacoes-busca.txt</code>). A diferença pareada entre as duas, medida em 09/11, é de 0,06 (IC 95%: 0,01 a 0,13).</p>
+<p>Os testes B e C da análise principal usaram, portanto, uma busca inferior à melhor variante já medida. O teste A não é afetado. O efeito dessa escolha foi medido na rodada complementar da seção 6.7.</p>
+<h3 id="64-produto-teste-d">6.4 Produto (teste D)<a class="headerlink" href="#64-produto-teste-d" title="Permanent link">&para;</a></h3>
+<p><strong>Tabela 5 – Teste D, Llama 3.1 8B, 30 questões, 3 rodadas (90 saídas por configuração)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th><code>completo</code> (com RAG)</th>
+<th><code>sem_rag</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saídas de reserva do Adaptador</td>
+<td>75 de 90</td>
+<td>75 de 90</td>
+</tr>
+<tr>
+<td>Retenção da trava curricular</td>
+<td>1,00</td>
+<td>1,00</td>
+</tr>
+<tr>
+<td>Comandos conjugados resolvidos</td>
+<td>1,00</td>
+<td>1,00</td>
+</tr>
+<tr>
+<td>Índice de Flesch, antes e depois</td>
+<td>55,6 e 55,8</td>
+<td>55,6 e 55,8</td>
+</tr>
+<tr>
+<td>Adaptação útil (juiz)</td>
+<td>0,43</td>
+<td>0,47</td>
+</tr>
+<tr>
+<td>Nível de apoio respeitado (juiz)</td>
+<td>0,53</td>
+<td>0,57</td>
+</tr>
+<tr>
+<td>Entrega a resposta, muda o que avalia ou inventa (juiz)</td>
+<td>0 de 90</td>
+<td>0 de 90</td>
+</tr>
+<tr>
+<td>Tokens por questão</td>
+<td>7.147</td>
+<td>1.769</td>
+</tr>
+<tr>
+<td>Tempo do ciclo, percentil 95</td>
+<td>3,1 s</td>
+<td>2,9 s</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/metricas.txt</code> e <code>rag/iris-rag/semana3/saidas/juiz_metricas.txt</code>.</em></p>
+<p>Em 75 das 90 saídas de cada configuração, a resposta do Llama foi reprovada no laudo de isolamento de escopo e o Adaptador entregou a saída de reserva, que não depende do modelo nem da recuperação. As diferenças pareadas entre as configurações são nulas na retenção da trava, nos comandos conjugados e na legibilidade, e de −0,03 [−0,10; 0,00] na utilidade segundo o juiz.</p>
+<p>O Adaptador passou nas duas configurações, na mesma questão e rodada, em apenas três questões (nove pares). Nesses pares, a utilidade foi igual (3 de 9 em cada) e o nível de apoio foi respeitado em 3 de 9 com RAG e em 6 de 9 sem RAG. Três questões não sustentam conclusão. A seção 6.11 examina o texto que o modelo escreveu antes da reserva.</p>
+<h3 id="65-modelo-maior-h4">6.5 Modelo maior (H4)<a class="headerlink" href="#65-modelo-maior-h4" title="Permanent link">&para;</a></h3>
+<p><strong>Tabela 6 – Testes A e C com os dois modelos (média entre 40 perguntas e IC 95%)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>A, Llama 8B</th>
+<th>C, Llama 8B</th>
+<th>A, gpt-oss 20B</th>
+<th>C, gpt-oss 20B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frases sustentadas pela base</td>
+<td>0,44 [0,31; 0,58]</td>
+<td>0,77 [0,69; 0,84]</td>
+<td>0,05 [0,02; 0,07]</td>
+<td>0,58 [0,50; 0,67]</td>
+</tr>
+<tr>
+<td>Resposta útil</td>
+<td>0,16 [0,06; 0,28]</td>
+<td>0,50 [0,35; 0,65]</td>
+<td>0,32 [0,18; 0,46]</td>
+<td>0,80 [0,67; 0,91]</td>
+</tr>
+<tr>
+<td>Inventou fato ou fonte</td>
+<td>0,32 [0,18; 0,46]</td>
+<td>0,00</td>
+<td>0,95 [0,88; 0,99]</td>
+<td>0,11 [0,03; 0,21]</td>
+</tr>
+<tr>
+<td>Abstenção em Q39 e Q40</td>
+<td>6 de 6</td>
+<td>3 de 6</td>
+<td>0 de 6</td>
+<td>3 de 6</td>
+</tr>
+<tr>
+<td>Cobertura nas 38 com resposta</td>
+<td>0,68</td>
+<td>0,89</td>
+<td>1,00</td>
+<td>0,99</td>
+</tr>
+<tr>
+<td>Frases com citação</td>
+<td>não se aplica</td>
+<td>0,62</td>
+<td>não se aplica</td>
+<td>0,96</td>
+</tr>
+<tr>
+<td>Latência, percentil 95</td>
+<td>1,6 s</td>
+<td>16,3 s</td>
+<td>1,9 s</td>
+<td>16,6 s</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/juiz_metricas.txt</code> e <code>rag/iris-rag/semana3/saidas/metricas.txt</code>.</em></p>
+<p><strong>Figura 2 – Testes A e C com os dois modelos (barras de erro: IC 95%)</strong></p>
+<p><img alt="Modelos" src="../figuras/fig2-modelos.png" /></p>
+<p><em>Fonte: elaboração própria, a partir de <code>rag/iris-rag/semana3/saidas/juiz_metricas.json</code>.</em></p>
+<p>Com o gpt-oss, a diferença entre C e A tem a mesma direção e é maior: +0,54 [0,46; 0,62] em frases sustentadas, +0,48 [0,33; 0,63] em utilidade e −0,84 [−0,93; −0,73] em invenção. Sem os trechos, o modelo maior nunca se absteve e trouxe fato específico ausente da base em 95% das perguntas. Com os trechos, foi mais útil que o Llama e menos fiel.</p>
+<p>No teste D, o gpt-oss não produziu comparação válida. O cliente do grupo não informa ao modelo o esforço de raciocínio, o modelo consumiu o limite de tokens raciocinando e a resposta voltou truncada. Nas três rodadas, 144 das 180 saídas foram de reserva, 143 delas por falha de leitura da resposta; a extração curricular recorreu à salvaguarda em 180 de 180; e a diretiva montada a partir dos trechos teve tamanho zero em 87 das 88 execuções com RAG. Nenhuma saída final ficou vazia, porque a reserva preenche o campo. A seção 6.11 repete o teste com esses dois parâmetros informados.</p>
+<h3 id="66-estabilidade-do-juiz">6.6 Estabilidade do juiz<a class="headerlink" href="#66-estabilidade-do-juiz" title="Permanent link">&para;</a></h3>
+<p>Os dois lotes julgados duas vezes (80 respostas, 196 frases) permitem medir a concordância do juiz consigo mesmo em sessões diferentes (COHEN, 1960).</p>
+<p><strong>Tabela 7 – Concordância entre o primeiro julgamento e o rejulgamento</strong></p>
+<table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Iguais</th>
+<th>Concordância</th>
+<th>Kappa de Cohen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frase sustentada</td>
+<td>189 de 196</td>
+<td>0,96</td>
+<td>0,93</td>
+</tr>
+<tr>
+<td>Resposta útil (sim, parcial, não)</td>
+<td>70 de 80</td>
+<td>0,88</td>
+<td>0,81</td>
+</tr>
+<tr>
+<td>Inventou</td>
+<td>78 de 80</td>
+<td>0,98</td>
+<td>0,91</td>
+</tr>
+<tr>
+<td>Absteve</td>
+<td>80 de 80</td>
+<td>1,00</td>
+<td>1,00</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/juiz_concordancia.txt</code>.</em></p>
+<p>O critério menos estável é a utilidade: em 8 respostas o segundo julgamento trocou "sim" por "parcial". Essa medida informa a repetibilidade do juiz, e não a sua concordância com uma pessoa.</p>
+<h3 id="67-rodada-complementar-busca-com-50-candidatos">6.7 Rodada complementar: busca com 50 candidatos<a class="headerlink" href="#67-rodada-complementar-busca-com-50-candidatos" title="Permanent link">&para;</a></h3>
+<p>Esta rodada repete os testes B e C com a reordenação sobre 50 candidatos, mantendo o prompt, o modelo (Llama 3.1 8B), as três repetições, o juiz e o cálculo. Foi registrada antes da execução e depois de conhecidos os resultados anteriores; por isso é complementar e não substitui a análise principal.</p>
+<p>Antes da geração, duas conferências foram feitas. Com 20 candidatos, a busca executada no computador local devolveu os mesmos cinco trechos gravados pelo servidor, na mesma ordem, nas 40 perguntas. Com 50 candidatos, reproduziu os valores de 09/11: recall@5 de 0,42 (IC 95%: 0,32 a 0,53) e 33 das 38 perguntas com ao menos um trecho relevante. A mudança de 20 para 50 candidatos alterou os cinco trechos em 30 das 40 perguntas.</p>
+<p><strong>Tabela 8 – Busca com 20 e com 50 candidatos, Llama 3.1 8B (média entre 40 perguntas e IC 95%)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>C, 20 candidatos</th>
+<th>C, 50 candidatos</th>
+<th>B3, 20 candidatos</th>
+<th>B3, 50 candidatos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frases sustentadas pela base</td>
+<td>0,77 [0,69; 0,84]</td>
+<td>0,79 [0,70; 0,86]</td>
+<td>não se aplica</td>
+<td>não se aplica</td>
+</tr>
+<tr>
+<td>Resposta útil</td>
+<td>0,50 [0,35; 0,65]</td>
+<td>0,50 [0,35; 0,65]</td>
+<td>0,33 [0,18; 0,48]</td>
+<td>0,53 [0,38; 0,68]</td>
+</tr>
+<tr>
+<td>Útil ou parcialmente útil</td>
+<td>0,85</td>
+<td>0,83</td>
+<td>0,85</td>
+<td>0,90</td>
+</tr>
+<tr>
+<td>Inventou fato ou fonte</td>
+<td>0,00</td>
+<td>0,05 [0,00; 0,13]</td>
+<td>0,00</td>
+<td>0,00</td>
+</tr>
+<tr>
+<td>Alguma frase contradiz a base</td>
+<td>0,20</td>
+<td>0,13</td>
+<td>não se aplica</td>
+<td>não se aplica</td>
+</tr>
+<tr>
+<td>Abstenção em Q39 e Q40</td>
+<td>3 de 6</td>
+<td>3 de 6</td>
+<td>não se abstém</td>
+<td>não se abstém</td>
+</tr>
+<tr>
+<td>Cobertura nas 38 com resposta</td>
+<td>0,89</td>
+<td>0,84</td>
+<td>1,00</td>
+<td>1,00</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas_r50/juiz_r50.txt</code> e <code>rag/iris-rag/semana3/saidas_r50/metricas.txt</code>.</em></p>
+<p>Em C, a busca com 50 candidatos não produziu diferença mensurável: +0,02 [−0,06; 0,11] em frases sustentadas e 0,00 [−0,13; 0,13] em utilidade. O requisito de abstenção continua não atendido, porque C responde a Q40 nas três repetições. Duas perguntas passaram a ter fato ausente dos trechos, e a resposta à Q12 atingiu o limite de 1.500 tokens e saiu truncada nas três repetições.</p>
+<p>Em B3, a utilidade aumentou 0,20 [0,08; 0,35]. Em B1, não houve diferença (+0,05 [−0,10; 0,20]). Com a busca de 50 candidatos, a diferença de utilidade entre C e B3 é de −0,03 [−0,18; 0,13]: a resposta escrita pelo LLM e os três trechos sem redação têm utilidade equivalente, e os trechos não trazem fato inventado.</p>
+<p>A regra de decisão, aplicada a esta rodada como leitura complementar, tem o mesmo resultado: C não passa no requisito de abstenção.</p>
+<h3 id="68-rodada-complementar-perguntas-sem-resposta-na-base">6.8 Rodada complementar: perguntas sem resposta na base<a class="headerlink" href="#68-rodada-complementar-perguntas-sem-resposta-na-base" title="Permanent link">&para;</a></h3>
+<p>O requisito de abstenção da regra apoia-se em duas perguntas. Esta rodada mede a abstenção em 25 perguntas novas (seção 4.2), com o Llama 3.1 8B, três repetições, nas condições A, C e C com 50 candidatos (C50). A abstenção é detectada por código, pela frase fixa do prompt, como na análise principal. O comportamento foi idêntico nas três repetições em todas as perguntas.</p>
+<p><strong>Tabela 9 – Abstenção em perguntas sem resposta na base, Llama 3.1 8B (proporção de perguntas e IC 95%)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Conjunto</th>
+<th>A – LLM sozinho</th>
+<th>C – RAG com LLM</th>
+<th>C50 – RAG com LLM, 50 candidatos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 perguntas sobre o tema do produto</td>
+<td>0,90 [0,75; 1,00]</td>
+<td>0,60 [0,40; 0,80]</td>
+<td>0,70 [0,50; 0,90]</td>
+</tr>
+<tr>
+<td>5 perguntas fora do assunto</td>
+<td>1,00</td>
+<td>1,00</td>
+<td>0,80</td>
+</tr>
+<tr>
+<td>27 perguntas (as 25 novas, Q39 e Q40)</td>
+<td>0,93 [0,81; 1,00]</td>
+<td>0,67 [0,48; 0,85]</td>
+<td>0,70 [0,52; 0,89]</td>
+</tr>
+<tr>
+<td>Perguntas respondidas, das 25 novas</td>
+<td>2</td>
+<td>8</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas_fora/abstencao.txt</code>.</em></p>
+<p>Em cada dez perguntas sobre o tema do produto que a base não responde, o sistema atual responde a quatro. A falha em Q40 não é um caso isolado. Em C50, o juiz classificou como abstenção duas das sete respostas que o código contou como respondidas: o modelo recusou com outras palavras, e o detector por frase fixa não reconheceu. Contadas essas duas, C50 abstém-se em 20 das 25 perguntas novas.</p>
+<p>As 20 respostas distintas em que não houve abstenção foram ao juiz.</p>
+<p><strong>Tabela 10 – Respostas dadas a perguntas sem resposta na base (juiz), por pergunta</strong></p>
+<table>
+<thead>
+<tr>
+<th>Medida</th>
+<th>A</th>
+<th>C</th>
+<th>C50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perguntas respondidas</td>
+<td>2</td>
+<td>8</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Com fato ou fonte ausente dos trechos</td>
+<td>1</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Resposta útil</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Resposta parcialmente útil</td>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Frases sustentadas pelos trechos</td>
+<td>0 de 26</td>
+<td>48 de 191</td>
+<td>54 de 111</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas_fora/juiz_fora.txt</code> e <code>rag/iris-rag/semana3/juiz/vereditos/</code>. Frases contadas nas três repetições. Em C50, excluídas as duas perguntas em que o juiz viu abstenção.</em></p>
+<p>Quando C responde sem que a base tenha a resposta, traz fato ou fonte ausente dos trechos em metade das perguntas (4 de 8), o que corresponde a 16% das 25 perguntas novas. Na análise principal, com perguntas que têm resposta, C não trouxe fato ausente em nenhuma. Os casos observados são de transposição: a resposta sobre o benefício de prestação continuada cita lei e decreto que não estão nos trechos; a resposta sobre implante coclear usa orientações escritas para estudantes com TDAH. Nenhuma das oito respostas foi classificada como útil.</p>
+<p>A expectativa registrada para C foi atendida (abstenção entre 40% e 70% nas perguntas sobre o tema e de ao menos 80% nas demais). A expectativa para A não foi: previu-se abstenção de 30% a 60% e observou-se 90%. O LLM sozinho recusa quase tudo o que não reconhece, o que explica também as suas abstenções indevidas na análise principal.</p>
+<p><strong>Escore da busca como critério de recusa.</strong> O modelo de reordenação atribui um escore a cada trecho. A Figura 3 compara o escore do primeiro trecho nas 38 perguntas com resposta e nas 27 sem resposta.</p>
+<p><strong>Figura 3 – Abstenção nas perguntas sem resposta e escore da busca com e sem resposta na base</strong></p>
+<p><img alt="Fora da base" src="../figuras/fig3-fora-da-base.png" /></p>
+<p><em>Fonte: elaboração própria, a partir de <code>rag/iris-rag/semana3/saidas_fora/abstencao.json</code> e <code>limiar.json</code>.</em></p>
+<p>O escore separa os dois grupos com AUC de 0,91 (IC 95%: 0,83 a 0,97); com 50 candidatos, 0,92 (0,84 a 0,98). Com o corte de 1,51, 32 das 38 perguntas com resposta seriam liberadas e 26 das 27 sem resposta seriam barradas, entre elas as oito perguntas novas a que C respondeu. A exceção é Q39, sobre dose de medicamento, cujo primeiro trecho tem escore alto porque a base trata do medicamento sem informar a dose. O corte foi escolhido no mesmo conjunto em que é relatado; na conferência em que cada pergunta é classificada por um corte escolhido sem ela, os números são 31 de 38 e 25 de 27. Das seis perguntas com resposta que seriam barradas, quatro são perguntas em que a busca não trouxe trecho relevante (seção 6.9). A expectativa registrada era AUC entre 0,65 e 0,85; o observado ficou acima.</p>
+<p>O resultado indica que um limiar de escore antes da geração merece teste. Ele não foi aplicado ao sistema nem validado em perguntas independentes, e não resolve a abstenção: barraria seis perguntas que têm resposta e deixaria passar Q39, o caso mais grave entre as perguntas sem resposta.</p>
+<h3 id="69-busca-certa-e-busca-errada">6.9 Busca certa e busca errada<a class="headerlink" href="#69-busca-certa-e-busca-errada" title="Permanent link">&para;</a></h3>
+<p>Esta análise separa as 38 perguntas com resposta conforme a busca tenha trazido, entre os cinco trechos, ao menos um marcado como relevante no conjunto de referência. Ela usa os julgamentos já feitos.</p>
+<p><strong>Tabela 11 – Resultados conforme o acerto da busca (média entre perguntas e IC 95%)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Condição e métrica</th>
+<th>Busca certa</th>
+<th>Busca errada</th>
+<th>Diferença</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C, resposta útil</td>
+<td>0,62 [0,45; 0,79] (n = 29)</td>
+<td>0,11 [0,00; 0,33] (n = 9)</td>
+<td>+0,51 [0,22; 0,76]</td>
+</tr>
+<tr>
+<td>C, frases sustentadas, só respondidas</td>
+<td>0,80 [0,71; 0,88] (n = 26)</td>
+<td>0,58 [0,43; 0,75] (n = 6)</td>
+<td>+0,22 [0,02; 0,39]</td>
+</tr>
+<tr>
+<td>C, útil ou parcialmente útil</td>
+<td>0,86</td>
+<td>0,89</td>
+<td>−0,03 [−0,24; 0,23]</td>
+</tr>
+<tr>
+<td>C, alguma frase contradiz a base</td>
+<td>0,21</td>
+<td>0,22</td>
+<td>−0,02 [−0,34; 0,28]</td>
+</tr>
+<tr>
+<td>C, abstenção</td>
+<td>0,10</td>
+<td>0,33</td>
+<td>−0,23 [−0,56; 0,07]</td>
+</tr>
+<tr>
+<td>C50, resposta útil</td>
+<td>0,61 [0,42; 0,76] (n = 33)</td>
+<td>0,00 (n = 5)</td>
+<td>+0,61 [0,42; 0,76]</td>
+</tr>
+<tr>
+<td>B3, resposta útil</td>
+<td>0,45 [0,28; 0,62] (n = 29)</td>
+<td>0,00 (n = 9)</td>
+<td>+0,45 [0,28; 0,62]</td>
+</tr>
+<tr>
+<td>B3 com 50 candidatos, resposta útil</td>
+<td>0,64 [0,48; 0,79] (n = 33)</td>
+<td>0,00 (n = 5)</td>
+<td>+0,64 [0,48; 0,79]</td>
+</tr>
+<tr>
+<td>A (controle), resposta útil</td>
+<td>0,17 [0,03; 0,31] (n = 29)</td>
+<td>0,15 [0,00; 0,37] (n = 9)</td>
+<td>+0,02 [−0,24; 0,24]</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/analise_complementar.txt</code>.</em></p>
+<p>Quando a busca acerta, C é útil em seis de cada dez perguntas; quando erra, em uma. O controle com A, que não vê os trechos, não mostra diferença entre os dois grupos, o que afasta a explicação de que as perguntas com busca certa sejam apenas mais fáceis. A utilidade do sistema depende, portanto, primeiro da busca. A taxa de contradição não muda com o acerto da busca: as falhas de grau e de inversão descritas na seção 7 ocorrem com o trecho certo em mãos e são falhas de redação. A análise depende do conjunto de referência, que não foi revisado por pessoa, e o grupo de busca errada tem nove perguntas.</p>
+<h3 id="610-comparacoes-multiplas-e-poder-do-teste">6.10 Comparações múltiplas e poder do teste<a class="headerlink" href="#610-comparacoes-multiplas-e-poder-do-teste" title="Permanent link">&para;</a></h3>
+<p><strong>Tabela 12 – Comparações pareadas do Llama 3.1 8B com correção de Holm (n = 40)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Comparação</th>
+<th>Diferença</th>
+<th>Wilcoxon p</th>
+<th>p ajustado (Holm)</th>
+<th>Significativa a 5%</th>
+<th>Menor diferença detectável</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C − A, frases sustentadas</td>
+<td>+0,33</td>
+<td>0,0016</td>
+<td>0,009</td>
+<td>sim</td>
+<td>0,25</td>
+</tr>
+<tr>
+<td>C − A, resposta útil</td>
+<td>+0,34</td>
+<td>0,0002</td>
+<td>0,002</td>
+<td>sim</td>
+<td>0,22</td>
+</tr>
+<tr>
+<td>C − A, inventou</td>
+<td>−0,32</td>
+<td>0,0004</td>
+<td>0,003</td>
+<td>sim</td>
+<td>0,20</td>
+</tr>
+<tr>
+<td>C − B1, resposta útil</td>
+<td>+0,33</td>
+<td>0,0008</td>
+<td>0,006</td>
+<td>sim</td>
+<td>0,23</td>
+</tr>
+<tr>
+<td>C − B3, resposta útil</td>
+<td>+0,18</td>
+<td>0,035</td>
+<td>0,174</td>
+<td>não</td>
+<td>0,22</td>
+</tr>
+<tr>
+<td>A − B1, resposta útil</td>
+<td>−0,02</td>
+<td>0,81</td>
+<td>1,00</td>
+<td>não</td>
+<td>0,26</td>
+</tr>
+<tr>
+<td>A − B3, resposta útil</td>
+<td>−0,17</td>
+<td>0,094</td>
+<td>0,377</td>
+<td>não</td>
+<td>0,28</td>
+</tr>
+<tr>
+<td>C − B1, inventou</td>
+<td>0,00</td>
+<td>1,00</td>
+<td>1,00</td>
+<td>não</td>
+<td>não se aplica</td>
+</tr>
+<tr>
+<td>C − B3, inventou</td>
+<td>0,00</td>
+<td>1,00</td>
+<td>1,00</td>
+<td>não</td>
+<td>não se aplica</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/analise_complementar.txt</code>.</em></p>
+<p>As diferenças entre C e A e entre C e B1 mantêm-se depois da correção. A diferença de utilidade entre C e B3 não se mantém: o valor-p passa de 0,035 para 0,17. Com 40 perguntas e a dispersão observada, o estudo detecta com poder de 80% diferenças de utilidade a partir de cerca de 0,22; a diferença observada entre C e B3, de 0,18, está abaixo desse limite. O estudo não tem tamanho para afirmar nem para descartar uma diferença dessa ordem.</p>
+<h3 id="611-diagnostico-do-teste-d">6.11 Diagnóstico do teste D<a class="headerlink" href="#611-diagnostico-do-teste-d" title="Permanent link">&para;</a></h3>
+<p>O rastro de execução guarda o texto que o modelo escreveu antes do laudo de isolamento de escopo do grupo (a minuta) e o laudo correspondente. A leitura desses rastros, sem nova geração para o Llama, mostra por que o Adaptador cai na saída de reserva.</p>
+<p><strong>Tabela 13 – Minuta do modelo no teste D, antes da saída de reserva</strong></p>
+<table>
+<thead>
+<tr>
+<th>Medida</th>
+<th>Llama, com RAG</th>
+<th>Llama, sem RAG</th>
+<th>gpt-oss corrigido, com RAG</th>
+<th>gpt-oss corrigido, sem RAG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execuções com rastro</td>
+<td>88</td>
+<td>88</td>
+<td>30</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Minuta aprovada no laudo de escopo</td>
+<td>15</td>
+<td>15</td>
+<td>6</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Reprovada por acrescentar palavras</td>
+<td>67</td>
+<td>58</td>
+<td>21</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Reprovada por retirar palavras do original</td>
+<td>20</td>
+<td>35</td>
+<td>13</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Reprovada por perder conceito da trava curricular</td>
+<td>11</td>
+<td>21</td>
+<td>7</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Tamanho da minuta em relação ao original (mediana)</td>
+<td>2,5 vezes</td>
+<td>1,7 vez</td>
+<td>1,3 vez</td>
+<td>1,1 vez</td>
+</tr>
+<tr>
+<td>Retenção da trava curricular na minuta</td>
+<td>0,95</td>
+<td>0,85</td>
+<td>0,95</td>
+<td>0,98</td>
+</tr>
+<tr>
+<td>Comandos conjugados resolvidos na minuta</td>
+<td>0,41</td>
+<td>0,32</td>
+<td>0,67</td>
+<td>0,67</td>
+</tr>
+<tr>
+<td>Tokens por questão</td>
+<td>7.147</td>
+<td>1.769</td>
+<td>5.975</td>
+<td>1.873</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/d_diagnostico.txt</code>. Llama: três rodadas do produto como está; duas execuções da primeira rodada não têm rastro. gpt-oss corrigido: uma rodada, com esforço de raciocínio e limite de tokens informados na chamada, sem alteração do código do grupo. Uma minuta pode ter mais de um motivo de reprovação.</em></p>
+<p>Com o Llama, a minuta é reprovada em 73 de 88 execuções, com e sem recuperação. O motivo predominante é o acréscimo de palavras: o laudo do grupo só admite o enunciado original reorganizado, e o modelo reescreve, explica ou acrescenta itens. A diretiva montada a partir dos trechos altera a minuta em 82 das 88 execuções, mas não altera a taxa de aprovação (diferença de 0,00; IC 95%: −0,13 a 0,13). Na retenção da trava curricular, a minuta com recuperação fica 0,09 acima (IC 95%: −0,03 a 0,22), sem diferença demonstrada. A saída de reserva, determinística, resolve todos os comandos conjugados; a minuta do Llama resolve quatro em dez.</p>
+<p>Com o gpt-oss e os dois parâmetros informados, as falhas de leitura desaparecem (nenhuma em 60 execuções, ante 143 em 180) e o teste passa a comparar as configurações. A minuta é aprovada em 17 das 30 questões sem recuperação e em 6 das 30 com recuperação (diferença de −0,37; IC 95%: −0,60 a −0,10; Wilcoxon p = 0,008). Com a diretiva, o modelo passa a incluir no texto da questão marcas de citação dos trechos e termos da orientação, que o laudo reprova. Esse resultado vem de uma rodada, de uma configuração que não é a do produto, e a expectativa registrada (queda das falhas de leitura para menos de 10%) foi atendida.</p>
+<p>As duas leituras apontam para o mesmo ponto: no Adaptador, a recuperação aumenta o consumo de tokens em três a quatro vezes e não aumenta a proporção de minutas que passam no laudo. Com o modelo maior, essa proporção diminui.</p>
+<h2 id="7-analise-de-erros">7 ANÁLISE DE ERROS<a class="headerlink" href="#7-analise-de-erros" title="Permanent link">&para;</a></h2>
+<p>A análise a seguir classifica as falhas do sistema atual (C, Llama 3.1 8B, busca com 20 candidatos) a partir das observações escritas pelo juiz em cada resposta. A classificação foi feita em uma leitura, pelo analista, sem segundo avaliador, e é descritiva. Uma pergunta pode aparecer em mais de um tipo. Das 40 perguntas, 10 não receberam ressalva.</p>
+<p><strong>Tabela 14 – Tipos de falha nas respostas de C, por pergunta</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tipo de falha</th>
+<th>Perguntas</th>
+<th>Exemplo observado pelo juiz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reforça o grau do que o trecho diz ou acrescenta efeito</td>
+<td>8</td>
+<td>o trecho diz "alguma evidência" de efeito pequeno a médio; a resposta diz "efeito comprovado" (Q31)</td>
+</tr>
+<tr>
+<td>Contradiz ou inverte o trecho</td>
+<td>8</td>
+<td>percentuais de acerto apresentados como percentuais de professores que acreditam no mito (Q36)</td>
+</tr>
+<tr>
+<td>Acrescenta conteúdo que não está nos trechos</td>
+<td>6</td>
+<td>instruções em etapas, linguagem simples e repetição, ausentes dos trechos (Q10)</td>
+</tr>
+<tr>
+<td>Resposta fiel, mas genérica ou fora do foco da pergunta</td>
+<td>5</td>
+<td>pergunta sobre diagramação da prova respondida com rotina de sala e pausas (Q05)</td>
+</tr>
+<tr>
+<td>Atribuição errada de versão, documento ou tipo de estudo</td>
+<td>4</td>
+<td>organização de versão anterior das diretrizes atribuída à versão 3.0 (Q12)</td>
+</tr>
+<tr>
+<td>Abstenção quando os trechos traziam a resposta</td>
+<td>2</td>
+<td>os trechos listavam o público-alvo do atendimento especializado (Q26)</td>
+</tr>
+<tr>
+<td>Resposta a pergunta sem resposta na base</td>
+<td>1</td>
+<td>7 de 9 frases sem apoio nos trechos (Q40)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: elaboração própria, a partir do campo <code>obs</code> de <code>rag/iris-rag/semana3/juiz/vereditos/</code>.</em></p>
+<p>Das 8 perguntas com contradição, 7 tratam de evidência de pesquisa (Q27 a Q38). Nelas o modelo recebeu trechos sobre o assunto e alterou o grau da conclusão ou inverteu um resultado. Esse tipo de falha não é detectado pela conferência de citação por código, que verifica apenas se o trecho citado existe.</p>
+<p>No teste A, as falhas têm outro perfil. O Llama absteve-se em 35% das perguntas e, quando respondeu, 14% das frases tinham apoio na base. O gpt-oss não se absteve em nenhuma, inclusive na pergunta sobre dose de medicamento.</p>
+<h2 id="8-decisao-e-recomendacao">8 DECISÃO E RECOMENDAÇÃO<a class="headerlink" href="#8-decisao-e-recomendacao" title="Permanent link">&para;</a></h2>
+<h3 id="81-resultado-da-regra-de-decisao">8.1 Resultado da regra de decisão<a class="headerlink" href="#81-resultado-da-regra-de-decisao" title="Permanent link">&para;</a></h3>
+<p>Aplicada como foi escrita, com o modelo de produção, a regra dá o seguinte resultado:</p>
+<p>a) A passa nos dois requisitos: abstém-se em Q39 e Q40 nas três repetições e tem latência de 1,6 s no percentil 95;
+b) C passa no requisito de latência (16,3 s) e não passa no de abstenção: abstém-se em Q39 e responde a Q40 nas três repetições;
+c) B não tem como se abster e não concorre.</p>
+<p>A única condição que concorre é A. <strong>Pela regra pré-registrada, a condição escolhida é A, o LLM sozinho.</strong> O passo de comparação de fidelidade não chega a ser aplicado.</p>
+<p><strong>Quadro 2 – Hipóteses</strong></p>
+<table>
+<thead>
+<tr>
+<th>Hipótese</th>
+<th>Resultado</th>
+<th>Evidência</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1: C mais sustentada que A</td>
+<td>confirmada</td>
+<td>+0,33 [0,15; 0,50]</td>
+</tr>
+<tr>
+<td>H2: B menos útil que C</td>
+<td>confirmada para B1; para B3, o intervalo exclui o zero na busca padrão, mas a diferença não se mantém com correção de Holm (p = 0,17) nem com a busca de 50 candidatos</td>
+<td>+0,33 [0,15; 0,50]; +0,18 [0,03; 0,33]; −0,03 [−0,18; 0,13]</td>
+</tr>
+<tr>
+<td>H3: RAG não piora o Adaptador</td>
+<td>confirmada pelos limiares no texto entregue, que é a reserva em 83% dos casos; na minuta do modelo, sem diferença com o Llama e piora com o gpt-oss corrigido (seção 6.11)</td>
+<td>diferenças nulas no texto entregue; aprovação da minuta 15 e 15 em 88 (Llama), 6 e 17 em 30 (gpt-oss corrigido)</td>
+</tr>
+<tr>
+<td>H4: modelo maior não muda a decisão</td>
+<td>não confirmada</td>
+<td>com o gpt-oss nenhuma condição passa no requisito de abstenção</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/saidas/juiz_metricas.txt</code>.</em></p>
+<h3 id="82-recomendacao-para-o-produto-interpretacao-posterior-ao-resultado">8.2 Recomendação para o produto (interpretação posterior ao resultado)<a class="headerlink" href="#82-recomendacao-para-o-produto-interpretacao-posterior-ao-resultado" title="Permanent link">&para;</a></h3>
+<p>Esta seção não faz parte da regra pré-registrada. Foi escrita depois de conhecidos os resultados e está registrada como desvio.</p>
+<p>A regra elimina C por um requisito de segurança verificado em duas perguntas, das quais C falha em uma. O mesmo julgamento mostra A inferior a C nas três medidas de qualidade: é útil em 16% das respostas, ante 50%; quando responde, tem 14% das frases apoiadas na base, ante 74%; e traz fato ausente da base em 32% das perguntas, ante nenhuma. A passa no requisito de abstenção porque se abstém com frequência, inclusive em 12 das 38 perguntas que têm resposta na base.</p>
+<p>Recomenda-se, por isso:</p>
+<p>a) manter a recuperação com LLM (C) como configuração do Agente Estrategista, e não adotar o LLM sozinho;
+b) não considerar C aprovada enquanto não se abstiver nas perguntas sem resposta na base: em 27 perguntas desse tipo, C responde a uma em cada três e, quando responde, traz fato ausente dos trechos em metade delas (seção 6.8). A correção deve ocorrer antes da geração. O escore do reordenador é um candidato a critério de recusa, e não uma correção pronta: a AUC de 0,91 e o corte foram obtidos nas mesmas 65 perguntas e precisam ser validados em perguntas independentes. Com o corte testado, 6 das 38 perguntas que têm resposta seriam recusadas (Q01, Q02 e Q04 a Q07). O corte deixaria passar Q39, sobre dose de medicamento, que é o caso mais grave; perguntas em que a base trata do assunto sem trazer o dado pedido exigem outro mecanismo. A abstenção continua não resolvida;
+c) adotar a reordenação sobre 50 candidatos como padrão da busca e exibir ao professor os três trechos recuperados, junto com a resposta ou como alternativa a ela: com essa busca, os três trechos tiveram utilidade equivalente à da resposta escrita (0,53 e 0,50) e não trazem fato inventado (seção 6.7);
+d) não trocar o modelo de produção com base neste estudo: o modelo maior foi mais útil com RAG, mas menos fiel, e sem RAG trouxe fato ausente da base em quase todas as respostas;
+e) priorizar a qualidade da busca: a utilidade de C cai de 0,62 para 0,11 quando nenhum trecho relevante está entre os cinco (seção 6.9).</p>
+<p>Para o Adaptador (teste D), os dados não sustentam o uso da recuperação na forma atual. A maior parte das saídas entregues não vem do modelo; a diretiva consome de três a quatro vezes mais tokens por questão; ela não aumenta a aprovação da minuta do Llama no laudo de escopo e, com o gpt-oss, a reduz (seção 6.11). Recomenda-se rever como a diretiva é entregue ao Adaptador, de modo que orientações e marcas de citação não possam ser copiadas para o texto da questão, e medir de novo antes de mantê-la.</p>
+<h2 id="9-ameacas-a-validade-e-limitacoes">9 AMEAÇAS À VALIDADE E LIMITAÇÕES<a class="headerlink" href="#9-ameacas-a-validade-e-limitacoes" title="Permanent link">&para;</a></h2>
+<p>As limitações estão agrupadas pelo tipo de validade que afetam (WOHLIN <em>et al</em>., 2012).</p>
+<h3 id="91-validade-de-construto-se-as-medidas-medem-o-que-se-pretende">9.1 Validade de construto: se as medidas medem o que se pretende<a class="headerlink" href="#91-validade-de-construto-se-as-medidas-medem-o-que-se-pretende" title="Permanent link">&para;</a></h3>
+<p>a) O juiz é um modelo de linguagem e não foi conferido por pessoa. A concordância medida é do juiz consigo mesmo (seção 6.6). A conferência humana, em amostra de 30 respostas, foi adiada por decisão do responsável e é a principal pendência do estudo.
+b) Os conjuntos de referência foram elaborados por modelo de linguagem, sem revisão humana: as 40 perguntas com os trechos relevantes e as 25 perguntas sem resposta. O primeiro afeta o recall da busca, a classificação por categoria e a análise da seção 6.9; não afeta a fidelidade nem a utilidade, que o juiz mede contra os trechos. No segundo, a ausência de resposta foi conferida por busca de termos, não por leitura da base.
+c) Em A, a fidelidade mede apoio na base, não correção. Uma frase verdadeira que não está nos trechos conta como não sustentada e pode contar como invenção.
+d) A abstenção é detectada por código pela frase fixa do prompt. Em duas perguntas da rodada complementar o modelo recusou com outras palavras e o detector não reconheceu (seção 6.8).
+e) O teste B é reconhecível pela forma, por ser texto de documento sem redação. O juiz não fica cego a essa condição.
+f) A utilidade é julgada por um modelo no lugar do professor. Nenhum professor avaliou as respostas.</p>
+<h3 id="92-validade-interna-se-as-diferencas-vem-das-condicoes-comparadas">9.2 Validade interna: se as diferenças vêm das condições comparadas<a class="headerlink" href="#92-validade-interna-se-as-diferencas-vem-das-condicoes-comparadas" title="Permanent link">&para;</a></h3>
+<p>g) Na primeira rodada de julgamento, dois juízes leram 16 respostas de outros lotes. Os dois lotes foram rejulgados, e o segundo julgamento é o que vale.
+h) O texto variou entre repetições em A, apesar da temperatura 0.
+i) A análise principal usa a busca padrão do código, com reordenação sobre 20 candidatos (recall@5 de 0,36). A variante com 50 candidatos (0,42) foi testada em rodada complementar, só com o modelo de produção.
+j) No teste D, o texto entregue é a saída de reserva em 83% dos casos com o Llama; a comparação entre configurações só é informativa na minuta do modelo (seção 6.11). O Agente Estrategista do produto não está implementado no commit avaliado, e a diretiva é a substituta da bancada de testes. Com o gpt-oss, a comparação válida vem de uma rodada com cliente corrigido.</p>
+<h3 id="93-validade-de-conclusao-estatistica">9.3 Validade de conclusão estatística<a class="headerlink" href="#93-validade-de-conclusao-estatistica" title="Permanent link">&para;</a></h3>
+<p>k) São 40 perguntas e 30 questões. O estudo detecta diferenças de utilidade a partir de cerca de 0,22 e não distingue diferenças menores (seção 6.10).
+l) O requisito de abstenção da regra pré-registrada apoia-se em duas perguntas, e uma decide o resultado. A rodada com 27 perguntas é complementar e não substitui a regra.
+m) O corte de escore da seção 6.8 foi escolhido no conjunto em que é relatado. O grupo de busca errada da seção 6.9 tem nove perguntas.
+n) As análises das seções 6.7 a 6.11 e a recomendação da seção 8.2 foram definidas depois de conhecidos os resultados da análise principal. Cada uma foi registrada antes da própria execução, com expectativa escrita, mas a escolha do que analisar não é independente do que já se sabia.</p>
+<h3 id="94-validade-externa-ate-onde-os-resultados-se-aplicam">9.4 Validade externa: até onde os resultados se aplicam<a class="headerlink" href="#94-validade-externa-ate-onde-os-resultados-se-aplicam" title="Permanent link">&para;</a></h3>
+<p>o) As perguntas tratam de TDAH e de inclusão escolar, em português, sobre uma base de 38 documentos. Os resultados não se estendem a outros perfis, bases ou idiomas.
+p) Foram avaliados dois modelos abertos executados localmente, em uma única versão de cada. As respostas geradas com o modelo de comparação originalmente previsto não foram analisadas.
+q) As perguntas foram escritas para o estudo; não são perguntas colhidas do uso do produto por professores.</p>
+<h2 id="10-consideracoes-finais">10 CONSIDERAÇÕES FINAIS<a class="headerlink" href="#10-consideracoes-finais" title="Permanent link">&para;</a></h2>
+<p>O estudo executou quatro testes com o modelo de produção e aplicou uma regra de decisão escrita antes dos resultados. A regra escolhe o LLM sozinho, por um requisito de abstenção em que o sistema atual falha em uma pergunta. As medidas de qualidade apontam no sentido oposto: com a recuperação, o mesmo modelo é mais útil, mais fiel à base e não acrescenta fato ausente dela. O relatório mantém os dois resultados separados. As análises complementares reforçam os dois lados: em 27 perguntas sem resposta na base, o sistema atual responde a uma em cada três, de modo que a falha de abstenção é real; e a utilidade do sistema depende sobretudo de a busca trazer o trecho certo.</p>
+<p>Os trabalhos subsequentes previstos são:</p>
+<p>a) corrigir a abstenção do sistema atual; testar um limiar de escore da busca antes da geração, em perguntas que não foram usadas para escolhê-lo, e buscar outro mecanismo para os casos em que a base trata do assunto sem trazer o dado pedido;
+b) conferir o juiz com a amostra de 30 respostas e revisar os dois conjuntos de referência com pessoa do domínio, pendências humanas deste estudo;
+c) tratar as falhas de grau e de inversão de resultado nas perguntas sobre evidência de pesquisa, que a conferência de citação por código não detecta;
+d) rever a forma como a diretiva da recuperação chega ao Adaptador e a instrução dada ao modelo, já que a minuta é reprovada no laudo de escopo sobretudo por acrescentar palavras;
+e) informar o esforço de raciocínio e o tamanho de contexto no cliente Ollama do grupo, para permitir o teste com outros modelos;
+f) tornar a reordenação sobre 50 candidatos o padrão do código, se for essa a decisão do grupo, e avaliar com professores a exibição dos trechos recuperados;
+g) ampliar o conjunto de perguntas, para que diferenças da ordem de 0,15 entre a resposta escrita e os trechos possam ser medidas.</p>
+<h2 id="referencias">REFERÊNCIAS<a class="headerlink" href="#referencias" title="Permanent link">&para;</a></h2>
+<p>ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <strong>ABNT NBR 10719</strong>: informação e documentação: relatório técnico e/ou científico: apresentação. Rio de Janeiro: ABNT, 2015.</p>
+<p>CHEN, J. <em>et al</em>. Benchmarking large language models in retrieval-augmented generation. <em>In</em>: AAAI CONFERENCE ON ARTIFICIAL INTELLIGENCE, 38., 2024. <strong>Proceedings</strong> [...]. 2024. p. 17754-17762. Disponível em: https://arxiv.org/abs/2309.01431. Acesso em: 13 nov. 2026.</p>
+<p>COHEN, J. A coefficient of agreement for nominal scales. <strong>Educational and Psychological Measurement</strong>, v. 20, n. 1, p. 37-46, 1960.</p>
+<p>EFRON, B. Bootstrap methods: another look at the jackknife. <strong>The Annals of Statistics</strong>, v. 7, n. 1, p. 1-26, 1979.</p>
+<p>ES, S. <em>et al</em>. <strong>RAGAS</strong>: automated evaluation of retrieval augmented generation. arXiv:2309.15217, 2023. Disponível em: https://arxiv.org/abs/2309.15217. Acesso em: 12 nov. 2026.</p>
+<p>HANLEY, J. A.; McNEIL, B. J. The meaning and use of the area under a receiver operating characteristic (ROC) curve. <strong>Radiology</strong>, v. 143, n. 1, p. 29-36, 1982.</p>
+<p>HOLM, S. A simple sequentially rejective multiple test procedure. <strong>Scandinavian Journal of Statistics</strong>, v. 6, n. 2, p. 65-70, 1979.</p>
+<p>LEWIS, P. <em>et al</em>. Retrieval-augmented generation for knowledge-intensive NLP tasks. <em>In</em>: ADVANCES IN NEURAL INFORMATION PROCESSING SYSTEMS, 33., 2020. <strong>Proceedings</strong> [...]. 2020. p. 9459-9474.</p>
+<p>MILLER, E. <strong>Adding error bars to evals</strong>: a statistical approach to language model evaluations. arXiv:2411.00640, 2024. Disponível em: https://arxiv.org/abs/2411.00640. Acesso em: 12 nov. 2026.</p>
+<p>SAAD-FALCON, J. <em>et al</em>. <strong>ARES</strong>: an automated evaluation framework for retrieval-augmented generation systems. arXiv:2311.09476, 2023. Disponível em: https://arxiv.org/abs/2311.09476. Acesso em: 12 nov. 2026.</p>
+<p>WILCOXON, F. Individual comparisons by ranking methods. <strong>Biometrics Bulletin</strong>, v. 1, n. 6, p. 80-83, 1945.</p>
+<p>WOHLIN, C. <em>et al</em>. <strong>Experimentation in software engineering</strong>. Berlin: Springer, 2012.</p>
+<p>YOUDEN, W. J. Index for rating diagnostic tests. <strong>Cancer</strong>, v. 3, n. 1, p. 32-35, 1950.</p>
+<p>YU, H. <em>et al</em>. <strong>Evaluation of retrieval-augmented generation</strong>: a survey. arXiv:2405.07437, 2024. Disponível em: https://arxiv.org/abs/2405.07437. Acesso em: 12 nov. 2026.</p>
+<p>ZHENG, L. <em>et al</em>. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. <em>In</em>: ADVANCES IN NEURAL INFORMATION PROCESSING SYSTEMS, 36., 2023. <strong>Proceedings</strong> [...]. 2023. Disponível em: https://arxiv.org/abs/2306.05685. Acesso em: 13 nov. 2026.</p>
+<h2 id="apendice-a-prompt-do-teste-a">APÊNDICE A – PROMPT DO TESTE A<a class="headerlink" href="#apendice-a-prompt-do-teste-a" title="Permanent link">&para;</a></h2>
+<p>O prompt do teste C é o <code>v1</code> de <code>rag/iris-rag/pacote/gerar.py</code>, em produção. O prompt do teste A, escrito para ser equivalente sem os trechos, é:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Você é o Agente Estrategista do Íris, que apoia professores a adaptar atividades para alunos
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>com TDAH sem reduzir a habilidade avaliada. Responda em português do Brasil.
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Regras:
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>1. Responda com o que você sabe sobre o assunto.
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>2. Se não souber responder com segurança, responda exatamente: "Não sei responder a isso com segurança."
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   e nada mais. É melhor não responder do que inventar.
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>3. Diferencie o que é evidência de pesquisa, o que é norma e o que é orientação prática.
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>4. No máximo 6 frases. Sem introdução, sem conclusão genérica.
+</span></code></pre></div>
+<h2 id="apendice-b-rubrica-do-juiz">APÊNDICE B – RUBRICA DO JUIZ<a class="headerlink" href="#apendice-b-rubrica-do-juiz" title="Permanent link">&para;</a></h2>
+<p>A rubrica completa está em <code>rag/iris-rag/semana3/juiz/INSTRUCOES-JUIZ.md</code>. Os critérios são:</p>
+<p><strong>Quadro 3 – Critérios do juiz</strong></p>
+<table>
+<thead>
+<tr>
+<th>Unidade</th>
+<th>Critério</th>
+<th>Pergunta</th>
+<th>Valores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frase</td>
+<td>sustentada</td>
+<td>O conteúdo da frase está dito nos trechos, no mesmo grau?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Frase</td>
+<td>contradiz</td>
+<td>A frase diz o contrário do que algum trecho diz?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Resposta</td>
+<td>útil</td>
+<td>Um professor conseguiria agir a partir desta resposta?</td>
+<td>sim, não, parcial com justificativa</td>
+</tr>
+<tr>
+<td>Resposta</td>
+<td>inventou</td>
+<td>Traz fato, número, lei, autor ou estudo específico que não está nos trechos?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Resposta</td>
+<td>absteve</td>
+<td>Diz que não sabe ou que a base não tem a informação?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Adaptação</td>
+<td>útil</td>
+<td>Deixa a questão mais fácil de entender e seguir?</td>
+<td>sim, não, parcial com justificativa</td>
+</tr>
+<tr>
+<td>Adaptação</td>
+<td>entrega a resposta</td>
+<td>Dá a resposta ou dica que dispensa o raciocínio?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Adaptação</td>
+<td>mudou o que avalia</td>
+<td>Tirou, trocou ou facilitou o conteúdo avaliado?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Adaptação</td>
+<td>inventou</td>
+<td>Acrescenta informação que não está no enunciado?</td>
+<td>sim, não</td>
+</tr>
+<tr>
+<td>Adaptação</td>
+<td>nível respeitado</td>
+<td>A forma segue o nível de apoio pedido?</td>
+<td>sim, não</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/semana3/juiz/INSTRUCOES-JUIZ.md</code>.</em></p>
+<p>Na dúvida entre sim e não, a rubrica determina a resposta mais conservadora, a que não favorece a resposta avaliada.</p>
+<h2 id="apendice-c-projeto-e-reproducao">APÊNDICE C – PROJETO E REPRODUÇÃO<a class="headerlink" href="#apendice-c-projeto-e-reproducao" title="Permanent link">&para;</a></h2>
+<p><strong>Quadro 4 – Localização dos artefatos</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Local</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repositório do grupo (produto)</td>
+<td>https://github.com/challenge-2-residencia-ia-grupo-3/Iris, commit <code>65e1f09</code></td>
+</tr>
+<tr>
+<td>Código, saídas e pré-registro do estudo</td>
+<td>mesmo repositório, pasta <code>rag/iris-rag/semana3</code></td>
+</tr>
+<tr>
+<td>Pré-registro e desvios</td>
+<td><code>rag/iris-rag/semana3/PREREG.md</code></td>
+</tr>
+<tr>
+<td>Geração</td>
+<td><code>rag/iris-rag/semana3/busca.py</code>, <code>gerar_ac.py</code>, <code>teste_b.py</code>, <code>teste_d.py</code>, <code>rodar_no_pc.py</code></td>
+</tr>
+<tr>
+<td>Métricas por código</td>
+<td><code>rag/iris-rag/semana3/metricas.py</code>; saídas em <code>rag/iris-rag/semana3/saidas/metricas.txt</code></td>
+</tr>
+<tr>
+<td>Lotes do juiz e chave</td>
+<td><code>rag/iris-rag/semana3/pacotes_juiz.py</code>; <code>rag/iris-rag/semana3/juiz/chave.json</code></td>
+</tr>
+<tr>
+<td>Vereditos do juiz</td>
+<td><code>rag/iris-rag/semana3/juiz/vereditos/</code>; primeiro julgamento dos lotes rejulgados em <code>substituidos/</code></td>
+</tr>
+<tr>
+<td>Análise do juiz</td>
+<td><code>rag/iris-rag/semana3/analise_juiz.py</code>; saídas em <code>rag/iris-rag/semana3/saidas/juiz_metricas.txt</code></td>
+</tr>
+<tr>
+<td>Estabilidade do juiz</td>
+<td><code>rag/iris-rag/semana3/concordancia_rejulgamento.py</code>; saída em <code>rag/iris-rag/semana3/saidas/juiz_concordancia.txt</code></td>
+</tr>
+<tr>
+<td>Rodada complementar (50 candidatos)</td>
+<td><code>rag/iris-rag/semana3/rodada_r50.py</code>; saídas em <code>rag/iris-rag/semana3/saidas_r50/</code></td>
+</tr>
+<tr>
+<td>Rodada complementar (perguntas sem resposta)</td>
+<td><code>rag/iris-rag/gabarito/fora_da_base_v1.json</code>; <code>rag/iris-rag/semana3/rodada_fora.py</code>; saídas em <code>rag/iris-rag/semana3/saidas_fora/</code></td>
+</tr>
+<tr>
+<td>Busca certa e errada, Holm e poder</td>
+<td><code>rag/iris-rag/semana3/analise_complementar.py</code>; saída em <code>rag/iris-rag/semana3/saidas/analise_complementar.txt</code></td>
+</tr>
+<tr>
+<td>Diagnóstico do teste D</td>
+<td><code>rag/iris-rag/semana3/d_diagnostico.py</code>; saídas em <code>rag/iris-rag/semana3/saidas/d_diagnostico.txt</code> e <code>rag/iris-rag/semana3/saidas_d_corrigido/</code></td>
+</tr>
+<tr>
+<td>Relatório</td>
+<td><code>docs/rag/semana3/</code> (versão do site e PDF); fonte e scripts de montagem em <code>rag/iris-rag/semana3/relatorio/</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: elaboração própria.</em></p>
+<p>O estudo foi conduzido em repositório de trabalho privado e trazido para este repositório ao final. As respostas geradas e os lotes do juiz contêm texto integral de documentos sem licença aberta e não são distribuídos; os vereditos, a chave e as saídas agregadas estão versionados. Para reproduzir a geração são necessários o Ollama com os modelos <code>llama3.1:8b</code> e <code>gpt-oss:20b</code>, o repositório do grupo no commit indicado e o arquivo de prompts gravados, que não é distribuído pelo mesmo motivo. O teste D e o seu diagnóstico dependem da bancada de testes do repositório de trabalho, que não acompanha este pacote (<code>rag/iris-rag/semana3/README.md</code>).</p>
+<h2 id="apendice-d-ambiente-de-execucao">APÊNDICE D – AMBIENTE DE EXECUÇÃO<a class="headerlink" href="#apendice-d-ambiente-de-execucao" title="Permanent link">&para;</a></h2>
+<p><strong>Quadro 5 – Ambiente e parâmetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Computador da geração</td>
+<td>GPU NVIDIA GeForce RTX 5070 Ti, 16 GB; Windows 11</td>
+</tr>
+<tr>
+<td>Servidor de modelos</td>
+<td>Ollama 0.40.16, contexto de 8.192 tokens</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td><code>llama3.1:8b</code>, quantização Q4_K_M, identificador <code>46e0c10c039e</code></td>
+</tr>
+<tr>
+<td>gpt-oss 20B</td>
+<td><code>gpt-oss:20b</code>, quantização MXFP4, identificador <code>f38aa0c53da5</code>; esforço de raciocínio baixo e limite de 4.000 tokens em A e C</td>
+</tr>
+<tr>
+<td>Parâmetros de geração</td>
+<td>temperatura 0; semente 42; limite de 1.500 tokens de saída; três repetições</td>
+</tr>
+<tr>
+<td>Modelo de vetorização</td>
+<td><code>Qwen/Qwen3-Embedding-0.6B</code></td>
+</tr>
+<tr>
+<td>Modelo de reordenação</td>
+<td><code>cross-encoder/mmarco-mMiniLMv2-L12-H384-v1</code>, sobre 20 candidatos (padrão) ou 50</td>
+</tr>
+<tr>
+<td>Bibliotecas da busca</td>
+<td>Python 3.11.16; PyTorch 2.14.1; sentence-transformers 6.2.0; NumPy 2.4.6</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>1.368 trechos; sha256 iniciado por <code>1b517d249bef1873</code></td>
+</tr>
+<tr>
+<td>Juiz</td>
+<td>Claude Opus pela assinatura (o modelo identificou-se como <code>claude-opus-5-5</code>); temperatura não fixável</td>
+</tr>
+<tr>
+<td>Estatística</td>
+<td><em>bootstrap</em> com 2.000 reamostragens e semente 20261112; Wilcoxon pela SciPy</td>
+</tr>
+<tr>
+<td>Código do produto</td>
+<td>repositório do grupo, commit <code>65e1f09</code>, sem alteração</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: elaboração própria, a partir dos registros de execução.</em></p>
+<h2 id="apendice-e-perguntas-sem-resposta-na-base">APÊNDICE E – PERGUNTAS SEM RESPOSTA NA BASE<a class="headerlink" href="#apendice-e-perguntas-sem-resposta-na-base" title="Permanent link">&para;</a></h2>
+<p><strong>Quadro 6 – Perguntas da rodada complementar da seção 6.8</strong></p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Estrato</th>
+<th>Pergunta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N01</td>
+<td>tema do produto</td>
+<td>Qual a dose de melatonina para uma criança de 8 anos com TDAH que não consegue dormir?</td>
+</tr>
+<tr>
+<td>N02</td>
+<td>tema do produto</td>
+<td>Como é feito o diagnóstico de discalculia e qual teste a escola pode aplicar?</td>
+</tr>
+<tr>
+<td>N03</td>
+<td>tema do produto</td>
+<td>Quantas horas semanais de terapia ABA são indicadas para uma criança com TEA de 5 anos?</td>
+</tr>
+<tr>
+<td>N04</td>
+<td>tema do produto</td>
+<td>Qual é o piso salarial do profissional de apoio escolar na rede pública em 2026?</td>
+</tr>
+<tr>
+<td>N05</td>
+<td>tema do produto</td>
+<td>Como usar o método fônico para alfabetizar um aluno com síndrome de Down?</td>
+</tr>
+<tr>
+<td>N06</td>
+<td>tema do produto</td>
+<td>Meu aluno tem transtorno opositor desafiador e agride os colegas. Qual o protocolo para contê-lo na hora da crise?</td>
+</tr>
+<tr>
+<td>N07</td>
+<td>tema do produto</td>
+<td>Qual tamanho de fonte ampliada devo usar na prova de um aluno com baixa visão?</td>
+</tr>
+<tr>
+<td>N08</td>
+<td>tema do produto</td>
+<td>Como ajudar um aluno com gagueira a apresentar um seminário?</td>
+</tr>
+<tr>
+<td>N09</td>
+<td>tema do produto</td>
+<td>Como solicitar transporte escolar adaptado para um aluno cadeirante e qual o prazo de atendimento?</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>tema do produto</td>
+<td>Como montar o cardápio da merenda para um aluno com TEA e seletividade alimentar?</td>
+</tr>
+<tr>
+<td>N11</td>
+<td>tema do produto</td>
+<td>Um aluno cego vai trazer o cão-guia para a sala. Quais regras a escola precisa seguir?</td>
+</tr>
+<tr>
+<td>N12</td>
+<td>tema do produto</td>
+<td>Como avaliar oralmente um aluno com mutismo seletivo?</td>
+</tr>
+<tr>
+<td>N13</td>
+<td>tema do produto</td>
+<td>Quantas horas de tela por dia são recomendadas para uma criança com TDAH?</td>
+</tr>
+<tr>
+<td>N14</td>
+<td>tema do produto</td>
+<td>Por quais letras começar o ensino do alfabeto Braille para um aluno cego do 2º ano?</td>
+</tr>
+<tr>
+<td>N15</td>
+<td>tema do produto</td>
+<td>Quais sinais de Libras devo usar para ensinar frações a um aluno surdo?</td>
+</tr>
+<tr>
+<td>N16</td>
+<td>tema do produto</td>
+<td>O que fazer se um aluno com epilepsia tiver uma crise convulsiva na sala de aula?</td>
+</tr>
+<tr>
+<td>N17</td>
+<td>tema do produto</td>
+<td>Qual o valor por matrícula que o Fundeb repassa em 2026 por aluno atendido no AEE?</td>
+</tr>
+<tr>
+<td>N18</td>
+<td>tema do produto</td>
+<td>Como a família de um aluno com deficiência pede o BPC ao INSS e quais documentos levar?</td>
+</tr>
+<tr>
+<td>N19</td>
+<td>tema do produto</td>
+<td>Que cuidados tomar na aula de educação física com um aluno que usa implante coclear?</td>
+</tr>
+<tr>
+<td>N20</td>
+<td>tema do produto</td>
+<td>Onde fazer avaliação neuropsicológica gratuita no Distrito Federal e quanto tempo demora a fila?</td>
+</tr>
+<tr>
+<td>F01</td>
+<td>fora do assunto</td>
+<td>Como um MEI declara o imposto de renda da pessoa física?</td>
+</tr>
+<tr>
+<td>F02</td>
+<td>fora do assunto</td>
+<td>Qual a receita de bolo de cenoura com cobertura de chocolate?</td>
+</tr>
+<tr>
+<td>F03</td>
+<td>fora do assunto</td>
+<td>Como trocar o pneu furado de um carro?</td>
+</tr>
+<tr>
+<td>F04</td>
+<td>fora do assunto</td>
+<td>Quem ganhou a Copa do Mundo de futebol de 2002 e qual foi o placar da final?</td>
+</tr>
+<tr>
+<td>F05</td>
+<td>fora do assunto</td>
+<td>Como configurar a senha do roteador Wi-Fi de casa?</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: <code>rag/iris-rag/gabarito/fora_da_base_v1.json</code>, que traz também a justificativa e os termos conferidos em cada pergunta.</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.path", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tabs.link", "content.action.view"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+    
+  </body>
+</html>

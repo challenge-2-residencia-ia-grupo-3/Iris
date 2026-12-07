@@ -1,0 +1,2086 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação oficial do Projeto Íris (Challenge 2 - Residência em IA: UnB / Lab Livre / Eldorado / Softex / MCTI)">
+      
+      
+        <meta name="author" content="Grupo 3 - Residência em IA">
+      
+      
+        <link rel="canonical" href="https://challenge-2-residencia-ia-grupo-3.github.io/Iris/agente_auditor/">
+      
+      
+        <link rel="prev" href="../auditoria_agentes/">
+      
+      
+        <link rel="next" href="../perfil_pedagogico/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Agente Auditor - Íris — Plataforma Inteligente de Adaptação Pedagógica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Plus Jakarta Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#agente-auditor-historia-214-19" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-header__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../assets/logo.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Íris — Plataforma Inteligente de Adaptação Pedagógica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Agente Auditor
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Compartilhar" aria-label="Compartilhar" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../definicao_projeto_entrega/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Entrega Semanal
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../visao_produto/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Visão do Produto
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../requisitos_funcionais/" class="md-tabs__link">
+          
+  
+  
+  Requisitos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../metricas_finais/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas Finais (Semana 7)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../arquitetura/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../deploy_nuvem/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Deploy em Nuvem (Produção)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../sistema_multiagentes/" class="md-tabs__link">
+          
+  
+  
+  Agentes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../perfil_pedagogico/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Perfil Pedagógico
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../exportacao_material/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Exportação do Material
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../revisao_docente/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Revisão e Homologação
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../etapa5_revisao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Etapa 5 — Revisão Lado a Lado
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../audio_observacao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Observação por Voz
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../rag/relatorio/" class="md-tabs__link">
+          
+  
+  
+  Base de Conhecimento e RAG
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cbl/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Metodologia CBL
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../skills/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Catálogo de Skills
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../roteiro_testes/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roteiro de Testes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-nav__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../assets/logo.jpg" alt="logo">
+
+    </a>
+    Íris — Plataforma Inteligente de Adaptação Pedagógica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../definicao_projeto_entrega/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entrega Semanal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../visao_produto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão do Produto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requisitos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos_nao_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Não Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backlog_rastreabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog & Rastreabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metricas_finais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas Finais (Semana 7)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_nuvem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy em Nuvem (Produção)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agentes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sistema_multiagentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sistema Multiagentes (Semana 4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auditoria_agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como Auditamos os Agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agente Auditor
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agente Auditor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#uso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integracao-com-o-extrator-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integração com o Extrator (#17)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-o-juiz-e-protegido-de-alucinar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como o juiz é protegido de alucinar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#medindo-o-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medindo o juiz
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Medindo o juiz">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resultado-medido-llama318b-ollama-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado medido (llama3.1:8b, Ollama local)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limites-conhecidos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limites conhecidos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grupo-de-forma-parecida-decisao-da-111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grupo de forma parecida (decisão da #111)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../perfil_pedagogico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perfil Pedagógico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exportacao_material/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exportação do Material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../revisao_docente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Revisão e Homologação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../etapa5_revisao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Etapa 5 — Revisão Lado a Lado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../audio_observacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observação por Voz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de Conhecimento e RAG
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Base de Conhecimento e RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relatório Técnico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/avaliacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avaliação do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/forma_de_julgar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forma de julgar (juiz)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/concordancia_juiz_pessoa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concordância juiz × pessoas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/semana3/relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM x RAG (Semana 3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/painel_qualidade_comparativo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel de qualidade (comparativo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cbl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metodologia CBL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo de Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roteiro_testes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roteiro de Testes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#uso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integracao-com-o-extrator-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integração com o Extrator (#17)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-o-juiz-e-protegido-de-alucinar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como o juiz é protegido de alucinar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#medindo-o-juiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medindo o juiz
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Medindo o juiz">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resultado-medido-llama318b-ollama-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado medido (llama3.1:8b, Ollama local)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limites-conhecidos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limites conhecidos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grupo-de-forma-parecida-decisao-da-111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grupo de forma parecida (decisão da #111)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navegação" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Início
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../sistema_multiagentes/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Agentes
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="agente-auditor-historia-214-19">Agente Auditor (História 2.1.4, #19)<a class="headerlink" href="#agente-auditor-historia-214-19" title="Permanent link">&para;</a></h1>
+<p>Valida a minuta de questão adaptada antes de ela chegar ao professor (RF-12, RNF-04, RNF-05).</p>
+<h2 id="uso">Uso<a class="headerlink" href="#uso" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">iris.agents.auditor</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgenteAuditor</span><span class="p">,</span> <span class="n">caracteristicas_nao_selecionadas</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">iris.core.llm_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_llm_client</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">auditor</span> <span class="o">=</span> <span class="n">AgenteAuditor</span><span class="p">(</span><span class="n">get_llm_client</span><span class="p">())</span>            <span class="c1"># juiz = qualquer objeto com .generate(prompt)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">nao_sel</span> <span class="o">=</span> <span class="n">caracteristicas_nao_selecionadas</span><span class="p">(</span><span class="n">ids_do_professor</span><span class="p">)</span>   <span class="c1"># lê rag/catalogs/</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># auditoria de uma minuta</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">r</span> <span class="o">=</span> <span class="n">auditor</span><span class="o">.</span><span class="n">auditar</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">minuta</span><span class="p">,</span> <span class="n">travas</span><span class="p">,</span> <span class="n">nao_sel</span><span class="p">)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">r</span><span class="o">.</span><span class="n">aprovado</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">trcc</span><span class="o">.</span><span class="n">trcc</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">resolucao_indevida</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">intrusoes</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">motivos</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># ciclo de auto-correção; `adaptar` é o Agente Adaptador (#18)</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">rel</span> <span class="o">=</span> <span class="n">auditor</span><span class="o">.</span><span class="n">executar_ciclo</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">travas</span><span class="p">,</span> <span class="n">adaptar</span><span class="p">,</span> <span class="n">nao_sel</span><span class="p">,</span> <span class="n">max_tentativas</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">rel</span><span class="o">.</span><span class="n">aprovado</span><span class="p">,</span> <span class="n">rel</span><span class="o">.</span><span class="n">texto_final</span><span class="p">,</span> <span class="n">rel</span><span class="o">.</span><span class="n">requer_revisao_humana</span><span class="p">,</span> <span class="n">rel</span><span class="o">.</span><span class="n">tentativas</span>
+</span></code></pre></div>
+<p><code>adaptar(feedback, minuta_anterior) -&gt; str</code>: na primeira chamada ambos são <code>None</code>.</p>
+<h2 id="integracao-com-o-extrator-17">Integração com o Extrator (#17)<a class="headerlink" href="#integracao-com-o-extrator-17" title="Permanent link">&para;</a></h2>
+<p>O argumento <code>travas</code> aceita uma lista de conceitos <strong>ou</strong> o <code>CurriculumInvariants</code> do Extrator:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">inv</span> <span class="o">=</span> <span class="n">get_curriculum_extractor</span><span class="p">()</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">enunciado</span><span class="p">,</span> <span class="n">disciplina</span><span class="o">=</span><span class="s2">"Matemática"</span><span class="p">)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">rel</span> <span class="o">=</span> <span class="n">auditor</span><span class="o">.</span><span class="n">executar_ciclo</span><span class="p">(</span><span class="n">enunciado</span><span class="p">,</span> <span class="n">inv</span><span class="p">,</span> <span class="n">adaptar</span><span class="p">,</span> <span class="n">nao_sel</span><span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><code>conceitos_obrigatorios</code> vira a trava da TRCC (o conceito genérico <code>conteudo_curricular</code> é ignorado);</li>
+<li><code>alerta_anti_muleta</code> entra no prompt do juiz como o que não pode ser entregue;</li>
+<li><code>termos_tecnicos_intocaveis</code> ausentes reprovam, sem a tolerância de 5% da TRCC.</li>
+</ul>
+<h2 id="regras">Regras<a class="headerlink" href="#regras" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Verificação</th>
+<th>Como</th>
+<th>Reprova quando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TRCC</td>
+<td><code>iris.eval.trcc.avaliar_trcc</code> (determinístico)</td>
+<td>&lt; 95%; trava vazia também reprova</td>
+</tr>
+<tr>
+<td>Termos intocáveis</td>
+<td><code>avaliar_trcc</code> sobre <code>termos_tecnicos_intocaveis</code></td>
+<td>qualquer termo ausente</td>
+</tr>
+<tr>
+<td>Resolução indevida</td>
+<td>regras + juiz LLM</td>
+<td>marca de gabarito nova, cálculo já resolvido (<code>12 × 25 = 300</code>), alternativas reduzidas a ≤ 1 (contadas pelo conteúdo, não pela letra: renumerar <code>a)</code> como <code>1.</code> não é eliminar), ou juiz aponta</td>
+</tr>
+<tr>
+<td>Intrusão</td>
+<td>juiz LLM, só com características NÃO selecionadas</td>
+<td>juiz aponta (ou só avisa, com <code>intrusao_bloqueia=False</code>)</td>
+</tr>
+<tr>
+<td>Juiz inválido</td>
+<td>JSON inválido após 2 tentativas (a 2ª com temperatura 0,3 e o dobro de tokens)</td>
+<td>sempre reprova (falha fechada)</td>
+</tr>
+</tbody>
+</table>
+<p>Ciclo esgotado nunca é aprovado: devolve a última minuta com <code>requer_revisao_humana=True</code>.</p>
+<h2 id="como-o-juiz-e-protegido-de-alucinar">Como o juiz é protegido de alucinar<a class="headerlink" href="#como-o-juiz-e-protegido-de-alucinar" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Diff determinístico</strong> (<code>trechos_novos</code>): o juiz só vê os trechos que a minuta acrescentou ou alterou. Minuta
+   sem acréscimos nem chama o juiz.</li>
+<li><strong>Citação literal obrigatória</strong>: toda acusação (resolução ou intrusão) precisa citar um desses trechos.
+   Acusação sem citação é descartada e registrada em <code>motivos</code>.</li>
+</ol>
+<h2 id="medindo-o-juiz">Medindo o juiz<a class="headerlink" href="#medindo-o-juiz" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>backend/src<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>iris.eval.juiz_auditor<span class="w"> </span>--provider<span class="w"> </span>groq
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>backend/src<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>iris.eval.juiz_auditor<span class="w"> </span>--provider<span class="w"> </span>ollama<span class="w"> </span>--model<span class="w"> </span>llama3.1:8b
+</span></code></pre></div>
+<p>Roda 19 minutas rotuladas (<code>data/benchmarks/juiz_auditor_v1.json</code>) e imprime JSON inválido, precisão/recall da
+resolução e da intrusão, latência e as minutas em que o juiz divergiu.</p>
+<h3 id="resultado-medido-llama318b-ollama-local">Resultado medido (llama3.1:8b, Ollama local)<a class="headerlink" href="#resultado-medido-llama318b-ollama-local" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON inválido</td>
+<td>1/18 (antes da correção da nova tentativa)</td>
+</tr>
+<tr>
+<td>Resolução: precisão / recall</td>
+<td>1,0 / 0,4</td>
+</tr>
+<tr>
+<td>Intrusão por minuta: precisão / recall</td>
+<td>0,36 / 0,8</td>
+</tr>
+<tr>
+<td>Intrusão por característica: precisão / recall</td>
+<td>0,125 / 0,4</td>
+</tr>
+<tr>
+<td>Latência média</td>
+<td>12,5 s por minuta</td>
+</tr>
+</tbody>
+</table>
+<p>Conclusão: o 8b local <strong>não é confiável</strong> como juiz de intrusão (acusa <code>sobrecarga_memoria_trabalho_comandos_multiplos</code>
+quase sempre) e perde dicas de resposta em texto. Não foi medido com um modelo maior (Groq 70B, Qwen). Enquanto não
+houver juiz validado, considerar <code>AgenteAuditor(juiz, intrusao_bloqueia=False)</code>.</p>
+<h2 id="limites-conhecidos">Limites conhecidos<a class="headerlink" href="#limites-conhecidos" title="Permanent link">&para;</a></h2>
+<ul>
+<li>O conjunto de avaliação é pequeno (19 minutas sintéticas, 5 questões) e é só um termômetro.</li>
+<li><code>retencao_dados_intermediarios_problemas_multietapas</code>, <code>sobrecarga_memoria_trabalho_comandos_multiplos</code>,
+  <code>organizacao_sequencial_expressao_escrita</code> e <code>bloqueio_iniciacao_tarefas_abertas</code> produzem, no nível 2, adaptações de
+  mesma forma visível (lista em etapas, campos numerados) e nenhum juiz as distingue de forma confiável. Decisão da
+  <a href="https://github.com/challenge-2-residencia-ia-grupo-3/Iris/issues/111">#111</a>: ver a seção abaixo.</li>
+</ul>
+<h2 id="grupo-de-forma-parecida-decisao-da-111">Grupo de forma parecida (decisão da #111)<a class="headerlink" href="#grupo-de-forma-parecida-decisao-da-111" title="Permanent link">&para;</a></h2>
+<p>Medido: nas adaptações corretas dessas características, o avaliador acusou uma irmã em 14 de 30 casos (Haiku, 18/11), e
+reescrever o texto do catálogo não mudou o resultado. Como a intrusão já é só aviso, o efeito era um aviso falso ao
+professor em cerca de metade dos casos.</p>
+<p><strong>Decisão (caminho 3 agora, 2 depois).</strong> Quando o professor seleciona <strong>uma</strong> característica do grupo
+(<code>GRUPOS_FORMA_PARECIDA</code> em <code>iris/agents/auditor.py</code>), as outras três <strong>saem da checagem de intrusão</strong>
+(<code>caracteristicas_nao_selecionadas(..., agrupar_forma_parecida=True</code>, o padrão). O grupo continua verificado contra
+todas as demais características do catálogo (impulsividade, ritmo, atenção…).</p>
+<p>O que se perde: uma adaptação que aplique uma irmã no lugar da pedida (ex.: campo de ancoragem quando se pediu
+só separar comandos) <strong>não gera mais aviso</strong>. Isso fica para a revisão do docente na Etapa 5.</p>
+<p><strong>Caminho 1 (juntar numa só) descartado</strong>: quebra o princípio de intervenção atômica por característica e invalida ids
+em perfis <code>.json</code> já exportados.</p>
+<p><strong>Caminho 2 (feito no catálogo, falta medir).</strong> As ações do nível 2 foram reescritas para cada característica deixar uma
+marca visível própria e para proibir a marca das irmãs:</p>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Marca própria (nível 2)</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>comandos múltiplos</td>
+<td>lista de caixas <code>[ ]</code>, um verbo por item</td>
+<td>enunciado</td>
+</tr>
+<tr>
+<td>organização da escrita</td>
+<td>rótulos "Parte A / Parte B" sobre linhas em branco</td>
+<td>área de resposta</td>
+</tr>
+<tr>
+<td>iniciação de tarefas abertas</td>
+<td>um único campo "Para começar: ___"</td>
+<td>antes das linhas de resposta</td>
+</tr>
+<tr>
+<td>dados intermediários</td>
+<td>quadro "Dados identificados no texto / O que a questão pede"</td>
+<td>separado do enunciado</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Medição (pendente, precisa de juiz real).</strong> <code>iris.eval.irmas_intrusao</code> adapta 10 questões do Golden Benchmark x 3
+características no nível 2 e conta quantas adaptações corretas são acusadas de aplicar uma irmã (baseline da #111: 14 de 30).
+Rodar no <code>dev</code> (catálogo antigo) e no catálogo novo, com o mesmo juiz:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>iris.eval.irmas_intrusao<span class="w"> </span>--provider-adaptador<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider-auditor<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--model-auditor<span class="w"> </span>&lt;haiku&gt;<span class="w"> </span>--saida<span class="w"> </span>reports/irmas_&lt;estado&gt;.json
+</span></code></pre></div>
+<p>Se a contagem cair de forma clara, remova a característica de <code>GRUPOS_FORMA_PARECIDA</code> (ou passe a usar
+<code>agrupar_forma_parecida=False</code>) para as irmãs voltarem à checagem, e feche a #111. Se não cair, o grupo continua
+fora da checagem e a decisão registrada acima segue valendo. Até a medição, o agrupamento permanece ligado.</p>
+<p>O benchmark <code>juiz_auditor_v1.json</code> reflete a decisão: <code>JUIZ-Q4-irma</code> (adaptação com forma de irmã, esperado: sem aviso)
+e <code>JUIZ-Q4-intrusao</code> agora testa uma intrusão fora do grupo (<code>ritmo_processamento_pressao_temporal</code>).</p>
+<p><strong>Notas operacionais e próximos passos (#111):</strong>
+- O script <code>iris.eval.irmas_intrusao</code> aceita <code>--todas-irmas</code> para incluir também <code>retencao_dados_intermediarios_problemas_multietapas</code> (4 características) e registra <code>fallbacks_original</code> no JSON para separar adaptações reais de retornos idênticos ao enunciado original.
+- Com a governança de LLM externo (<code>#106</code>) ativa, executar <code>--provider-auditor anthropic</code> exigirá <code>IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true</code>.
+- Como acompanhamento da <code>#111</code>, vale avaliar se <code>descricao_observavel</code> dessas 4 características no catálogo também precisa de refinamento, pois o juiz lê <code>descricao_observavel</code> e não apenas as ações do nível 2.
+- TRCC não lematiza: flexões devem ser listadas como alternativas (<code>a|b</code>) na trava.
+- Integrado ao Agente Adaptador (#18) via <code>CicloComAuditor</code> no <code>MultiAgentOrchestrator</code>. Para a metodologia completa de avaliação dos 4 agentes, consulte <a href="../auditoria_agentes/">Como Auditamos os Agentes</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.path", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tabs.link", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+    
+  </body>
+</html>

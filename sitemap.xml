@@ -2,54 +2,110 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/agente_auditor/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/arquitetura/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/audio_observacao/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/auditoria_agentes/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/backlog_rastreabilidade/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/cbl/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/definicao_projeto_entrega/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/deploy_nuvem/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/etapa5_revisao/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/exportacao_material/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/metricas_finais/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/perfil_pedagogico/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/requisitos_funcionais/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/requisitos_nao_funcionais/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/revisao_docente/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/roteiro_testes/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/sistema_multiagentes/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/skills/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/visao_produto/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/arquitetura/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/avaliacao/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/concordancia_juiz_pessoa/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/forma_de_julgar/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/painel_qualidade_comparativo/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/relatorio/</loc>
-         <lastmod>2026-11-11</lastmod>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://challenge-2-residencia-ia-grupo-3.github.io/Iris/rag/semana3/relatorio/</loc>
+         <lastmod>2026-12-07</lastmod>
     </url>
 </urlset>
