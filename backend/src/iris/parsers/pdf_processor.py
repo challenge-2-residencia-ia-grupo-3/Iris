@@ -192,6 +192,19 @@ class ImageRegion:
 
 
 @dataclass(frozen=True)
+class TextBlock:
+    """Bloco de texto nativo com coordenadas espaciais em pontos PDF (espaço de exibição).
+
+    Permite intercalar texto nativo e transcrições OCR de regiões de imagem pela coordenada
+    vertical `y0` (e desempate horizontal `x0`), preservando a ordem real de leitura da página.
+    """
+
+    bbox: tuple[float, float, float, float]  # (x0, y0, x1, y1) em pontos PDF
+    text: str
+    block_index: int = 0
+
+
+@dataclass(frozen=True)
 class PdfPageInfo:
     """Metadados, conteúdo textual nativo e classificação de uma página individual de PDF."""
 
@@ -207,6 +220,7 @@ class PdfPageInfo:
     page_height: float  # Altura em pontos PDF
     is_valid: bool = True
     error_message: Optional[str] = None
+    text_blocks: tuple[TextBlock, ...] = ()  # Blocos de texto nativo ordenados em coordenadas de exibição
 
 
 @dataclass(frozen=True)
@@ -370,22 +384,6 @@ def inspect_and_classify_pdf(
                 page_height = float(page_rect.height)
                 page_area = page_width * page_height if page_width > 0 and page_height > 0 else 1.0
 
-                # 1. Extração de texto nativo
-                raw_page_text = page.get_text() or ""
-                normalized_text = normalize_extracted_text(raw_page_text)
-                char_count = len(normalized_text)
-                word_count = len(normalized_text.split()) if char_count > 0 else 0
-
-                if normalized_text:
-                    full_text_parts.append(normalized_text)
-
-                # 2. Mapeamento de imagens com clipping seguro aos limites da página
-                image_regions_list: list[ImageRegion] = []
-                total_image_area = 0.0
-                has_relevant_individual_image = False
-
-                # Coleta imagens via get_images e obtém seus bboxes em coordenadas de exibição da página
-                images_meta = page.get_images(full=True)
                 page_rotation = getattr(page, "rotation", 0)
                 rotation_matrix = getattr(page, "rotation_matrix", None)
                 is_rotated = (
@@ -394,6 +392,66 @@ def inspect_and_classify_pdf(
                     and (page_rotation % 360) != 0
                     and rotation_matrix is not None
                 )
+
+                # 1. Extração de texto nativo e blocos espaciais (em coordenadas de exibição)
+                raw_page_text = page.get_text() or ""
+                normalized_text = normalize_extracted_text(raw_page_text)
+                char_count = len(normalized_text)
+                word_count = len(normalized_text.split()) if char_count > 0 else 0
+
+                if normalized_text:
+                    full_text_parts.append(normalized_text)
+
+                text_blocks_list: list[TextBlock] = []
+                raw_blocks = page.get_text("blocks") or []
+                if isinstance(raw_blocks, (list, tuple)):
+                    tb_idx = 0
+                    for blk in raw_blocks:
+                        if not isinstance(blk, (list, tuple)) or len(blk) < 7:
+                            continue
+                        bx0, by0, bx1, by1, blk_text, _blk_no, blk_type = blk[:7]
+                        if blk_type != 0:
+                            continue
+                        norm_blk = normalize_extracted_text(str(blk_text or ""))
+                        if not norm_blk:
+                            continue
+                        raw_coords = (float(bx0), float(by0), float(bx1), float(by1))
+                        if not all(math.isfinite(c) for c in raw_coords):
+                            safe_bbox = (0.0, 0.0, 0.0, 0.0)
+                        else:
+                            candidate_tb_rect = fitz.Rect(*raw_coords)
+                            if is_rotated:
+                                candidate_tb_rect = candidate_tb_rect * rotation_matrix
+                                if hasattr(candidate_tb_rect, "normalize"):
+                                    candidate_tb_rect = candidate_tb_rect.normalize()
+                            clipped_tb = clip_bbox_to_page(candidate_tb_rect, page_rect)
+                            final_tb_rect = clipped_tb if clipped_tb is not None else candidate_tb_rect
+                            tb_coords = (
+                                float(final_tb_rect.x0),
+                                float(final_tb_rect.y0),
+                                float(final_tb_rect.x1),
+                                float(final_tb_rect.y1),
+                            )
+                            safe_bbox = tb_coords if all(math.isfinite(c) for c in tb_coords) else (0.0, 0.0, 0.0, 0.0)
+                        text_blocks_list.append(
+                            TextBlock(
+                                bbox=safe_bbox,
+                                text=norm_blk,
+                                block_index=tb_idx,
+                            )
+                        )
+                        tb_idx += 1
+                text_blocks_list.sort(
+                    key=lambda tb: (round(tb.bbox[1], 2), round(tb.bbox[0], 2), tb.block_index)
+                )
+
+                # 2. Mapeamento de imagens com clipping seguro aos limites da página
+                image_regions_list: list[ImageRegion] = []
+                total_image_area = 0.0
+                has_relevant_individual_image = False
+
+                # Coleta imagens via get_images e obtém seus bboxes em coordenadas de exibição da página
+                images_meta = page.get_images(full=True)
                 img_idx_counter = 0
 
                 for img_info in images_meta:
@@ -459,6 +517,7 @@ def inspect_and_classify_pdf(
                         page_width=page_width,
                         page_height=page_height,
                         is_valid=True,
+                        text_blocks=tuple(text_blocks_list),
                     )
                 )
 

@@ -1258,6 +1258,218 @@ class TestMaterialsOcrHttpEndpoints(unittest.TestCase):
         self.assertNotIn("Error in fopenReadStream", msg)
         self.assertNotIn("file not found", msg)
 
+    def test_http_15_intercalacao_ocr_figura_por_coordenada_y0_preserva_ordem_leitura(self) -> None:
+        """Issue #153 (ponto 9 PR #142): texto OCR das figuras deve ser intercalado pela coordenada y0."""
+        img_a_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (220, 40, 40)).save(img_a_buf, format="PNG")
+        img_b_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (40, 90, 220)).save(img_b_buf, format="PNG")
+
+        doc = fitz.open()
+        page = doc.new_page(width=500, height=700)
+        page.insert_text((40, 50), "Questão 1: Leia a tirinha abaixo com atenção.", fontsize=11)
+        page.insert_image(fitz.Rect(60, 110, 320, 210), stream=img_a_buf.getvalue())
+        page.insert_text((40, 280), "Questão 2: Analise o esquema seguinte antes de responder.", fontsize=11)
+        page.insert_image(fitz.Rect(60, 340, 320, 440), stream=img_b_buf.getvalue())
+        page.insert_text((40, 520), "Questão 3: Compare os dois processos apresentados nas figuras.", fontsize=11)
+        pdf_mixed = doc.tobytes()
+        doc.close()
+
+        ocr_texts = [
+            "Figura A: A fotossíntese converte energia luminosa em energia química.",
+            "Figura B: A respiração celular libera energia a partir da glicose.",
+        ]
+        call_idx = {"n": 0}
+
+        def sequential_ocr(image_input, page_number=1, config=None):
+            text = ocr_texts[call_idx["n"]]
+            call_idx["n"] += 1
+            return OcrPageResult(
+                page_number=page_number,
+                raw_text=text,
+                confidence=93.0,
+                word_count=len(text.split()),
+                valid_confidence_count=len(text.split()),
+                low_confidence_word_count=0,
+                has_text=True,
+            )
+
+        with mock.patch("iris.api.routes.materials.extract_text_from_page_image", side_effect=sequential_ocr):
+            res = self.client.post(
+                "/api/v1/materials/upload",
+                files={"file": ("prova_mista_ordem_y0.pdf", pdf_mixed, "application/pdf")},
+            )
+
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body["metadata"]["source_type"], "mixed_pdf")
+        raw_text = body["raw_text"]
+        self.assertEqual(raw_text, body["raw_content"]["text"])
+
+        pos_q1 = raw_text.find("Questão 1:")
+        pos_fa = raw_text.find("Figura A:")
+        pos_q2 = raw_text.find("Questão 2:")
+        pos_fb = raw_text.find("Figura B:")
+        pos_q3 = raw_text.find("Questão 3:")
+        self.assertNotIn(-1, (pos_q1, pos_fa, pos_q2, pos_fb, pos_q3))
+        self.assertLess(pos_q1, pos_fa)
+        self.assertLess(pos_fa, pos_q2)
+        self.assertLess(pos_q2, pos_fb)
+        self.assertLess(pos_fb, pos_q3)
+
+    def test_http_16_intercalacao_y0_pagina_rotacionada_180_e_deduplicacao(self) -> None:
+        """Issue #153: intercalação y0 em página rotacionada 180° preserva posição intermediária e evita duplicatas."""
+        fig_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (220, 40, 40)).save(fig_buf, format="PNG")
+        fig_dup_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (40, 160, 80)).save(fig_dup_buf, format="PNG")
+
+        enunciado_sup = "Bloco Superior Original: Primeiro enunciado da atividade pedagógica."
+        doc = fitz.open()
+        page = doc.new_page(width=450, height=650)
+        page.insert_text((40, 50), enunciado_sup, fontsize=11)
+        page.insert_image(fitz.Rect(60, 150, 300, 260), stream=fig_buf.getvalue())
+        page.insert_image(fitz.Rect(60, 270, 300, 340), stream=fig_dup_buf.getvalue())
+        page.insert_text((40, 380), "Bloco Inferior Original: Segundo enunciado da atividade pedagógica.", fontsize=11)
+        page.set_rotation(180)
+        pdf_rot180 = doc.tobytes()
+        doc.close()
+
+        ocr_returns = [
+            OcrPageResult(
+                page_number=1,
+                raw_text=enunciado_sup,  # redundante ao texto nativo -> deve ser deduplicado
+                confidence=91.0,
+                word_count=8,
+                valid_confidence_count=8,
+                low_confidence_word_count=0,
+                has_text=True,
+            ),
+            OcrPageResult(
+                page_number=1,
+                raw_text="Texto da Figura Central: Gráfico de variação térmica diária.",
+                confidence=90.0,
+                word_count=9,
+                valid_confidence_count=9,
+                low_confidence_word_count=0,
+                has_text=True,
+            ),
+        ]
+        call_idx = {"n": 0}
+
+        def next_ocr(*args, **kwargs):
+            res = ocr_returns[call_idx["n"]]
+            call_idx["n"] += 1
+            return res
+
+        with mock.patch("iris.api.routes.materials.extract_text_from_page_image", side_effect=next_ocr):
+            res = self.client.post(
+                "/api/v1/materials/upload",
+                files={"file": ("prova_mista_180.pdf", pdf_rot180, "application/pdf")},
+            )
+
+        self.assertEqual(res.status_code, 200)
+        raw_text = res.json()["raw_text"]
+        self.assertEqual(raw_text.count(enunciado_sup), 1)
+        pos_inf = raw_text.find("Bloco Inferior Original:")
+        pos_fig = raw_text.find("Texto da Figura Central:")
+        pos_sup = raw_text.find("Bloco Superior Original:")
+        self.assertNotIn(-1, (pos_inf, pos_fig, pos_sup))
+        # Em rotação 180°, o bloco originalmente inferior fica no topo visual (menor y0), seguido da figura e do bloco superior
+        self.assertLess(pos_inf, pos_fig)
+        self.assertLess(pos_fig, pos_sup)
+
+    def test_http_17_pdf_textual_nao_adquire_semaforo_com_fila_ocr_saturada(self) -> None:
+        """Issue #153: com o semáforo OCR saturado e outro OCR na fila, PDF 100% textual responde sem adquirir o semáforo."""
+        import httpx
+        from iris.api.routes import materials as materials_mod
+
+        ocr_started = threading.Event()
+        release_ocr = threading.Event()
+        ocr_calls = {"count": 0}
+
+        def blocking_ocr(*args, **kwargs):
+            ocr_calls["count"] += 1
+            ocr_started.set()
+            release_ocr.wait(timeout=5.0)
+            return OcrPageResult(
+                page_number=1,
+                raw_text="Prova digitalizada de História com conteúdo suficiente para aprovação mínima.",
+                confidence=92.0,
+                word_count=10,
+                valid_confidence_count=10,
+                low_confidence_word_count=0,
+                has_text=True,
+            )
+
+        pdf_scanned = self._create_synthetic_pdf([("", True)])
+        pdf_textual = self._create_synthetic_pdf(
+            [
+                (
+                    "Atividade textual de Geografia sobre biomas brasileiros e clima tropical para o 6º ano.",
+                    False,
+                )
+            ]
+        )
+
+        async def run_scenario() -> tuple[int, int, int, int]:
+            sem_acquired_by_textual = {"acquired": False}
+            original_get_sem = materials_mod._get_ocr_semaphore
+
+            # Satura o semáforo com 1 OCR em execução e 1 OCR aguardando na fila
+            transport = httpx.ASGITransport(app=self.client.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as async_client:
+                scanned_1 = asyncio.create_task(
+                    async_client.post(
+                        "/api/v1/materials/upload",
+                        files={"file": ("escaneado_1.pdf", pdf_scanned, "application/pdf")},
+                    )
+                )
+                for _ in range(100):
+                    if ocr_started.is_set():
+                        break
+                    await asyncio.sleep(0.02)
+                self.assertTrue(ocr_started.is_set())
+
+                scanned_2 = asyncio.create_task(
+                    async_client.post(
+                        "/api/v1/materials/upload",
+                        files={"file": ("escaneado_2.pdf", pdf_scanned, "application/pdf")},
+                    )
+                )
+                await asyncio.sleep(0.05)
+
+                # Espiona chamadas ao semáforo apenas durante o envio do PDF 100% textual
+                def spy_get_sem():
+                    sem_acquired_by_textual["acquired"] = True
+                    return original_get_sem()
+
+                with mock.patch.object(materials_mod, "_get_ocr_semaphore", side_effect=spy_get_sem):
+                    textual_res = await asyncio.wait_for(
+                        async_client.post(
+                            "/api/v1/materials/upload",
+                            files={"file": ("somente_texto.pdf", pdf_textual, "application/pdf")},
+                        ),
+                        timeout=1.5,
+                    )
+
+                self.assertFalse(sem_acquired_by_textual["acquired"])
+                # O 2º OCR continua retido na fila enquanto o PDF textual já concluiu
+                self.assertEqual(ocr_calls["count"], 1)
+
+                release_ocr.set()
+                res1, res2 = await asyncio.gather(scanned_1, scanned_2)
+                return textual_res.status_code, res1.status_code, res2.status_code, ocr_calls["count"]
+
+        with (
+            mock.patch.dict("os.environ", {"IRIS_MAX_CONCURRENT_OCR": "1"}),
+            mock.patch("iris.api.routes.materials.extract_text_from_page_image", side_effect=blocking_ocr),
+        ):
+            st_txt, st_s1, st_s2, total_ocr = asyncio.run(run_scenario())
+
+        self.assertEqual((st_txt, st_s1, st_s2), (200, 200, 200))
+        self.assertEqual(total_ocr, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
