@@ -31,9 +31,26 @@ Métricas e Fórmulas:
    - Escala: 0.0 a 1.0.
    - Limitação técnica: robusto contra ruídos isolados (hot pixels/poeira), mas pode
      registrar valor moderado em páginas com fundos coloridos homogêneos e texto escuro.
+
+4. Métricas Auxiliares de Recalibração (Issue #153 — Texto Corrido vs. Poluição Gráfica):
+   - background_ratio: fração de pixels dentro de ±background_tolerance (±40) da luminância
+     dominante de fundo (P95). Mantém o respiro mensurável mesmo em papel reciclado/creme
+     ou fotos com gradiente moderado de iluminação.
+   - solid_graphic_ratio: fração de pixels que permanecem distantes do fundo P95 (>= 45)
+     após erosão morfológica MinFilter(5x5), que suprime traços finos de glifos (1-3 px) e
+     preserva figuras preenchidas, caixas sombreadas, gráficos e ilustrações.
+   - color_coverage: fração de pixels cujo desvio de saturação HSV em relação ao percentil 5
+     (P5) da saturação excede color_saturation_diff_threshold (40), detectando figuras
+     vibrantes ou pastel sem falsos positivos em papéis uniformemente tingidos.
+   - graphic_occupancy: max(solid_graphic_ratio, color_coverage), usado em classify_clutter
+     junto a background_ratio e edge_density.
+   - Limitação técnica: sombras muito acentuadas em fotografias com iluminação fortemente
+     desigual (ex.: queda > 60 níveis de luminância na mesma folha) podem elevar
+     solid_graphic_ratio por se basear em referência global P95 sem correção fotométrica local.
 """
 from __future__ import annotations
 
+import contextlib
 import io
 from dataclasses import dataclass
 from typing import Any, Final, Optional
@@ -47,10 +64,11 @@ _COMPATIBLE_IMAGE_FORMATS: Final[set[str]] = OFFICIAL_SUPPORTED_IMAGE_FORMATS | 
 
 # Importação defensiva do Pillow para ambientes com ou sem a biblioteca instalada
 try:
-    from PIL import Image, ImageFilter, ImageOps
+    from PIL import Image, ImageChops, ImageFilter, ImageOps
     _HAS_PILLOW = True
 except ImportError:  # pragma: no cover
     Image = None  # type: ignore[assignment]
+    ImageChops = None  # type: ignore[assignment]
     ImageFilter = None  # type: ignore[assignment]
     ImageOps = None  # type: ignore[assignment]
     _HAS_PILLOW = False
@@ -150,6 +168,16 @@ class VisualClutterConfig:
     # Limiares de Contraste e Legibilidade
     contrast_low_threshold: float = 0.25  # Faixa dinâmica interpercentil inferior a 25% de 255
 
+    # Limiares de Recalibração Gráfica vs. Texto Corrido (Issue #153)
+    background_tolerance: int = 40             # Tolerância (±40) em torno do fundo dominante (P95) — absorve sombra leve de foto
+    solid_foreground_diff_threshold: int = 45  # Diferença mínima pós-erosão para caracterizar bloco gráfico preenchido
+    solid_erosion_kernel: int = 5              # Núcleo MinFilter (5x5) que suprime traços finos de texto (1-3 px)
+    color_saturation_diff_threshold: int = 40  # Desvio mínimo de saturação HSV em relação ao fundo (P5)
+    graphic_occupancy_low: float = 0.15        # Ocupação gráfica abaixo de 15% mantém classificação baixa
+    graphic_occupancy_combined: float = 0.25   # Ocupação gráfica >= 25% combinada com baixo respiro (< 55%) -> alta
+    graphic_occupancy_high: float = 0.35       # Ocupação gráfica >= 35% indica alta concentração de elementos concorrentes
+    text_only_breathing_min: float = 0.60      # Respiro mínimo de fundo que diferencia texto corrido denso de padrões gráficos
+
 
 # ==============================================================================
 # Funções de Cálculo Matemático das Métricas
@@ -219,12 +247,151 @@ def calculate_contrast_ratio(gray_image: Any) -> float:
     raise ImageDependencyError()
 
 
+def _histogram_percentile(hist: list[int], total_pixels: int, percentile: float) -> int:
+    """Retorna o valor inteiro (0..255) correspondente ao percentil informado em um histograma."""
+    if total_pixels <= 0:
+        return 0
+    target = percentile * total_pixels
+    cumulative = 0
+    for val, count in enumerate(hist):
+        cumulative += count
+        if cumulative >= target:
+            return val
+    return 255
+
+
+def calculate_background_breathing_ratio(
+    gray_image: Any,
+    config: VisualClutterConfig,
+) -> tuple[float, int]:
+    """Calcula a proporção de pixels próximos à luminância dominante de fundo (P95).
+
+    Diferencia páginas com papel reciclado/creme ou texto corrido denso (alto respiro
+    relativo ao fundo) de páginas densamente ocupadas por padrões ou figuras concorrentes.
+
+    Retorna:
+        tuple[float, int]: (background_ratio em [0.0, 1.0], luminância de referência P95).
+    """
+    if _HAS_PILLOW:
+        hist = gray_image.histogram()
+        total_pixels = gray_image.width * gray_image.height
+        if total_pixels <= 0:
+            return 0.0, 255
+        bg_lum = _histogram_percentile(hist, total_pixels, 0.95)
+        low = max(0, bg_lum - config.background_tolerance)
+        high = min(255, bg_lum + config.background_tolerance)
+        bg_pixels = sum(hist[low : high + 1])
+        return round(min(1.0, max(0.0, bg_pixels / total_pixels)), 4), bg_lum
+    raise ImageDependencyError()
+
+
+def calculate_solid_graphic_ratio(
+    gray_image: Any,
+    config: VisualClutterConfig,
+    bg_lum: int | None = None,
+) -> float:
+    """Calcula a proporção da página ocupada por regiões preenchidas não-textuais.
+
+    Aplica erosão morfológica (`MinFilter`) sobre o mapa de diferença absoluta em relação
+    à luminância de fundo (`bg_lum`): traços finos de glifos tipográficos (1-3 px) desaparecem,
+    enquanto figuras, caixas sombreadas, ilustrações e blocos gráficos permanecem.
+    """
+    if not (_HAS_PILLOW and Image is not None and ImageChops is not None and ImageFilter is not None):
+        raise ImageDependencyError()
+
+    total_pixels = gray_image.width * gray_image.height
+    if total_pixels <= 0:
+        return 0.0
+
+    if bg_lum is None:
+        bg_lum = _histogram_percentile(gray_image.histogram(), total_pixels, 0.95)
+
+    bg_img = None
+    diff_img = None
+    eroded_img = None
+    try:
+        bg_img = Image.new("L", gray_image.size, color=bg_lum)
+        diff_img = ImageChops.difference(gray_image, bg_img)
+        eroded_img = diff_img.filter(ImageFilter.MinFilter(config.solid_erosion_kernel))
+        eroded_hist = eroded_img.histogram()
+        solid_pixels = sum(eroded_hist[config.solid_foreground_diff_threshold:])
+        return round(min(1.0, max(0.0, solid_pixels / total_pixels)), 4)
+    finally:
+        for tmp in (eroded_img, diff_img, bg_img):
+            if tmp is not None:
+                with contextlib.suppress(Exception):
+                    tmp.close()
+
+
+def calculate_color_coverage(
+    image: Any,
+    config: VisualClutterConfig,
+) -> float:
+    """Calcula a fração da página ocupada por regiões cromáticas (figuras/caixas coloridas).
+
+    Mede o desvio de saturação no espaço HSV em relação ao percentil 5 (P5) da saturação
+    da página, garantindo invariância a papéis uniformemente tingidos ou reciclados e
+    detectando tanto cores vibrantes quanto blocos pastel.
+    """
+    if not (_HAS_PILLOW and Image is not None and ImageChops is not None):
+        raise ImageDependencyError()
+
+    total_pixels = image.width * image.height
+    if total_pixels <= 0:
+        return 0.0
+
+    rgb_img = None
+    hsv_img = None
+    h_band = None
+    s_band = None
+    v_band = None
+    bg_sat_img = None
+    sat_diff = None
+    try:
+        rgb_img = image if getattr(image, "mode", None) == "RGB" else image.convert("RGB")
+        hsv_img = rgb_img.convert("HSV")
+        h_band, s_band, v_band = hsv_img.split()
+        s_hist = s_band.histogram()
+        bg_sat = _histogram_percentile(s_hist, total_pixels, 0.05)
+        bg_sat_img = Image.new("L", s_band.size, color=bg_sat)
+        sat_diff = ImageChops.difference(s_band, bg_sat_img)
+        colored_pixels = sum(sat_diff.histogram()[config.color_saturation_diff_threshold:])
+        return round(min(1.0, max(0.0, colored_pixels / total_pixels)), 4)
+    finally:
+        for tmp in (sat_diff, bg_sat_img, h_band, s_band, v_band, hsv_img):
+            if tmp is not None:
+                with contextlib.suppress(Exception):
+                    tmp.close()
+        if rgb_img is not None and rgb_img is not image:
+            with contextlib.suppress(Exception):
+                rgb_img.close()
+
+
+def calculate_graphic_occupancy(
+    proc_image: Any,
+    gray_image: Any,
+    config: VisualClutterConfig,
+    bg_lum: int | None = None,
+) -> float:
+    """Combina cobertura de blocos sólidos e cobertura cromática em um único indicador [0.0, 1.0]."""
+    solid_ratio = calculate_solid_graphic_ratio(gray_image, config, bg_lum=bg_lum)
+    color_ratio = calculate_color_coverage(proc_image, config)
+    return round(min(1.0, max(solid_ratio, color_ratio)), 4)
+
+
 def classify_clutter(
     edge_density: float,
     whitespace_ratio: float,
     config: VisualClutterConfig,
+    *,
+    graphic_occupancy: float | None = None,
+    background_ratio: float | None = None,
 ) -> tuple[str, bool]:
     """Classifica heurísticamente a densidade visual da página.
+
+    Distingue páginas predominantemente de texto corrido (alta densidade de bordas finas,
+    porém alto respiro de fundo e baixa ocupação gráfica) de páginas sobrecarregadas por
+    figuras, caixas coloridas, ilustrações ou padrões gráficos concorrentes.
 
     Esta classificação é estritamente indicativa para o docente, não rotulando
     o material pedagógico como 'inadequado' ou 'confuso'.
@@ -232,16 +399,33 @@ def classify_clutter(
     Retorna:
         tuple[str, bool]: (clutter_level, possible_visual_clutter)
     """
-    if edge_density > config.edge_density_high or (
-        edge_density > 0.15 and whitespace_ratio < config.whitespace_min_ok
-    ):
+    effective_breathing = background_ratio if background_ratio is not None else whitespace_ratio
+
+    has_high_graphic_clutter = graphic_occupancy is not None and (
+        graphic_occupancy >= config.graphic_occupancy_high
+        or (
+            graphic_occupancy >= config.graphic_occupancy_combined
+            and effective_breathing < 0.55
+        )
+    )
+    has_high_non_text_edges = (
+        edge_density > config.edge_density_high and effective_breathing < config.text_only_breathing_min
+    ) or (edge_density > 0.15 and effective_breathing < config.whitespace_min_ok)
+
+    if has_high_graphic_clutter or has_high_non_text_edges:
         level = "alta"
-    elif edge_density < config.edge_density_low and whitespace_ratio >= 0.60:
+        possible_clutter = bool(has_high_graphic_clutter or effective_breathing < config.whitespace_min_ok)
+    elif (
+        edge_density < config.edge_density_low
+        and effective_breathing >= 0.60
+        and (graphic_occupancy is None or graphic_occupancy < config.graphic_occupancy_low)
+    ):
         level = "baixa"
+        possible_clutter = False
     else:
         level = "moderada"
+        possible_clutter = False
 
-    possible_clutter = level == "alta" and whitespace_ratio < config.whitespace_min_ok
     return level, possible_clutter
 
 
@@ -418,9 +602,17 @@ def analyze_page_image(
         edge_density = calculate_edge_density(gray_img, cfg)
         whitespace_ratio = calculate_whitespace_ratio(gray_img, cfg)
         contrast_ratio = calculate_contrast_ratio(gray_img)
+        background_ratio, bg_lum = calculate_background_breathing_ratio(gray_img, cfg)
+        graphic_occupancy = calculate_graphic_occupancy(proc_img, gray_img, cfg, bg_lum=bg_lum)
 
         # 7. Classificação preliminar e status de legibilidade
-        clutter_level, possible_clutter = classify_clutter(edge_density, whitespace_ratio, cfg)
+        clutter_level, possible_clutter = classify_clutter(
+            edge_density,
+            whitespace_ratio,
+            cfg,
+            graphic_occupancy=graphic_occupancy,
+            background_ratio=background_ratio,
+        )
         legibility_status, rejection_reason = determine_legibility_status(
             orig_width, orig_height, contrast_ratio, cfg
         )
