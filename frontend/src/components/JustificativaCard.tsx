@@ -28,10 +28,12 @@ interface Props {
   apresentacao?: QuestaoApresentacaoDocente | null;
   /** Rastreamento técnico opcional, mantido recolhido por padrão para auditoria/devs. */
   traceTecnico?: QuestionMultiAgentTrace | null;
+  /** Tipo de unidade estrutural (padrão: "questão"). */
+  unidade?: "questão" | "bloco";
 }
 
 /**
- * Cartão retrátil com a justificativa pedagógica de uma questão: conceitos-chave preservados,
+ * Cartão retrátil com a justificativa pedagógica de uma questão ou bloco: conceitos-chave preservados,
  * característica funcional tratada, diretriz do DUA/MEC que fundamenta a mudança, andaimes aplicados
  * e o que mudou no texto. Disclosure acessível: botão com aria-expanded/aria-controls; funciona só com teclado.
  */
@@ -44,6 +46,7 @@ export function JustificativaCard({
   inicialAberto = false,
   apresentacao = null,
   traceTecnico = null,
+  unidade = "questão",
 }: Props) {
   const [aberto, setAberto] = useState(inicialAberto);
   const [detalhesTecnicosAbertos, setDetalhesTecnicosAbertos] = useState(false);
@@ -52,6 +55,7 @@ export function JustificativaCard({
   const trechos = marcarMudancas(original, adaptado);
   const novos = contarTrechosNovos(trechos);
   const ultimaTentativa = traceTecnico?.tentativas?.[traceTecnico.tentativas.length - 1];
+  const isBloco = unidade === "bloco";
 
   return (
     <div className="rounded-lg border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
@@ -64,7 +68,7 @@ export function JustificativaCard({
           className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-900 dark:text-slate-100"
         >
           <span className="min-w-0">
-            Por que mudou · questão {numero}
+            Por que mudou · {unidade} {numero}
             <span className="block break-words text-xs font-normal text-slate-700 dark:text-slate-300">
               {cartao.caracteristicaNome}
               {cartao.principioDua ? ` · ${cartao.principioDua}` : ""}
@@ -75,7 +79,10 @@ export function JustificativaCard({
       </h3>
 
       {indicadores.length > 0 && (
-        <ul aria-label={`Andaimes aplicados na questão ${numero}`} className="flex flex-wrap gap-2 px-3 pb-2">
+        <ul
+          aria-label={`Andaimes aplicados ${isBloco ? "no bloco" : "na questão"} ${numero}`}
+          className="flex flex-wrap gap-2 px-3 pb-2"
+        >
           {indicadores.map((ind) => (
             <li key={ind.id} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${CLASSE_INDICADOR}`}>
               <ListChecks className="h-3.5 w-3.5" aria-hidden />
@@ -89,7 +96,7 @@ export function JustificativaCard({
       <div
         id={idPainel}
         role="region"
-        aria-label={`Justificativa pedagógica da questão ${numero}`}
+        aria-label={`Justificativa pedagógica ${isBloco ? "do bloco" : "da questão"} ${numero}`}
         hidden={!aberto}
         className="space-y-3 border-t border-slate-300 px-3 py-3 text-sm text-slate-900 dark:border-slate-600 dark:text-slate-100"
       >
@@ -100,7 +107,7 @@ export function JustificativaCard({
         )}
         {cartao.semMudanca && (
           <p role="note" className={`rounded-md px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
-            Nenhuma adaptação foi aplicada nesta questão: o texto da direita é o original.
+            Nenhuma adaptação foi aplicada {isBloco ? "neste bloco" : "nesta questão"}: o texto da direita é o original.
           </p>
         )}
 

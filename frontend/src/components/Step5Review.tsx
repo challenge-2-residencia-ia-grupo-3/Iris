@@ -73,6 +73,15 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
     [entrada]
   );
 
+  const isProse = entrada?.content_mode === "prose";
+  const rotulosPorId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const q of entrada?.questoes ?? []) {
+      if (q.rotulo) map.set(q.id, q.rotulo);
+    }
+    return map;
+  }, [entrada]);
+
   useEffect(() => {
     if (historyItem) {
       setSavedHistoryId(historyItem.id);
@@ -166,7 +175,10 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
           ...(meta?.recomendacao_docente ? { recomendacao_docente: meta.recomendacao_docente } : {}),
         };
       }),
-      metricas: historyItem?.metricas ?? {},
+      metricas: {
+        ...(historyItem?.metricas ?? {}),
+        ...(entrada.content_mode ? { content_mode: entrada.content_mode } : {}),
+      },
       status: estadoAtual.homologada ? "homologada" : "rascunho",
     };
 
@@ -214,13 +226,22 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B53319] dark:text-[#FF8A70]">
               <span>{STEP_TITLES[5]}</span>
+              {isProse && (
+                <span className="rounded-full bg-[#E6F0F2] px-2.5 py-0.5 text-[11px] font-bold normal-case tracking-normal text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0]">
+                  Texto corrido
+                </span>
+              )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold">Revise a adaptação, questão por questão</h1>
+            <h1 className="text-xl sm:text-2xl font-extrabold">
+              {isProse
+                ? "Revise a adaptação do texto corrido, bloco por bloco"
+                : "Revise a adaptação, questão por questão"}
+            </h1>
           </div>
           <p className="text-sm text-[#0D0221]/80 dark:text-[#F5EDF0]/85">
             À esquerda, o material original. À direita, a versão sugerida pela IA: você pode editar qualquer palavra. Abra “Por que mudou” para ver os
             conceitos-chave preservados, a característica funcional tratada e a diretriz do DUA/MEC que fundamenta a mudança. A exportação só é liberada
-            depois que você aprovar todas as questões e confirmar a revisão final.
+            depois que você aprovar {isProse ? "todos os blocos" : "todas as questões"} e confirmar a revisão final.
           </p>
 
           {demo && (
@@ -240,13 +261,17 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                 <div>
                   <p className="font-bold">
                     Atenção: {reprovadasAuditor.length}{" "}
-                    {reprovadasAuditor.length === 1
+                    {isProse
+                      ? reprovadasAuditor.length === 1
+                        ? "bloco precisa da sua revisão atenta antes de aprovar"
+                        : "blocos precisam da sua revisão atenta antes de aprovar"
+                      : reprovadasAuditor.length === 1
                       ? "questão precisa da sua revisão atenta antes de aprovar"
                       : "questões precisam da sua revisão atenta antes de aprovar"}{" "}
-                    ({reprovadasAuditor.map((r) => `Questão ${r.numero}`).join(", ")}).
+                    ({reprovadasAuditor.map((r) => `${isProse ? "Bloco" : "Questão"} ${r.numero}`).join(", ")}).
                   </p>
                   <p className="mt-0.5 text-xs opacity-90">
-                    Confira os pontos destacados abaixo de cada questão e ajuste o texto como preferir antes de aprovar.
+                    Confira os pontos destacados abaixo de cada {isProse ? "bloco" : "questão"} e ajuste o texto como preferir antes de aprovar.
                   </p>
                 </div>
               </div>
@@ -278,6 +303,8 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
               <ReviewEditor
                 sessao={sessao}
                 onStateChange={setLiveEstado}
+                contentMode={entrada.content_mode ?? "questions"}
+                rotulosPorId={rotulosPorId}
                 extras={(q, i) => {
                   const dados = porId.get(q.id);
                   if (!dados) return null;
@@ -297,7 +324,9 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                           <div className="space-y-1">
                             <span className="font-bold block">
-                              Esta questão precisa da sua atenção antes de aprovar
+                              {isProse
+                                ? "Este bloco precisa da sua atenção antes de aprovar"
+                                : "Esta questão precisa da sua atenção antes de aprovar"}
                             </span>
                             {pontosAtencao.length > 0 && (
                               <ul className="list-disc pl-4 space-y-0.5">
@@ -311,6 +340,7 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                       )}
                       <JustificativaCard
                         numero={i + 1}
+                        unidade={isProse ? "bloco" : "questão"}
                         cartao={montarCartao(dados, FALLBACK_OFFICIAL_CATALOG.caracteristicas)}
                         original={q.original}
                         adaptado={q.adaptado}

@@ -238,6 +238,11 @@ jobs:
           FRONTEND_URL=http://127.0.0.1:3000 \
           BACKEND_URL=http://127.0.0.1:8000 \
           ARTIFACTS_DIR=frontend/e2e/artifacts \
+          node frontend/e2e/prose-flow.mjs
+
+          FRONTEND_URL=http://127.0.0.1:3000 \
+          BACKEND_URL=http://127.0.0.1:8000 \
+          ARTIFACTS_DIR=frontend/e2e/artifacts \
           node frontend/e2e/wcag-audit.mjs
 
       - name: Publicar resumo da auditoria WCAG 2.1 AA e RNF-10 no Job Summary
