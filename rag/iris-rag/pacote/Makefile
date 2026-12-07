@@ -134,4 +134,4 @@ opcionais:
 	@-$(MAKE) --no-print-directory langgraph || echo "aviso: a aba Arquitetura com LangGraph ficou de fora (instale com: uv sync --group grafo)"
 
 precisa-chunks:
-	@test -f chunks.jsonl || { echo "falta rag/iris-rag/pacote/chunks.jsonl: rode  make setup  na raiz do repositório (monta a base de trechos)"; exit 1; }
+	@test -f chunks.jsonl || { echo "falta rag/iris-rag/pacote/chunks.jsonl: rode  ./scripts/start_all.sh --setup-only  na raiz do repositório (monta a base de trechos)"; exit 1; }

@@ -259,7 +259,7 @@ export function Step1MaterialIntake({
     if (!validation.valid) {
       const errorMsg =
         validation.errorMessage ||
-        "Formato não suportado. Envie apenas um arquivo nos formatos .pdf, .docx ou .txt.";
+        "Formato não suportado. Envie apenas um arquivo nos formatos .pdf, .docx, .txt, .png, .jpg ou .jpeg.";
       setSelectedFile({
         name: file.name,
         sizeBytes: file.size,
@@ -421,7 +421,7 @@ export function Step1MaterialIntake({
           type: "error",
           title: "Apenas um arquivo permitido por envio",
           message:
-            "Por favor, envie apenas um arquivo (.pdf, .docx ou .txt) por vez para garantir a integridade da atividade pedagógica.",
+            "Por favor, envie apenas um arquivo (.pdf, .docx, .txt, .png, .jpg ou .jpeg) por vez para garantir a integridade da atividade pedagógica.",
           code: "SINGLE_FILE_ONLY",
         });
         return;
@@ -444,7 +444,7 @@ export function Step1MaterialIntake({
         setFeedbackBanner({
           type: "error",
           title: "Apenas um arquivo permitido por envio",
-          message: "Selecione somente um arquivo (.pdf, .docx ou .txt) por envio.",
+          message: "Selecione somente um arquivo (.pdf, .docx, .txt, .png, .jpg ou .jpeg) por envio.",
           code: "SINGLE_FILE_ONLY",
         });
         e.target.value = "";
@@ -685,8 +685,8 @@ export function Step1MaterialIntake({
         ref={fileInputRef}
         id={fileInputId}
         type="file"
-        aria-label="Selecionar arquivo de material didático (.pdf, .docx ou .txt)"
-        accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+        aria-label="Selecionar arquivo de material didático (.pdf, .docx, .txt, .png, .jpg ou .jpeg)"
+        accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/png,image/jpeg"
         hidden
         tabIndex={-1}
         onChange={handleFileInputChange}

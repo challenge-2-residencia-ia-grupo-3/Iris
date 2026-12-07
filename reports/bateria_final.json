@@ -1,0 +1,327 @@
+{
+  "gerado_em_utc": "2026-12-02T20:35:14+00:00",
+  "metricas": [
+    {
+      "rnf": "RNF-04",
+      "titulo": "Retenção de conceitos-chave (TRCC ≥ 95%)",
+      "status": "CONFORME",
+      "origem": "reexecutado",
+      "comando": "python -m iris.eval.isolamento_escopo",
+      "escopo": "Saída de reserva do Adaptador (regras, sem modelo), 30 questões do Golden Benchmark × 3 níveis, trava do gabarito.",
+      "ressalva": "Vale para o texto entregue, que cai na saída de reserva quando o Auditor reprova o texto do modelo. Não mede o texto bruto do modelo gerador, que passou no escopo em poucas saídas (ver abaixo).",
+      "por_nivel": {
+        "1": {
+          "saidas": 30,
+          "trcc_ok": 30,
+          "trcc_medio": 1.0
+        },
+        "2": {
+          "saidas": 30,
+          "trcc_ok": 30,
+          "trcc_medio": 1.0
+        },
+        "3": {
+          "saidas": 30,
+          "trcc_ok": 30,
+          "trcc_medio": 1.0
+        }
+      },
+      "com_modelo": {
+        "modelo": "llama3.1:8b",
+        "chamadas": 90,
+        "saida_de_reserva_total": 55,
+        "desfechos_por_nivel": {
+          "1": {
+            "aprovada e adaptou": 27,
+            "aprovada sem adaptar": 1,
+            "reprovada no escopo": 2,
+            "falha do modelo": 0
+          },
+          "2": {
+            "aprovada e adaptou": 7,
+            "aprovada sem adaptar": 0,
+            "reprovada no escopo": 23,
+            "falha do modelo": 0
+          },
+          "3": {
+            "aprovada e adaptou": 0,
+            "aprovada sem adaptar": 0,
+            "reprovada no escopo": 30,
+            "falha do modelo": 0
+          }
+        }
+      },
+      "prova_5_questoes": [
+        {
+          "arquivo": "prova_5_questoes_ollama.json",
+          "provedor": "ollama",
+          "modelo": "llama3.1:8b"
+        }
+      ],
+      "limitacoes": [
+        "O TRCC acima é do texto de reserva (regras), que mantém todas as palavras do original por construção; com o modelo `llama3.1:8b` o escopo reprovou boa parte das saídas e a reserva entregou o texto (ver `com_modelo`). A garantia de entrega vem do Auditor fail-closed, não do modelo gerador.",
+        "A trava curricular do gabarito foi marcada pela equipe; não há conferência de especialista externo."
+      ]
+    },
+    {
+      "rnf": "RNF-05",
+      "titulo": "Complexidade sintática (Flesch PT-BR; redução do ASL nos Níveis 2 e 3)",
+      "status": "CONFORME",
+      "origem": "reexecutado",
+      "comando": "python -m iris.eval.bateria_final",
+      "ressalva": "Vale para a saída de reserva (regras), não para o texto do modelo gerador; e é medida de forma, não de compreensão.",
+      "escopo": "Questões adaptadas pela saída de reserva (regras) nos Níveis 2 e 3, só as que o Adaptador alterou; diferença emparelhada (adaptado − original), IC 95% por bootstrap (2000 reamostras, semente 20261202).",
+      "por_nivel": {
+        "2": {
+          "pares": 17,
+          "delta_asl": {
+            "media": -5.5,
+            "ic95": [
+              -6.92,
+              -4.09
+            ]
+          },
+          "delta_flesch": {
+            "media": 2.08,
+            "ic95": [
+              -0.82,
+              6.11
+            ]
+          },
+          "asl_reduz": true
+        },
+        "3": {
+          "pares": 17,
+          "delta_asl": {
+            "media": -8.36,
+            "ic95": [
+              -9.51,
+              -7.2
+            ]
+          },
+          "delta_flesch": {
+            "media": 11.48,
+            "ic95": [
+              7.45,
+              16.1
+            ]
+          },
+          "asl_reduz": true
+        }
+      },
+      "limitacoes": [
+        "Mede o texto de regras, não o do modelo gerador. O separador de frases conta cada etapa listada como uma frase, o que reduz o ASL pela forma da lista; a medida diz que a lista é mais curta por frase, não que o aluno entende melhor (isso exigiria teste com estudantes).",
+        "'Estatisticamente significativa' aqui é: o IC 95% do ΔASL exclui o zero. Sem teste com leitores reais."
+      ]
+    },
+    {
+      "rnf": "RNF-06",
+      "titulo": "Qualidade do RAG (Faithfulness ≥ 0,90; Context Precision ≥ 0,85; Answer Relevancy ≥ 0,88)",
+      "status": "NAO_CONFORME",
+      "origem": "relatorio",
+      "comando": "python -m iris.eval.fidelidade_frases ; python -m iris.eval.precisao_contexto (os veredictos dos juízes estão versionados; não foram re-executados nesta bateria)",
+      "escopo": "Fidelidade por frase com juízes de IA (dois Claude Sonnet e o Codex, Opus nas frases divididas), sem conferência humana; precisão de contexto por identificador contra um gabarito marcado por modelo.",
+      "blocos": {
+        "fidelidade": {
+          "meta": 0.9,
+          "geradores": {
+            "haiku": {
+              "media": 0.905,
+              "ic95": [
+                0.858,
+                0.947
+              ],
+              "respostas": 38,
+              "leitura": "não se distingue da meta"
+            },
+            "opus": {
+              "media": 0.95,
+              "ic95": [
+                0.922,
+                0.978
+              ],
+              "respostas": 35,
+              "leitura": "atinge a meta"
+            }
+          }
+        },
+        "precisao_contexto": {
+          "meta": 0.85,
+          "metodos": {
+            "bm25": {
+              "precisao_ragas": 0.147,
+              "ic95": [
+                0.089,
+                0.221
+              ],
+              "teto_no_gabarito": 0.821
+            },
+            "qwen3+rerank50": {
+              "precisao_ragas": 0.326,
+              "ic95": [
+                0.258,
+                0.395
+              ],
+              "teto_no_gabarito": 0.821
+            }
+          }
+        },
+        "answer_relevancy": {
+          "meta": 0.88,
+          "arquivo": "rag/iris-rag/pacote/avaliacao_versoes/ragas_*.jsonl",
+          "configuracoes": {
+            "novo20": {
+              "descricao": "Haiku 5.5 com 20 trechos (padrão quando há chave da Anthropic)",
+              "perguntas": 38,
+              "media": 0.678,
+              "ic95": [
+                0.6,
+                0.745
+              ],
+              "perguntas_na_meta": 5,
+              "juiz": [
+                "claude-sonnet-5-5"
+              ]
+            },
+            "novo": {
+              "descricao": "Haiku 5.5 com 5 trechos",
+              "perguntas": 38,
+              "media": 0.646,
+              "ic95": [
+                0.546,
+                0.74
+              ],
+              "perguntas_na_meta": 5,
+              "juiz": [
+                "claude-sonnet-5-5"
+              ]
+            },
+            "antigo": {
+              "descricao": "Llama 3.1 8B local, prompt anterior",
+              "perguntas": 38,
+              "media": 0.66,
+              "ic95": [
+                0.552,
+                0.759
+              ],
+              "perguntas_na_meta": 12,
+              "juiz": [
+                "claude-sonnet-5-5"
+              ]
+            }
+          }
+        }
+      },
+      "limitacoes": [
+        "Answer Relevancy: medida em 18/11/2026 (juiz claude-sonnet-5-5), antes da ampliação da base (#157); não foi refeita na `dev` atual. Quando o RAG recusa, o RAGAS dá nota baixa de relevância mesmo que recusar seja o certo, o que puxa a média para baixo; só nas respondidas, o relatório `rag/iris-rag/pacote/outputs/40-comparacao-versoes.txt` traz 0,73 a 0,77, ainda abaixo da meta. É nota de juiz-modelo: serve para comparar configurações, não como nível absoluto (`docs/rag/forma_de_julgar.md`).",
+        "A precisão de contexto usa gabarito marcado por modelo e tem teto de 0,82; o melhor método medido (`qwen3+rerank50`) fica abaixo de 0,85 mesmo no teto, então a meta não é alcançável com este gabarito.",
+        "Fidelidade: o IC 95% de um dos geradores inclui a meta; não dá para afirmar que ela foi atingida."
+      ]
+    },
+    {
+      "rnf": "RNF-07",
+      "titulo": "Latência da prova (15 s / 40 s)",
+      "origem": "relatorio",
+      "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2",
+      "status": "NAO_CONFORME",
+      "medicoes": {
+        "prova_5_questoes_ollama.json": {
+          "modelo": "ollama/llama3.1:8b",
+          "repeticoes": 2,
+          "por_nivel": {
+            "1": {
+              "p95_s": 236.9,
+              "limite_s": 15.0
+            },
+            "2": {
+              "p95_s": 241.6,
+              "limite_s": 40.0
+            },
+            "3": {
+              "p95_s": 463.8,
+              "limite_s": 40.0
+            }
+          }
+        }
+      },
+      "limitacoes": [
+        "Poucas repetições: o p95 é praticamente o máximo.",
+        "Uma só característica; a medição atual cobre apenas modelo local (falta API externa)."
+      ]
+    },
+    {
+      "rnf": "RNF-08",
+      "titulo": "Tokens por ciclo de 5 questões (8.000)",
+      "origem": "relatorio",
+      "comando": "python -m iris.eval.prova_5_questoes --provider <ollama|anthropic> --repeticoes 2",
+      "status": "NAO_CONFORME",
+      "medicoes": {
+        "prova_5_questoes_ollama.json": {
+          "modelo": "ollama/llama3.1:8b",
+          "por_nivel": {
+            "1": {
+              "max": 31957,
+              "por_agente": {
+                "extrator": 5178.0,
+                "estrategista": 19634.0,
+                "adaptador": 0.0,
+                "auditor": 7145.0
+              }
+            },
+            "2": {
+              "max": 31680,
+              "por_agente": {
+                "extrator": 5178.0,
+                "estrategista": 20057.0,
+                "adaptador": 0.0,
+                "auditor": 6445.0
+              }
+            },
+            "3": {
+              "max": 31517,
+              "por_agente": {
+                "extrator": 5178.0,
+                "estrategista": 19801.0,
+                "adaptador": 0.0,
+                "auditor": 6538.0
+              }
+            }
+          }
+        }
+      },
+      "limitacoes": [
+        "Poucas repetições: o p95 é praticamente o máximo.",
+        "Uma só característica; a medição atual cobre apenas modelo local (falta API externa)."
+      ]
+    }
+  ],
+  "ancora_humana": {
+    "avaliadas": 32,
+    "total_amostra": 86,
+    "pessoas": 1,
+    "minimo": 20,
+    "concordancia_calculada": true,
+    "juizes": {
+      "A": {
+        "kappa": -0.118,
+        "frases": 32,
+        "iguais": 19
+      },
+      "B": {
+        "kappa": -0.118,
+        "frases": 32,
+        "iguais": 19
+      },
+      "X": {
+        "kappa": 0.007,
+        "frases": 31,
+        "iguais": 22
+      },
+      "final": {
+        "kappa": 0.133,
+        "frases": 32,
+        "iguais": 23
+      }
+    }
+  }
+}

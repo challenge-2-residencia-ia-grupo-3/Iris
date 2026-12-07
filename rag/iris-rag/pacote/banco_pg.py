@@ -20,16 +20,30 @@ import time
 import embeddings as emb
 import ingestao
 
-DSN = os.environ.get("RAG_PG_DSN", "postgresql://iris:iris@127.0.0.1:5433/iris")
+_DEFAULT_DSN = "postgresql://iris:iris@127.0.0.1:5433/iris"
+_INITIAL_DSN = os.environ.get("RAG_PG_DSN", _DEFAULT_DSN)
+DSN = _INITIAL_DSN
 TABELA = "iris_trechos"
 DIM = {"mpnet": 768, "qwen3": 1024}
 
 
-def conectar():
+def resolver_dsn(dsn: str | None = None) -> str:
+    """Resolve o DSN priorizando argumento explícito, override em `banco_pg.DSN` ou `RAG_PG_DSN` atual."""
+    if dsn:
+        return dsn
+    if DSN != _INITIAL_DSN:
+        return DSN
+    return os.environ.get("RAG_PG_DSN") or DSN
+
+
+def conectar(dsn: str | None = None):
     import psycopg
     from pgvector.psycopg import register_vector
-    con = psycopg.connect(DSN, autocommit=True)
-    con.execute("CREATE EXTENSION IF NOT EXISTS vector")
+
+    con = psycopg.connect(resolver_dsn(dsn), autocommit=True, connect_timeout=5)
+    # Em bancos gerenciados (ex.: Supabase), a extensão `vector` costuma estar pré-instalada no schema `extensions`.
+    if not con.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'").fetchone():
+        con.execute("CREATE EXTENSION IF NOT EXISTS vector")
     register_vector(con)
     return con
 

@@ -70,6 +70,71 @@ Este documento estabelece os **Requisitos Não Funcionais** da plataforma Íris,
 * **Critério de Aceite:** O volume de tokens consumidos em cada ciclo de adaptação de 5 questões não deve exceder $8.000$ tokens no total da cadeia de agentes.
 * **Validação:** Telemetria de consumo de tokens por ciclo de geração.
 
+#### Evidência de RNF-07 e RNF-08 (prova de 5 questões)
+
+Medição reproduzível em `backend/src/iris/eval/prova_5_questoes.py`, sobre a prova-padrão versionada
+`data/benchmarks/prova_padrao_5_questoes_v1.txt` (5 questões, 146 palavras, dentro do escopo do RNF-07), nos Níveis 1, 2 e 3,
+pelo mesmo orquestrador da API. Resultados em `reports/prova_5_questoes_<provedor>.{json,md}`.
+
+```bash
+PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider ollama --repeticoes 5 --aquecimento 1
+IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true PYTHONPATH=backend/src python -m iris.eval.prova_5_questoes --provider anthropic --repeticoes 5
+```
+
+* **Latência:** tempo de parede da prova inteira; p50, p95 e máximo por nível. Veredito pelo p95 contra 15 s (Nível 1) e 40 s (Níveis 2 e 3).
+* **Tokens:** todas as chamadas ao modelo, por agente e somadas, **incluindo o juiz do Auditor** e as novas tentativas. O `total_tokens`
+  do orquestrador não conta o juiz; o script o conta com um invólucro do cliente. Veredito pelo máximo contra 8.000.
+* **Execução sem modelo (`eco`, `extractive`):** prova que o script roda e mede o encanamento; o veredito sai como
+  `NAO_CONCLUSIVO`. Não substitui a medição com Ollama ou API.
+
+**Resultado medido (Ollama local, `llama3.1:8b`, 2 repetições por nível, 2 de dezembro de 2026):**
+
+| Nível | Limite RNF-07 | Latência p50 | p95 | Máx. | Tokens no ciclo (RNF-08: 8.000) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 15 s | 212 s | 237 s | 240 s | 31.957 |
+| 2 | 40 s | 240 s | 242 s | 242 s | 31.680 |
+| 3 | 40 s | 371 s | 464 s | 474 s | 31.517 |
+
+Tokens por agente (mediana por prova): Extrator ~5.200; Estrategista ~19.600 a 20.100 (62%); Auditor (juiz) ~6.400 a 7.100;
+Adaptador 0 (nesta característica ele usa regra determinística, sem chamar o modelo). Foram 16 ou 17 chamadas ao modelo por prova,
+e os tokens são os reportados pelo provedor, não estimados.
+
+**Veredito: RNF-07 e RNF-08 não são cumpridos nesta configuração.** A latência passa o limite em 6 a 16 vezes, e os tokens em cerca de 4 vezes.
+
+**Causas técnicas:**
+
+1. **O Estrategista concentra o custo.** Para cada questão ele envia ao modelo ~4.000 tokens (5 trechos do RAG, `k = 5`) e
+   é a chamada mais lenta (de 12 s a 73 s). Reduzir `k` sozinho não basta: mesmo com `k = 1` o ciclo ficou em ~19.000 tokens (medição anterior, Nível 2).
+2. **Tudo é sequencial.** As 5 questões passam pela cadeia uma após a outra; o tempo da prova é a soma, não o da questão mais lenta.
+3. **O nível quase não muda o custo.** O Nível 1 gasta os mesmos tokens do 2 e 3, porque o prompt do RAG domina; por isso o limite de 15 s do
+   Nível 1 é o mais distante de ser atingido.
+4. **Cada questão repete o Extrator (~1.000 tokens) e o Auditor (1 a 3 chamadas).** Mesmo se o Estrategista custasse zero, o ciclo ficaria em ~12.000.
+
+**Alavancas, ainda não aplicadas (estimativas, não medições):**
+
+* Buscar e sintetizar o RAG **uma vez por prova** para a mesma característica e nível, em vez de uma vez por questão (5 chamadas viram 1): corta
+  ~16.000 tokens e ~100 s. A busca usa o enunciado como pergunta adicional; é preciso reconferir a fidelidade das citações.
+* Processar as questões **em paralelo**: a latência passa a ser a da questão mais lenta, não a soma.
+* Dispensar o Extrator por modelo em enunciados curtos (já existe `_extracao_deterministica_fallback`) e encurtar o prompt de sistema.
+* Modelo mais rápido ou API (Haiku): o tempo por chamada cai bastante; o número de tokens não muda por isso.
+* Somadas, as duas primeiras ainda deixam o ciclo em ~15.000 tokens: o 8.000 do RNF-08 provavelmente exige rever a arquitetura **ou o próprio requisito**, decisão do time.
+
+**Qualidade na mesma medição:** em todas as passadas uma questão (a 3, com texto de apoio) saiu com TRCC 0,75 e foi para revisão humana; o Estrategista
+caiu em `nenhuma_intervencao_aprovada` em parte das passadas nos Níveis 2 e 3. O modelo de 8B não produz sempre o formato esperado.
+
+**Medição complementar com API e em outra máquina** (comentário do PR #168, Apple M5 Pro, 6 provas de ~86 palavras, 1 execução por prova e nível,
+código anterior ao #158; relatórios a serem incluídos no repositório): nenhuma das 54 provas ficou dentro do limite de tempo ou de tokens.
+Com a chave da Anthropic no padrão atual a prova não fica mais rápida (o Estrategista continua no modelo local; só o Adaptador e o juiz vão para a API,
+e nesta característica o Adaptador não chama modelo). Com o Estrategista também na API (`IRIS_LLM_PROVIDER_ESTRATEGISTA=anthropic`), ele cai de ~63 s para ~27 s e
+a prova de ~95 s para ~55 s, ainda acima de 40 s, e os tokens **sobem** (de ~30 mil para até ~47 mil por prova; cada provedor conta tokens à sua maneira). O modelo local
+deu 90 a 98 s por prova nessa máquina contra 212 a 371 s no Mac desta medição, com tokens próximos: a diferença é da máquina e do modo de energia.
+
+**Limitações da medição:** (1) a medição própria é só com Ollama local e um modelo; a com API é a complementar acima, de outra autora e ainda sem relatório versionado aqui.
+(2) 2 repetições por nível: o p95 praticamente é o máximo, e o Nível 3 variou de 267 s a 474 s entre duas
+passadas, então o valor exato tem margem grande (a conclusão, não). (3) A prova usa uma só característica
+(`sobrecarga_memoria_trabalho_comandos_multiplos`); outras podem consumir mais, inclusive no Adaptador. (4) O tempo de modelo local depende da máquina: o relatório agora registra
+o ambiente e aceita uma nota (`--ambiente "Apple M5 Pro, energia normal"`); compare tempos só entre execuções com o mesmo ambiente.
+
 ---
 
 ## 4. Usabilidade e Acessibilidade

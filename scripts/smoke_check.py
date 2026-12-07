@@ -58,7 +58,7 @@ def main() -> int:
     if node_ok and nm_ok:
         _ok("Frontend Next.js", "node/npm e frontend/node_modules prontos")
     elif node_ok:
-        _warn("Frontend Next.js", "node/npm ok, mas frontend/node_modules ausente (make up/front instala)")
+        _warn("Frontend Next.js", "node/npm ok, mas frontend/node_modules ausente (make up constrói a imagem; fora do Docker: cd frontend && npm ci)")
     else:
         _warn("Frontend Next.js", "node/npm não detectados no PATH")
 

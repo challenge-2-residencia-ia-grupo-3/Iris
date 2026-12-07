@@ -190,7 +190,7 @@ def get_settings() -> IrisSettings:
     dotenv_map = load_dotenv_into_environ(override_empty=True)
     llm_prov = _get_env("IRIS_LLM_PROVIDER", _get_env("RAG_LLM", "ollama", dotenv_map), dotenv_map)
     llm_mod = _get_env("IRIS_LLM_MODEL", _get_env("RAG_LLM_MODELO", "llama3.1:8b", dotenv_map), dotenv_map)
-    port_val = _get_int_env("IRIS_PORT", 8000, dotenv_map)
+    port_val = _get_int_env("IRIS_PORT", _get_int_env("PORT", 8000, dotenv_map), dotenv_map)
     rag_dsn = _get_env("RAG_PG_DSN", "postgresql://iris:iris@127.0.0.1:5433/iris", dotenv_map)
     app_dsn = _get_env("IRIS_APP_PG_DSN", _get_env("APP_PG_DSN", rag_dsn, dotenv_map), dotenv_map)
 

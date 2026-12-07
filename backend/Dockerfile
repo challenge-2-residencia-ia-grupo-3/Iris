@@ -3,6 +3,7 @@ FROM python:3.12-slim
 
 ARG INSTALL_VOZ=true
 ARG INSTALL_RAG=false
+ARG INSTALL_TORCH_CPU=false
 ARG INSTALL_OCR=true
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,8 +11,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     PYTHONPATH=/app/backend/src:/app/rag/iris-rag/pacote \
+    HOME=/app \
+    HF_HOME=/app/.cache/huggingface \
+    XDG_CACHE_HOME=/app/.cache \
     IRIS_HOST=0.0.0.0 \
-    IRIS_PORT=8000
+    IRIS_PORT=8000 \
+    UV_NO_CACHE=1
 
 COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /uvx /bin/
 
@@ -25,33 +30,49 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock README.md ./
-COPY backend/src ./backend/src
-COPY rag/catalogs ./rag/catalogs
-COPY rag/iris-rag/fontes*.json rag/iris-rag/textos_nao_distribuidos.txt ./rag/iris-rag/
-COPY rag/iris-rag/texto ./rag/iris-rag/texto
-COPY rag/iris-rag/pacote ./rag/iris-rag/pacote
-COPY data/golden_benchmark.json ./data/golden_benchmark.json
-COPY data/benchmarks ./data/benchmarks
-COPY frontend/public/favicon.png ./frontend/public/favicon.png
-
-RUN set -eux; \
-    args="--frozen --no-group docs --no-group dev"; \
-    if [ "$INSTALL_VOZ" != "true" ]; then args="$args --no-group voz"; fi; \
-    if [ "$INSTALL_RAG" = "true" ]; then args="$args --group rag"; fi; \
-    uv sync $args
-
-RUN mkdir -p /app/reports \
-    && /app/.venv/bin/python -c "from iris.rag.bridge import garantir_chunks_locais; garantir_chunks_locais(verbose=False)" \
-    && groupadd --system --gid 1001 iris \
-    && useradd --system --uid 1001 --gid 1001 --home /app --shell /sbin/nologin iris \
+# UID/GID 1000 garante compatibilidade nativa com Hugging Face Spaces e ambientes Docker non-root
+RUN groupadd --system --gid 1000 iris \
+    && useradd --system --uid 1000 --gid 1000 --home /app --shell /sbin/nologin iris \
+    && mkdir -p /app/.cache/huggingface /app/reports \
     && chown -R iris:iris /app
 
 USER iris
 
-EXPOSE 8000
+COPY --chown=iris:iris pyproject.toml uv.lock README.md ./
+COPY --chown=iris:iris backend/src ./backend/src
+COPY --chown=iris:iris rag/catalogs ./rag/catalogs
+COPY --chown=iris:iris rag/iris-rag/fontes*.json rag/iris-rag/textos_nao_distribuidos.txt ./rag/iris-rag/
+COPY --chown=iris:iris rag/iris-rag/texto ./rag/iris-rag/texto
+COPY --chown=iris:iris rag/iris-rag/pacote ./rag/iris-rag/pacote
+COPY --chown=iris:iris rag/iris-rag/gabarito ./rag/iris-rag/gabarito
+COPY --chown=iris:iris data/golden_benchmark.json ./data/golden_benchmark.json
+COPY --chown=iris:iris data/benchmarks ./data/benchmarks
+COPY --chown=iris:iris frontend/public/favicon.png ./frontend/public/favicon.png
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD ["/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+RUN set -eux; \
+    args="--frozen --no-group docs --no-group dev"; \
+    if [ "$INSTALL_VOZ" != "true" ]; then args="$args --no-group voz"; fi; \
+    if [ "$INSTALL_RAG" = "true" ] && [ "$INSTALL_TORCH_CPU" != "true" ]; then \
+        args="$args --group rag"; \
+    fi; \
+    uv sync $args; \
+    if [ "$INSTALL_RAG" = "true" ] && [ "$INSTALL_TORCH_CPU" = "true" ]; then \
+        uv pip install --python /app/.venv/bin/python \
+            --index-url https://download.pytorch.org/whl/cpu \
+            "torch>=2.2.0"; \
+        uv pip install --python /app/.venv/bin/python \
+            "sentence-transformers>=2.7.0" \
+            "pgvector>=0.2.5" \
+            "huggingface-hub>=0.23.0" \
+            "safetensors>=0.4.3"; \
+    fi
 
-CMD ["/app/.venv/bin/uvicorn", "iris.main:app", "--app-dir", "backend/src", "--host", "0.0.0.0", "--port", "8000"]
+RUN mkdir -p /app/reports /app/.cache/huggingface \
+    && /app/.venv/bin/python -c "from iris.rag.bridge import garantir_chunks_locais; garantir_chunks_locais(verbose=False)"
+
+EXPOSE 8000 7860
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["sh", "-c", "/app/.venv/bin/python -c \"import os, urllib.request; p = os.environ.get('PORT') or os.environ.get('IRIS_PORT', '8000'); urllib.request.urlopen(f'http://127.0.0.1:{p}/api/v1/health', timeout=3)\""]
+
+CMD ["sh", "-c", "exec /app/.venv/bin/uvicorn iris.main:app --app-dir backend/src --host 0.0.0.0 --port \"${PORT:-${IRIS_PORT:-8000}}\""]
