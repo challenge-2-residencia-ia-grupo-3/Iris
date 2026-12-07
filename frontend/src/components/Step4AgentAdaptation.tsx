@@ -499,7 +499,7 @@ export function Step4AgentAdaptation({
                   type="button"
                   disabled={isRunning || materialText.trim().length < 15}
                   onClick={() => handleRunPipeline(false)}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-[#0D0221] dark:text-white bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 disabled:opacity-45 disabled:cursor-not-allowed transition-all"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-[#0D0221] dark:text-white bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 disabled:bg-[#E2E8F0] disabled:text-[#475569] dark:disabled:bg-[#2A1C47] dark:disabled:text-[#CBD5E1] disabled:cursor-not-allowed transition-colors"
                 >
                   {isRunning ? (
                     <>
@@ -523,7 +523,7 @@ export function Step4AgentAdaptation({
                   type="button"
                   disabled={isRunning || materialText.trim().length < 15}
                   onClick={() => (result ? handleAdvanceToStep5() : handleRunPipeline(true))}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#ad3618] disabled:opacity-45 disabled:cursor-not-allowed shadow-md transition-all"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#ad3618] disabled:bg-[#E2E8F0] disabled:text-[#475569] dark:disabled:bg-[#2A1C47] dark:disabled:text-[#CBD5E1] disabled:shadow-none disabled:cursor-not-allowed shadow-md transition-colors"
                 >
                   {isRunning ? (
                     <>
