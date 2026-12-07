@@ -46,13 +46,32 @@ def _load_playground_html() -> str:
     return PLAYGROUND_HTML_PATH.read_text(encoding="utf-8")
 
 
+def _is_local_pg_host(host: str) -> bool:
+    """Identifica hosts locais/Docker para manter o healthcheck TCP rápido sem falhar em nuvem."""
+    return host.strip().lower() in {"127.0.0.1", "localhost", "::1", "pgvector", "postgres", "db"}
+
+
+def _pg_health_timeout_seconds(host: str) -> float:
+    """Timeout TCP do healthcheck do pgvector (0,25s local; 2,0s nuvem; ajustável via IRIS_PG_HEALTH_TIMEOUT)."""
+    raw = os.environ.get("IRIS_PG_HEALTH_TIMEOUT", "").strip()
+    if raw:
+        try:
+            parsed = float(raw)
+            if parsed > 0:
+                return parsed
+        except ValueError:
+            pass
+    return 0.25 if _is_local_pg_host(host) else 2.0
+
+
 def _is_pgvector_online(dsn: str) -> bool:
     """Verifica rapidamente via TCP se o PostgreSQL/pgvector está acessível sem bloquear o healthcheck."""
     try:
         parsed = urlparse(dsn)
         host = parsed.hostname or "127.0.0.1"
         port = parsed.port or 5432
-        with socket.create_connection((host, port), timeout=0.15):
+        timeout_s = _pg_health_timeout_seconds(host)
+        with socket.create_connection((host, port), timeout=timeout_s):
             return True
     except OSError:
         return False
@@ -831,6 +850,12 @@ def _build_cors_origins() -> list[str]:
     return origins
 
 
+def _get_cors_origin_regex() -> str | None:
+    """Regex opcional de origens CORS (ex.: previews da Vercel) configurada via `IRIS_CORS_ORIGIN_REGEX`."""
+    raw = os.environ.get("IRIS_CORS_ORIGIN_REGEX", "").strip()
+    return raw or None
+
+
 def create_app() -> Any:
     """Cria e configura a aplicação FastAPI stateless (com rotas de API, Materiais e Frontend Web)."""
     from fastapi import Body, FastAPI, Query, Request
@@ -880,6 +905,7 @@ def create_app() -> Any:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=_build_cors_origins(),
+        allow_origin_regex=_get_cors_origin_regex(),
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],

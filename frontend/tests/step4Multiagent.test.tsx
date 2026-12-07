@@ -7,6 +7,7 @@ import { ThemeProvider } from "../src/contexts/ThemeContext";
 import { Step4AgentAdaptation } from "../src/components/Step4AgentAdaptation";
 import {
   clearStep4ResultFromSession,
+  fetchMetodoDeBusca,
   fontesCitadas,
   loadStep4ResultFromSession,
   MultiAgentMaterialResponse,
@@ -189,6 +190,66 @@ describe("agentsApi e persistência em sessão", () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain("/api/v1/agents/adapt");
     expect(fetchMock.mock.calls[0][1].method).toBe("POST");
     expect(loadStep4ResultFromSession()?.status).toBe("success");
+  });
+});
+
+describe("método de busca pedido pela Etapa 4 (#86)", () => {
+  /** Simula a API: `health` devolve `saude` (ou falha) e `adapt` devolve a resposta padrão; guarda o corpo do POST. */
+  function simularApi(saude: unknown, opcoes: { healthFalha?: boolean } = {}) {
+    const pedidos: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/api/v1/health")) {
+          if (opcoes.healthFalha) throw new Error("sem rede");
+          return { ok: true, json: async () => saude };
+        }
+        if (String(url).endsWith("/api/v1/agents/adapt")) {
+          pedidos.push(JSON.parse(String(init?.body)));
+          return { ok: true, json: async () => MOCK_RESPONSE };
+        }
+        return { ok: false, json: async () => ({}) };
+      })
+    );
+    return pedidos;
+  }
+
+  async function executarEtapa4(): Promise<void> {
+    render(
+      <ThemeProvider>
+        <Step4AgentAdaptation />
+      </ThemeProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Gerar adaptação pedagógica/i }));
+    await waitFor(() => expect(screen.getByText(/Gerar adaptação novamente/i)).toBeTruthy());
+  }
+
+  it("pede a busca por sentido quando a API informa que ela está disponível", async () => {
+    const pedidos = simularApi({ available_search_methods: ["bm25", "qwen3+rerank50", "hibrido"] });
+    await executarEtapa4();
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0].metodo_rag).toBe("qwen3+rerank50");
+  });
+
+  it("continua na busca por palavra quando a API só informa bm25 (instalação sem o grupo rag)", async () => {
+    const pedidos = simularApi({ available_search_methods: ["bm25"] });
+    await executarEtapa4();
+    expect(pedidos[0].metodo_rag).toBe("bm25");
+  });
+
+  it("continua na busca por palavra quando o health não responde, e a Etapa 4 roda mesmo assim", async () => {
+    const pedidos = simularApi(null, { healthFalha: true });
+    await executarEtapa4();
+    expect(pedidos[0].metodo_rag).toBe("bm25");
+  });
+
+  it("resposta do health fora do formato cai na busca por palavra", async () => {
+    for (const saude of [null, {}, { available_search_methods: "qwen3+rerank50" }, { available_search_methods: [] }]) {
+      simularApi(saude);
+      expect(await fetchMetodoDeBusca()).toBe("bm25");
+    }
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }));
+    expect(await fetchMetodoDeBusca()).toBe("bm25");
   });
 });
 

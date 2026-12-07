@@ -31,6 +31,7 @@ import {
   AgentProviderOption,
   AgentsPrivacyStatus,
   fetchAgentsPrivacyStatus,
+  fetchMetodoDeBusca,
   fontesCitadas,
   loadStep4ResultFromSession,
   MultiAgentMaterialResponse,
@@ -213,7 +214,8 @@ export function Step4AgentAdaptation({
         trava_manual_docente: travas.length > 0 ? travas : undefined,
         invariantes_etapa3: invariantesEtapa3 || undefined,
         provider,
-        metodo_rag: "bm25",
+        // A busca por sentido só é pedida quando a API informa que ela existe; senão, a busca por palavra (#86).
+        metodo_rag: await fetchMetodoDeBusca(),
         simular_autocorrecao: simularAutocorrecao,
       });
       setResult(res);
