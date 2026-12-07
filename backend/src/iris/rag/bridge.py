@@ -7,11 +7,38 @@ independentemente do diretório de trabalho atual (`cwd`).
 from __future__ import annotations
 
 import json
+import logging
+import os
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from iris.config import RAG_BASE_DIR, RAG_PACOTE_DIR
+
+logger = logging.getLogger(__name__)
+
+
+def busca_estrita() -> bool:
+    """IRIS_RAG_ESTRITO=1: a busca nunca cai na reserva por palavras; a falha vira erro. Para avaliação e testes de
+    qualidade, em que um número medido com a busca errada sairia calado (aconteceu nas 30 questões de 15/11/2026)."""
+    return os.environ.get("IRIS_RAG_ESTRITO", "").strip().lower() in {"1", "true", "sim", "on"}
+
+
+def erros_de_infraestrutura() -> tuple[type[BaseException], ...]:
+    """Falhas que justificam cair na busca por palavras: banco fora do ar, pacote ou modelo de vetores ausente,
+    tempo esgotado. Qualquer outro erro (método desconhecido, defeito de código) sobe, em vez de ficar escondido."""
+    erros: list[type[BaseException]] = [ImportError, OSError, ConnectionError, TimeoutError]
+    indice = getattr(carregar_modulos_rag()[1], "IndiceDessincronizado", None)
+    if indice is not None:
+        erros.append(indice)                               # banco montado com outra base de trechos
+    try:
+        import psycopg  # type: ignore[import-not-found]
+
+        erros.append(psycopg.Error)
+    except ImportError:
+        pass
+    return tuple(erros)
 
 
 def _ensure_rag_path() -> None:
@@ -40,6 +67,21 @@ def garantir_chunks_locais(verbose: bool = False) -> Path:
     return saida
 
 
+def sincronizar_barreiras_chunks(
+    chunks_path: Path | None = None,
+    fontes_path: Path | None = None,
+) -> dict[str, int]:
+    """Delega a sincronização de `barreiras` em `chunks.jsonl` ao módulo offline `ingestao`."""
+    ingestao, consultar, _ = carregar_modulos_rag()
+    stats: dict[str, int] = ingestao.sincronizar_barreiras_chunks(
+        chunks_path=chunks_path,
+        fontes_path=fontes_path,
+    )
+    if hasattr(consultar, "_base") and hasattr(consultar._base, "cache_clear"):
+        consultar._base.cache_clear()
+    return stats
+
+
 def obter_trechos_base() -> list[dict[str, Any]]:
     """Retorna a lista de todos os trechos (`chunks.jsonl`) carregados na base."""
     ingestao, _, _ = carregar_modulos_rag()
@@ -61,6 +103,40 @@ def carregar_catalogo_fontes() -> dict[str, Any]:
     """Lê o catálogo científico `rag/iris-rag/fontes.json`."""
     caminho = RAG_BASE_DIR / "fontes.json"
     return json.loads(caminho.read_text(encoding="utf-8"))
+
+
+AVISO_LICENCA_RESTRITA = "(texto não reproduzido por restrição de licença; consultar o endereço de origem)"
+
+
+@lru_cache(maxsize=1)
+def documentos_nao_distribuidos() -> frozenset[str]:
+    """Identificadores dos documentos cujo texto não é redistribuído (`textos_nao_distribuidos.txt`).
+
+    A lista vale com ou sem os textos completos na máquina: quem obteve os textos para indexar a base
+    continua sem licença para exibi-los.
+    """
+    lista = RAG_BASE_DIR / "textos_nao_distribuidos.txt"
+    if not lista.exists():
+        return frozenset()
+    arquivos = {
+        linha.strip()
+        for linha in lista.read_text(encoding="utf-8").splitlines()
+        if linha.strip() and not linha.lstrip().startswith("#")
+    }
+    return frozenset(
+        d["id"] for d in carregar_catalogo_fontes().get("documentos", []) if d.get("arquivo_texto") in arquivos
+    )
+
+
+def _trecho_de_licenca_restrita(doc_id: str, texto: Any, n_palavras: Any) -> bool:
+    """Restrito se o documento está na lista de não distribuídos ou se o texto é o aviso que o substitui."""
+    texto_lower = str(texto or "").lower()
+    return (
+        doc_id in documentos_nao_distribuidos()
+        or "restrição de licença" in texto_lower
+        or "licença restrita" in texto_lower
+        or n_palavras == 0
+    )
 
 
 def formatar_pagina_trecho(pagina_inicio: Any, pagina_fim: Any = None) -> str | None:
@@ -101,17 +177,16 @@ def normalizar_trecho_ui(
     if n_palavras is None and isinstance(texto, str):
         n_palavras = 0 if "restrição de licença" in texto.lower() else len(texto.split())
 
-    texto_lower = str(texto).lower()
-    licenca_restrita = (
-        "restrição de licença" in texto_lower
-        or "licença restrita" in texto_lower
-        or n_palavras == 0
-    )
+    doc_id = trecho.get("doc") or meta.get("doc_id") or (chunk_id.split("#")[0] if chunk_id else "")
+    licenca_restrita = _trecho_de_licenca_restrita(doc_id, texto, n_palavras)
+    if licenca_restrita:
+        # a visão para a interface nunca leva o texto integral de documento não distribuído
+        texto = AVISO_LICENCA_RESTRITA
 
     return {
         "ref": ref,
         "chunk_id": chunk_id,
-        "doc": trecho.get("doc") or meta.get("doc_id") or (chunk_id.split("#")[0] if chunk_id else ""),
+        "doc": doc_id,
         "titulo": trecho.get("titulo") or meta.get("titulo", ""),
         "orgao": trecho.get("orgao") or meta.get("orgao", ""),
         "ano": trecho.get("ano") or meta.get("ano", ""),
@@ -145,12 +220,8 @@ def _enriquecer_trechos_busca(trechos: list[dict[str, Any]]) -> list[dict[str, A
         copia.setdefault("ano", meta.get("ano", ""))
         copia.setdefault("licenca", meta.get("licenca", ""))
         copia.setdefault("n_palavras", meta.get("n_palavras"))
-        texto_lower = str(copia.get("trecho") or "").lower()
-        copia["licenca_restrita"] = (
-            "restrição de licença" in texto_lower
-            or "licença restrita" in texto_lower
-            or copia.get("n_palavras") == 0
-        )
+        doc_id = copia.get("doc") or meta.get("doc_id") or str(copia.get("chunk_id", "")).split("#")[0]
+        copia["licenca_restrita"] = _trecho_de_licenca_restrita(doc_id, copia.get("trecho"), copia.get("n_palavras"))
         enriquecidos.append(copia)
     return enriquecidos
 
@@ -181,9 +252,15 @@ def buscar_evidencias_com_meta(
             "metodo_solicitado": metodo_solicitado,
             "metodo_efetivo": metodo_solicitado,
             "fallback_aplicado": False,
+            "fallback_motivo": None,
         }
-    except Exception:
-        if fallback_bm25_se_sem_banco and metodo_solicitado != "bm25":
+    except erros_de_infraestrutura() as exc:
+        if fallback_bm25_se_sem_banco and metodo_solicitado != "bm25" and not busca_estrita():
+            # no log só o tipo do erro: a mensagem pode trazer a pergunta ou parâmetros do banco (#37); ela vai só na resposta
+            logger.warning(
+                "Busca %r indisponível (%s); usando a busca por palavras (bm25), em modo reduzido.",
+                metodo_solicitado, type(exc).__name__,
+            )
             resultados = consultar.buscar(
                 pergunta=pergunta,
                 metodo="bm25",
@@ -197,6 +274,7 @@ def buscar_evidencias_com_meta(
                 "metodo_solicitado": metodo_solicitado,
                 "metodo_efetivo": "bm25",
                 "fallback_aplicado": True,
+                "fallback_motivo": f"{type(exc).__name__}: {exc}",
             }
         raise
 
@@ -212,9 +290,10 @@ def buscar_evidencias(
 ) -> list[dict[str, Any]]:
     """Executa a recuperação de trechos científicos no RAG de forma resiliente.
 
-    Se o banco vetorial (`pgvector`/`chroma`) não estiver acessível no ambiente local
+    Se o banco vetorial (`pgvector`) não estiver acessível no ambiente local
     e `fallback_bm25_se_sem_banco=True`, utiliza automaticamente o método lexical `bm25`
-    sobre os trechos carregados em memória.
+    sobre os trechos carregados em memória, com aviso no log. Só falhas de infraestrutura
+    (`erros_de_infraestrutura`) caem na reserva; com `IRIS_RAG_ESTRITO=1`, nenhuma cai.
     """
     return buscar_evidencias_com_meta(
         pergunta=pergunta,
@@ -230,10 +309,12 @@ def buscar_evidencias(
 def responder_fundamentado(
     pergunta: str,
     metodo: str | None = None,
-    k: int = 5,
+    k: int | None = None,
     filtro_barreira: str | None = None,
 ) -> dict[str, Any]:
-    """Gera uma resposta fundamentada com citações `[T1]..[Tk]` via módulo `gerar.py`."""
+    """Gera uma resposta fundamentada com citações `[T1]..[Tk]` via módulo `gerar.py`.
+
+    `k=None`: o gerador escolhe (`gerar.k_padrao`: 20 trechos com a API da Anthropic, 5 com os demais)."""
     _, consultar, gerar = carregar_modulos_rag()
     metodo_efetivo = metodo or consultar.METODO_PADRAO
     return gerar.responder(
@@ -291,6 +372,7 @@ def buscar_por_caracteristica_atomica(
         "metodo_solicitado": busca["metodo_solicitado"],
         "metodo_efetivo": busca["metodo_efetivo"],
         "fallback_aplicado": busca["fallback_aplicado"],
+        "fallback_motivo": busca.get("fallback_motivo"),
         "trechos_rag": busca["trechos"],
     }
 

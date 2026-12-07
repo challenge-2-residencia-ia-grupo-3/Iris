@@ -15,6 +15,7 @@ from unittest.mock import MagicMock
 from iris.agents.adapter_agent import (
     LEMBRETE_DE_CONFERENCIA,
     AdapterAgent,
+    CicloComAuditor,
     decompor_em_etapas,
     destacar_comandos,
     resumir_ciclo,
@@ -63,7 +64,7 @@ def _agente(texto_do_modelo: str | None = None, erro: Exception | None = None, p
             completion_tokens=80,
             raw_usage={"load_ms": 5.0, "tokens_per_sec": 31.0},
         )
-    return AdapterAgent(llm_client=llm)
+    return AdapterAgent(llm_client=llm, comandos_por_regra=False)   # estes testes exercitam o caminho do modelo
 
 
 class _SemLog(unittest.TestCase):
@@ -95,7 +96,7 @@ class TestCaminhosDoAgente(_SemLog):
 
     def test_falha_do_modelo_leva_a_reserva(self) -> None:
         res = _agente(erro=RuntimeError("LLM indisponível")).adapt(_pedido())
-        self.assertEqual(res.telemetry.motivo_fallback, "falha_llm:RuntimeError")
+        self.assertTrue(res.telemetry.motivo_fallback.startswith("falha_llm:RuntimeError"))   # a mensagem do erro vem depois
         self.assertEqual(res.texto_adaptado, LISTA)
         self.assertFalse(res.telemetry.json_valido_direto)
 
@@ -131,6 +132,46 @@ class TestCaminhosDoAgente(_SemLog):
         self.assertIn("sujeito", prompt)
         self.assertIn("Reduzir a carga de memória de trabalho.", prompt)
         self.assertIn(ENUNCIADO, prompt)
+
+
+class TestCicloComAuditor(_SemLog):
+    """Contrato do ``executar_ciclo`` do Agente Auditor (#19): ``adaptar(feedback, minuta_anterior) -> str``."""
+
+    def _prompts(self, agente: AdapterAgent) -> list[str]:
+        return [c.kwargs["prompt"] for c in agente.llm_client.generate.call_args_list]
+
+    def test_primeira_chamada_sem_feedback(self) -> None:
+        agente = _agente(LISTA)
+        texto = CicloComAuditor(agente, _pedido())(None, None)
+        self.assertEqual(texto, LISTA)
+        self.assertNotIn("CORREÇÃO PEDIDA PELO AUDITOR", self._prompts(agente)[0])
+
+    def test_feedback_e_minuta_anterior_entram_no_prompt_antes_do_enunciado(self) -> None:
+        agente = _agente(LISTA)
+        ciclo = CicloComAuditor(agente, _pedido())
+        primeira = ciclo(None, None)
+        ciclo("Reinclua os conceitos-chave ausentes: sujeito.", primeira)
+        prompt = self._prompts(agente)[1]
+        self.assertIn("CORREÇÃO PEDIDA PELO AUDITOR", prompt)
+        self.assertIn("Reinclua os conceitos-chave ausentes: sujeito.", prompt)
+        self.assertIn("MINUTA ANTERIOR REPROVADA", prompt)
+        self.assertLess(prompt.index("CORREÇÃO PEDIDA PELO AUDITOR"), prompt.index("ENUNCIADO ORIGINAL"))
+        # O enunciado continua sendo o original, não a minuta anterior.
+        self.assertTrue(prompt.endswith(ENUNCIADO))
+
+    def test_tentativas_numeradas_e_telemetria_de_cada_uma(self) -> None:
+        ciclo = CicloComAuditor(_agente(LISTA), _pedido(nivel=3))
+        for feedback in (None, "Remova a dica.", "Remova a dica."):
+            ciclo(feedback, None)
+        self.assertEqual([t.tentativa for t in ciclo.telemetrias], [1, 2, 3])
+        self.assertEqual(resumir_ciclo(ciclo.telemetrias, nivel=3)["chamadas"], 3)
+
+    def test_pedido_original_nao_e_alterado(self) -> None:
+        pedido = _pedido()
+        CicloComAuditor(_agente(LISTA), pedido)("Remova a dica.", "minuta")
+        self.assertIsNone(pedido.feedback_auditor)
+        self.assertIsNone(pedido.minuta_anterior)
+
 
 
 class TestTelemetria(_SemLog):
@@ -246,3 +287,40 @@ class TestNaoModificacaoNoGoldenBenchmark(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestComandosPorRegra(unittest.TestCase):
+    def test_comandos_multiplos_usa_a_regra_sem_chamar_o_modelo(self):
+        chamadas = []
+
+        class _Cliente:
+            provider_name = "ollama"
+
+            def generate(self, **kw):
+                chamadas.append(kw)
+                raise AssertionError("o modelo não deveria ser chamado")
+        r = AdapterAgent(llm_client=_Cliente()).adapt(_pedido())          # o pedido padrão é de comandos múltiplos
+        self.assertEqual(chamadas, [])
+        self.assertEqual(r.telemetry.motivo_fallback, "regra_comandos_multiplos")
+
+
+class TestMotivoDaReserva(unittest.TestCase):
+    def test_motivo_leva_tipo_e_mensagem_do_erro(self):
+        from iris.core.llm_client import motivo_de_falha
+        m = motivo_de_falha(RuntimeError("Ollama: token repeat limit reached"))
+        self.assertEqual(m, "falha_llm:RuntimeError: Ollama: token repeat limit reached")
+        self.assertEqual(motivo_de_falha(ValueError()), "falha_llm:ValueError")
+
+    def test_extrator_registra_o_motivo_da_reserva(self):
+        from iris.agents.curriculum_extractor import CurriculumExtractorAgent
+
+        class _Cliente:
+            provider_name = "ollama"
+
+            def generate(self, **kw):
+                raise RuntimeError("token repeat limit reached")
+        tel = CurriculumExtractorAgent(llm_client=_Cliente()).extract_with_telemetry(
+            "Identifique o sujeito da oração.", disciplina="Língua Portuguesa", ano_escolar="6º ano"
+        ).telemetry
+        self.assertTrue(tel.used_fallback)
+        self.assertIn("token repeat limit reached", tel.motivo_fallback)

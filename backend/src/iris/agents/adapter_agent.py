@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import inspect
 import json
+from collections import Counter
 import logging
 import os
 import re
@@ -20,7 +21,14 @@ import time
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Iterable, Optional
 
-from iris.core.llm_client import HybridLLMClient, LLMResponse, get_llm_client, strip_thinking_tags
+from iris.core.llm_client import (
+    PROVEDORES_EXTERNOS,
+    HybridLLMClient,
+    LLMResponse,
+    get_llm_client,
+    motivo_de_falha,
+    strip_thinking_tags,
+)
 from iris.eval.escopo import ID_COMANDOS_MULTIPLOS, localizar_comandos, verificar_escopo
 from iris.schemas.adaptation import (
     LIMITE_LATENCIA_MS,
@@ -31,6 +39,8 @@ from iris.schemas.adaptation import (
 )
 from iris.schemas.catalog import get_characteristic_by_id
 from iris.schemas.curriculum import CurriculumInvariants
+from iris.security.operational_logger import categorizar_violacoes_escopo
+from iris.security.pii_scrubber import sanitize_pii
 
 if TYPE_CHECKING:
     from iris.eval.benchmark import GoldenQuestion
@@ -48,12 +58,117 @@ REGRA DE ISOLAMENTO DE ESCOPO:
 4. Não acrescente dica, exemplo, explicação, fórmula ou resposta.
 5. Não retire nem junte comandos: a quantidade de comandos avaliados é a mesma do original.
 6. Os CONCEITOS OBRIGATÓRIOS e os TERMOS INTOCÁVEIS devem aparecer exatamente como no original.
+7. Nada dirigido ao docente entra em texto_adaptado: a questão é o que o estudante lê. Quando uma AÇÃO PERMITIDA pedir
+   recomendação ou orientação ao docente, não a escreva: o sistema a entrega ao docente fora da questão.
 
 Formato permitido: negrito com **, item numerado "1.", caixa de seleção "[ ]" e linha de resposta "____".
 
 Retorne APENAS um JSON válido com os campos:
 - texto_adaptado: a questão adaptada, com quebras de linha.
 - justificativas: lista curta, uma frase por ação aplicada."""
+
+# O que o docente lê quando o nível tem ação dirigida a ele. Texto fixo, e não escrito pelo modelo: assim ele não
+# comenta a resposta nem explica conteúdo, e aparece sempre. Lista explícita, como REGRAS_ESCOPO; ao mudar o catálogo,
+# revisar aqui (o teste `test_todo_nivel_com_acao_ao_docente_tem_texto` acusa o nível que ficar sem texto).
+RECOMENDACAO_AO_DOCENTE: dict[tuple[str, int], str] = {
+    ("ritmo_processamento_pressao_temporal", 2): (
+        "Ofereça tempo flexível para esta questão. Se preciso, aplique-a em etapas: primeiro a leitura do texto, "
+        "depois o comando e as alternativas."
+    ),
+    ("ritmo_processamento_pressao_temporal", 3): (
+        "Este nível prevê tempo adicional e mediação leitora, conforme as diretrizes normativas. Combine com a "
+        "coordenação como oferecê-los nesta avaliação."
+    ),
+}
+
+
+def recomendacao_ao_docente(id_caracteristica: str, nivel: int) -> Optional[str]:
+    """Texto fixo para o docente neste nível, ou None quando o catálogo não lista ação dirigida a ele."""
+    return RECOMENDACAO_AO_DOCENTE.get((id_caracteristica, nivel))
+
+# Linha dirigida a quem aplica a prova: "Recomendação ao docente: ...", "[Orientação aos professores: ...]",
+# "### Nota para o(a) professor(a)", "Recomendação pedagógica: ...", "Professor, ofereça ...".
+_PREFIXO_DE_LINHA = r"^[ \t>*_#\-\[\(]*"
+_QUEM_APLICA = r"(?:docentes?|professor(?:es|as?)?(?:\(a\))?|aplicador(?:es|as?)?|mediador(?:es|as?)?)"
+_RE_RECADO_AO_DOCENTE = re.compile(
+    _PREFIXO_DE_LINHA
+    + r"(?:(?:recomenda[çc](?:[ãa]o|[õo]es)|orienta[çc](?:[ãa]o|[õo]es)|notas?|observa[çc](?:[ãa]o|[õo]es)|avisos?|sugest(?:[ãa]o|[õo]es))"
+    + r"(?:\s+pedag[óo]gic[ao]s?)?\s+(?:aos?|[àa]s?|para\s+(?:os?|as?|o\(a\)))\s+" + _QUEM_APLICA + r"\b"
+    + r"|(?:recomenda[çc](?:[ãa]o|[õo]es)|orienta[çc](?:[ãa]o|[õo]es))\s+pedag[óo]gic[ao]s?\s*\**\s*:"
+    + r"|" + _QUEM_APLICA + r"\s*\**\s*[,:])",
+    re.IGNORECASE,
+)
+_RE_ROTULO_DO_RECADO = re.compile(r"^[^:\n]{0,70}:\s*")
+_RE_MARCAS = re.compile(r"[*_#>`\[\]]")
+_RE_ALTERNATIVA = re.compile(r"^\s*(?:\[ \]\s*)?\(?[A-Ea-e][\).]\s+\S")
+_RE_NUMERO_DA_QUESTAO = re.compile(r"\d+(?:[.,]\d+)*")
+_RE_PALAVRA_DA_QUESTAO = re.compile(r"[^\W\d_]{4,}")
+_RE_SO_QUEM_APLICA = re.compile(_PREFIXO_DE_LINHA + _QUEM_APLICA + r"\s*\**\s*[,:]", re.IGNORECASE)
+
+
+def _sem_marcas(texto: str) -> str:
+    """Texto sem negrito, título, citação nem colchete, com os espaços colapsados: para comparar com o original."""
+    return re.sub(r"\s+", " ", _RE_MARCAS.sub("", texto)).strip().lower()
+
+
+def separar_recado_ao_docente(original: str, texto: str) -> tuple[str, Optional[str], bool]:
+    """Tira da minuta o que é dito ao docente: ``(texto para o aluno, recado ou None, sobrou recado na questão)``.
+
+    A resposta do Adaptador tem um texto só para a questão, e a exportação o imprime como está. Sem esta separação, a
+    ação "sinalizar recomendação ao docente" do catálogo acabava dentro da prova do aluno.
+
+    Sai só a LINHA que começa por um rótulo de recado, tem o recado nela mesma e não existe no enunciado original
+    (comparação sem negrito e sem diferença de espaços): uma questão que fale de professor, ou cujo texto-base seja um
+    aviso à professora, fica intacta, e o que vem depois do recado nunca é levado junto. Duas situações não se
+    resolvem tirando texto e devolvem ``True`` no terceiro valor, para quem chama recusar a minuta: o rótulo sozinho
+    numa linha (o recado está em outro lugar, que a regra não sabe delimitar) e a separação que faria sumir
+    alternativa, número ou palavra do enunciado que a minuta tinha.
+    """
+    base = _sem_marcas(original)
+    mantidas: list[str] = []
+    recados: list[str] = []
+    sobrou = False
+    for linha in texto.split("\n"):
+        achado = _RE_RECADO_AO_DOCENTE.match(linha)
+        if not achado or _sem_marcas(linha) in base:
+            mantidas.append(linha)
+            continue
+        # O rótulo que já está no enunciado é da questão (aviso, bilhete), mesmo com a frase reescrita. E "Professor:"
+        # ou "Professores, ..." só contam quando a palavra não vem do enunciado (fala de personagem, enumeração).
+        rotulo = _sem_marcas(achado.group(0))
+        if rotulo in base or (_RE_SO_QUEM_APLICA.match(linha) and rotulo.rstrip(" ,:") in base):
+            mantidas.append(linha)
+            continue
+        corpo = _RE_ROTULO_DO_RECADO.sub("", _RE_MARCAS.sub("", linha).strip(), count=1).strip().rstrip(")] ").strip()
+        if ":" not in linha or len(corpo) < 8:
+            sobrou = True                                 # rótulo sem o recado na mesma linha: não dá para delimitar
+            mantidas.append(linha)
+            continue
+        recados.append(corpo)
+    if not recados:
+        return texto, None, sobrou
+    limpo = re.sub(r"\n{3,}", "\n\n", "\n".join(mantidas)).strip()
+    # Rede de segurança: tirar o recado não pode levar alternativa nem número que a questão tinha na minuta.
+    perdeu_alternativa = sum(bool(_RE_ALTERNATIVA.match(x)) for x in texto.split("\n")) != sum(
+        bool(_RE_ALTERNATIVA.match(x)) for x in limpo.split("\n")
+    )
+    numeros_do_original = set(_RE_NUMERO_DA_QUESTAO.findall(original))
+    perdeu_numero = bool(
+        (numeros_do_original & set(_RE_NUMERO_DA_QUESTAO.findall(texto))) - set(_RE_NUMERO_DA_QUESTAO.findall(limpo))
+    )
+    # E não pode levar palavra do enunciado: o recado e o comando podem estar na mesma linha.
+    no_original = Counter(p.lower() for p in _RE_PALAVRA_DA_QUESTAO.findall(original))
+    na_minuta = Counter(p.lower() for p in _RE_PALAVRA_DA_QUESTAO.findall(texto))
+    no_limpo = Counter(p.lower() for p in _RE_PALAVRA_DA_QUESTAO.findall(limpo))
+    perdeu_palavra = any(min(n, na_minuta[p]) > no_limpo[p] for p, n in no_original.items())
+    if perdeu_alternativa or perdeu_numero or perdeu_palavra:
+        return texto, None, True
+    return limpo, " ".join(recados), sobrou
+
+
+class _RecadoNaQuestao(Exception):
+    """A minuta trouxe, duas vezes, recado ao docente que não dá para tirar da questão com segurança."""
+
 
 PROVEDORES_SEM_MODELO = frozenset({"extractive", "mock", "offline"})
 
@@ -173,15 +288,80 @@ def resumir_ciclo(telemetrias: Iterable[object], nivel: int) -> dict:
     }
 
 
+# Níveis cujas ações permitidas mandam tirar ou reescrever texto: ali a minuta correta perde palavras do original, e o
+# conferente por regra não se aplica. Lista explícita, como REGRAS_ESCOPO; ao mudar o catálogo, revisar aqui.
+NIVEIS_QUE_REESCREVEM: frozenset[tuple[str, int]] = frozenset({
+    ("distratibilidade_poluicao_visual_layout", 1),              # "Remover ornamentos textuais desnecessários..."
+    ("distratibilidade_poluicao_visual_layout", 3),              # "Substituir referências cruzadas distantes..."
+    ("ritmo_processamento_pressao_temporal", 2),                 # "Converter frases ... em frases curtas na ordem direta"
+    ("ritmo_processamento_pressao_temporal", 3),                 # "Organizar as informações do enunciado em tópicos"
+    ("retencao_dados_intermediarios_problemas_multietapas", 3),  # "Agrupar informações contextuais em tópicos curtos"
+})
+
+
+def _acoes_tiram_texto(req: AdaptationRequest) -> bool:
+    """O nível pedido manda tirar ou reescrever texto (ver NIVEIS_QUE_REESCREVEM)."""
+    return (req.id_caracteristica, req.nivel) in NIVEIS_QUE_REESCREVEM
+
+
 class AdapterAgent:
     """Agente de IA que aplica o andaime do nível escolhido sem sair do escopo permitido."""
 
-    def __init__(self, llm_client: Optional[HybridLLMClient] = None, max_tokens: int = 900) -> None:
-        self.llm_client = llm_client or get_llm_client()
+    def __init__(
+        self,
+        llm_client: Optional[HybridLLMClient] = None,
+        max_tokens: int = 900,
+        comandos_por_regra: bool = True,
+        conferente_por_regra: bool = True,
+    ) -> None:
+        """`comandos_por_regra`: na característica de comandos múltiplos, usar a adaptação por regra sem chamar o
+        modelo. Medido em 15/11/2026 (benchmark do grupo, 30 pedidos): regra 30 de 30 dentro do escopo; Haiku 28,
+        Sonnet 16, Llama 4.
+
+        `conferente_por_regra`: nas características sem regra de escopo, se a minuta perdeu alguma palavra do
+        enunciado original, o modelo refaz uma vez com a lista do que perdeu; se perder de novo, entrega o original.
+        Não vale nos níveis que mandam tirar ou reescrever texto (NIVEIS_QUE_REESCREVEM). Medido em 16/11/2026 com o
+        Llama 3.1 8B (177 pedidos, juiz Codex): entregas com defeito de 0,38 para 0,23 (−0,16 [−0,21; −0,10]);
+        entregas boas −0,02 [−0,07; +0,02]; 17% dos pedidos ficam sem adaptação. Recontado em 18/11/2026 sobre minutas
+        já julgadas, com a lista de exclusão: com o Llama, reprova 47 de 75 minutas com defeito e 5 de 92 sem defeito;
+        com o Haiku, quase nunca age (reprova 1 de 223, que tinha defeito)."""
+        self.llm_client = llm_client or get_llm_client(agente="adaptador")
         self.max_tokens = max_tokens
+        self.comandos_por_regra = comandos_por_regra
+        self.conferente_por_regra = conferente_por_regra
+
+    @staticmethod
+    def _sanitizar_para_externo(request: AdaptationRequest) -> AdaptationRequest:
+        """Defesa em profundidade: garante remoção de PII mesmo quando chamado fora do Orquestrador."""
+        enunciado_limpo, _ = sanitize_pii(request.enunciado)
+        inv = request.invariantes
+        conceitos = [sanitize_pii(c)[0] for c in inv.conceitos_obrigatorios]
+        intocaveis = [sanitize_pii(t)[0] for t in inv.termos_tecnicos_intocaveis]
+        alerta = sanitize_pii(inv.alerta_anti_muleta)[0] if inv.alerta_anti_muleta else inv.alerta_anti_muleta
+        inv_limpo = inv.model_copy(
+            update={
+                "conceitos_obrigatorios": conceitos,
+                "termos_tecnicos_intocaveis": intocaveis,
+                "alerta_anti_muleta": alerta,
+            }
+        )
+        feedback = sanitize_pii(request.feedback_auditor)[0] if request.feedback_auditor else request.feedback_auditor
+        minuta_ant = sanitize_pii(request.minuta_anterior)[0] if request.minuta_anterior else request.minuta_anterior
+        return request.model_copy(
+            update={
+                "enunciado": enunciado_limpo,
+                "invariantes": inv_limpo,
+                "feedback_auditor": feedback,
+                "minuta_anterior": minuta_ant,
+            }
+        )
 
     def adapt(self, request: AdaptationRequest, tentativa: int = 1) -> AdaptationResult:
         """Adapta o enunciado e devolve minuta, laudo de escopo e telemetria."""
+        provider_configurado = getattr(self.llm_client, "provider_name", "custom")
+        if str(provider_configurado).lower() in PROVEDORES_EXTERNOS:
+            request = self._sanitizar_para_externo(request)
+
         trava = [*request.invariantes.conceitos_obrigatorios, *request.invariantes.termos_tecnicos_intocaveis]
 
         t0 = time.perf_counter()
@@ -192,30 +372,80 @@ class AdapterAgent:
         justificativas: list[str] = []
         escopo: Optional[ScopeReport] = None
 
-        provider_configurado = getattr(self.llm_client, "provider_name", "custom")
         if provider_configurado in PROVEDORES_SEM_MODELO:
             motivo_fallback = "provedor_sem_modelo"
+        elif self.comandos_por_regra and request.id_caracteristica == ID_COMANDOS_MULTIPLOS:
+            motivo_fallback = "regra_comandos_multiplos"      # escolha, não falha: a regra é melhor que os modelos aqui
         else:
             try:
                 resposta_llm = self._chamar_llm(self._montar_prompt_usuario(request))
                 texto, justificativas, json_valido_direto = self._parse_json_response(resposta_llm.text)
+                # O recado ao docente sai da questão antes do laudo: escopo e Auditor julgam o texto que o aluno lê.
+                texto, sobrou = self._sem_recado(request, texto)
+                if sobrou:
+                    # Recado que a regra não sabe delimitar: tirar texto às cegas pode levar parte da questão.
+                    # O modelo refaz uma vez; se repetir, o original é o único texto garantido.
+                    sem_recado = request.model_copy(update={
+                        "feedback_auditor": "\n".join(filter(None, [request.feedback_auditor, (
+                            "A minuta trouxe texto dirigido ao docente dentro da questão. Nada dirigido ao docente "
+                            "entra em texto_adaptado: retire-o; o sistema já entrega a recomendação ao docente."
+                        )])),
+                        "minuta_anterior": texto,
+                    })
+                    resposta_llm = self._chamar_llm(self._montar_prompt_usuario(sem_recado))
+                    texto, justificativas, json_valido_direto = self._parse_json_response(resposta_llm.text)
+                    texto, sobrou = self._sem_recado(sem_recado, texto)
+                    if sobrou:
+                        raise _RecadoNaQuestao
                 escopo = verificar_escopo(
                     request.enunciado, texto, request.id_caracteristica, request.nivel, trava
                 )
+                if escopo.aprovado and self._conferir(request, escopo):
+                    # Conferente por regra: a minuta perdeu palavra do original; o modelo refaz uma vez.
+                    refeito = request.model_copy(update={
+                        "feedback_auditor": "\n".join(filter(None, [request.feedback_auditor, (
+                            "A minuta perdeu palavras do enunciado original: "
+                            f"{', '.join(escopo.palavras_perdidas[:25])}. Mantenha todas as palavras, números e "
+                            "alternativas do original, na mesma ordem, e aplique só as ações permitidas."
+                        )])),
+                        "minuta_anterior": texto,
+                    })
+                    resposta_llm = self._chamar_llm(self._montar_prompt_usuario(refeito))
+                    texto, justificativas, json_valido_direto = self._parse_json_response(resposta_llm.text)
+                    texto, sobrou = self._sem_recado(refeito, texto)
+                    if sobrou:
+                        raise _RecadoNaQuestao
+                    escopo = verificar_escopo(
+                        request.enunciado, texto, request.id_caracteristica, request.nivel, trava
+                    )
+                    if escopo.aprovado and self._conferir(request, escopo):
+                        logger.warning(
+                            "Minuta do Agente Adaptador perdeu %d palavra(s) do original duas vezes. "
+                            "O enunciado original foi mantido.",
+                            len(escopo.palavras_perdidas),
+                        )
+                        motivo_fallback = "conferente_palavra_perdida"
                 if not escopo.aprovado:
+                    categorias = categorizar_violacoes_escopo(escopo)
                     logger.warning(
                         "Saída do Agente Adaptador reprovada no isolamento de escopo (%s). "
                         "Aplicando a saída de reserva.",
-                        "; ".join(escopo.violacoes),
+                        ", ".join(categorias) or "outra",
                     )
                     motivo_fallback = "escopo_reprovado"
+            except _RecadoNaQuestao:
+                logger.warning(
+                    "Minuta do Agente Adaptador trouxe recado ao docente dentro da questão duas vezes. "
+                    "O enunciado original foi mantido."
+                )
+                motivo_fallback = "recado_ao_docente_na_questao"
             except Exception as e:
                 logger.warning(
                     "Falha na chamada ou parsing do LLM para o Agente Adaptador (%s). "
                     "Aplicando a saída de reserva.",
                     type(e).__name__,
                 )
-                motivo_fallback = f"falha_llm:{type(e).__name__}"
+                motivo_fallback = motivo_de_falha(e)
                 json_valido_direto = False
 
         if motivo_fallback:
@@ -269,9 +499,28 @@ class AdapterAgent:
         return AdaptationResult(
             texto_adaptado=texto,
             justificativas=justificativas,
+            # Vale para o nível escolhido, mude ou não o texto: é orientação de aplicação, não descrição da minuta.
+            recomendacao_docente=recomendacao_ao_docente(request.id_caracteristica, request.nivel),
             adaptacao_aplicada=texto.strip() != request.enunciado.strip(),
             escopo=escopo,
             telemetry=telemetria,
+        )
+
+    @staticmethod
+    def _sem_recado(req: AdaptationRequest, texto: str) -> tuple[str, bool]:
+        """A minuta sem a linha dirigida ao docente, e se sobrou recado que a regra não tirou. O que o modelo escreveu
+        para o docente é descartado: a recomendação entregue é o texto fixo do nível."""
+        texto_limpo, _, sobrou = separar_recado_ao_docente(req.enunciado, texto)
+        return texto_limpo, sobrou
+
+    def _conferir(self, req: AdaptationRequest, escopo: ScopeReport) -> bool:
+        """True quando o conferente por regra reprova a minuta: perdeu palavra do original numa característica sem
+        regra de escopo (onde há regra, o próprio laudo já reprova) e num nível que não manda tirar texto."""
+        return (
+            self.conferente_por_regra
+            and not escopo.regra_aplicada
+            and bool(escopo.palavras_perdidas)
+            and not _acoes_tiram_texto(req)
         )
 
     def _chamar_llm(self, prompt_usuario: str) -> LLMResponse:
@@ -306,6 +555,10 @@ class AdapterAgent:
             partes.append(f"ALERTA ANTI-MULETA: {inv.alerta_anti_muleta}")
         if req.diretiva_psicopedagogica:
             partes.append(f"DIRETIVA PSICOPEDAGÓGICA:\n{req.diretiva_psicopedagogica}")
+        if req.feedback_auditor:
+            partes.append(f"CORREÇÃO PEDIDA PELO AUDITOR (a tentativa anterior foi reprovada):\n{req.feedback_auditor}")
+            if req.minuta_anterior:
+                partes.append(f"MINUTA ANTERIOR REPROVADA (não repita o erro):\n{req.minuta_anterior}")
         partes.append(f"ENUNCIADO ORIGINAL:\n{req.enunciado}")
         return "\n".join(partes)
 
@@ -357,6 +610,37 @@ class AdapterAgent:
             f"{n_comandos} comandos separados em passos, cada um com espaço de registro próprio.",
             "Lembrete de conferência acrescentado ao final.",
         ]
+
+
+class CicloComAuditor:
+    """Liga o Adaptador ao ciclo de auto-correção do Agente Auditor (História 2.1.4 / Issue #19).
+
+    O Auditor chama ``adaptar(feedback, minuta_anterior) -> str``; na primeira chamada os dois são
+    ``None``. Cada chamada repete o pedido original com o feedback e a minuta reprovada, numera a
+    tentativa na telemetria e guarda o resultado completo em ``resultados``. Uso:
+
+        ciclo = CicloComAuditor(get_adapter_agent(), pedido)
+        relatorio = auditor.executar_ciclo(pedido.enunciado, invariantes, ciclo, nao_selecionadas)
+        resumir_ciclo([extracao.telemetry, *ciclo.telemetrias], pedido.nivel)
+
+    Limite: a saída de reserva é feita por regras e não lê o feedback. Se o Auditor reprovar a
+    reserva, as tentativas seguintes devolvem o mesmo texto.
+    """
+
+    def __init__(self, agente: AdapterAgent, pedido: AdaptationRequest) -> None:
+        self.agente = agente
+        self.pedido = pedido
+        self.resultados: list[AdaptationResult] = []
+
+    def __call__(self, feedback: Optional[str], minuta_anterior: Optional[str]) -> str:
+        pedido = self.pedido.model_copy(update={"feedback_auditor": feedback, "minuta_anterior": minuta_anterior})
+        resultado = self.agente.adapt(pedido, tentativa=len(self.resultados) + 1)
+        self.resultados.append(resultado)
+        return resultado.texto_adaptado
+
+    @property
+    def telemetrias(self) -> list[AdaptationTelemetry]:
+        return [r.telemetry for r in self.resultados]
 
 
 def get_adapter_agent(llm_client: Optional[HybridLLMClient] = None) -> AdapterAgent:

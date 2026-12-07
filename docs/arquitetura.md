@@ -2,13 +2,15 @@
 
 ## 1. Visão Geral da Arquitetura
 
-A plataforma **Íris** adota uma arquitetura modular orientada a serviços *stateless*, fundamentada no princípio de *Privacy by Design* e conformidade com a LGPD. O sistema não persiste cadastros ou dados identificáveis de estudantes em banco de dados centralizado (*Zero-Database*), operando em memória durante a sessão de adaptação e delegando a continuidade histórica ao **Perfil Pedagógico Portátil** mantido localmente pelo professor.
+A plataforma **Íris** adota uma arquitetura modular orientada a serviços, fundamentada no princípio de *Privacy by Design* e conformidade com a LGPD. O sistema **não persiste cadastros, nomes, laudos ou perfis identificáveis de estudantes** em banco de dados centralizado (*Zero-Student-Database*), delegando a continuidade por aluno ao **Perfil Pedagógico Portátil** mantido localmente pelo professor. Para reduzir o retrabalho docente sem violar a LGPD, a plataforma oferece autenticação opcional (cadastro local no PostgreSQL ou Google OAuth 2.0) para salvar o **histórico de atividades pedagógicas sanitizadas** do próprio professor em schema isolado (`docente.*`), preservando o Modo Convidado 100% em memória.
 
 ```mermaid
 flowchart TD
     subgraph Cliente["Camada de Interface Docente (Web)"]
+        AuthUI["Login Local / Google OAuth<br/>(ou Modo Convidado em memória)"]
         UI["Interface Web (WCAG 2.1 AA)<br/>Fluxo Guiado de 5 Etapas"]
         Review["Revisão Lado a Lado<br/>(Human-in-the-Loop)"]
+        HistoryUI["Minhas Atividades (/historico)<br/>CRUD, Duplicação e Re-download"]
         Export["Exportador de Materiais<br/>(PDF Neutro / DOCX Editável)"]
     end
 
@@ -31,8 +33,9 @@ flowchart TD
         CircuitBreaker{"Circuit Breaker<br/>(max_retries = 2)"}
     end
 
-    subgraph RAG_KB["Base de Conhecimento Científica"]
-        Chroma[("Vector Store Indexada<br/>(Sem dados de estudantes)")]
+    subgraph RAG_KB["PostgreSQL 16 (Schemas Isolados)"]
+        PgVector[("Schema public: iris_trechos<br/>pgvector RAG (Somente leitura na API)")]
+        PgDocente[("Schema docente: professores, oauth,<br/>atividades_historico (Zero dados de alunos)")]
         KB_Docs["Manuais MEC • DUA / CAST<br/>Artigos Científicos: Funções Executivas TDAH"]
         EDA_Corpus["Análise Exploratória do Corpus (EDA)<br/>(Balanceamento e Metadados)"]
     end
@@ -41,6 +44,8 @@ flowchart TD
         PortProfile[("Perfil Pedagógico Portátil<br/>.json / .pdf Local e Anônimo")]
     end
 
+    AuthUI --> UI
+    AuthUI --> HistoryUI
     UI --> TextDocIn
     UI --> OCR_VLM
     UI --> STT_Audio
@@ -54,10 +59,10 @@ flowchart TD
     Parser --> Core
 
     KB_Docs --> EDA_Corpus
-    EDA_Corpus --> Chroma
+    EDA_Corpus --> PgVector
 
     AgCurriculo --> AgEstrategia
-    AgEstrategia <--> Chroma
+    AgEstrategia <--> PgVector
     AgEstrategia --> AgAdaptador
     AgAdaptador --> AgAuditor
 
@@ -65,6 +70,10 @@ flowchart TD
     CircuitBreaker -- "Reprovação (Tentativas <= 2)" --> AgAdaptador
     CircuitBreaker -- "Aprovação ou Esgotamento de Tentativas" --> Review
 
+    Review -->|"Gate Anti-PII & Anti-Clínico"| PgDocente
+    PgDocente --> HistoryUI
+    HistoryUI -->|"Reabrir na Etapa 5"| Review
+    HistoryUI --> Export
     Review --> Export
     Review -.-> PortProfile
     PortProfile -.-> UI
@@ -258,6 +267,10 @@ Para atender à diretriz do Challenge 2 de justificar decisões técnicas sem an
 | **ADR-07** | Gerenciamento de ambiente e dependências | Pip/Virtualenv vs. Poetry vs. UV | **Decidido por Requisito do Projeto** | O gestor `uv` foi selecionado em cumprimento ao RNF-11, unificando dependências da API e do RAG no `pyproject.toml` com empacotamento editável de `backend/src/iris`. |
 | **ADR-08** | Mapeamento Taxonômico entre Catálogo de Características e Base RAG | Reindexação vetorial por micro-característica vs. Mapeamento determinístico `id_caracteristica` $\rightarrow$ `barreira_rag_associada` via schema modular | **Implementado (`#39` e `#44`)** | O catálogo `rag/catalogs/tdah_caracteristicas_funcionais.json` define 9 características atômicas observáveis em sala (com diretrizes de Nível 1, 2 e 3) mapeadas para as 9 tags `barreiras` indexadas no RAG, permitindo expansão para TEA/Dislexia sem reindexar vetores nem alterar código. |
 | **ADR-09** | Separação Física e Stack da Interface Web Docente (`frontend/` vs. `backend/`) | Templates monolíticos acoplados ao backend vs. Arquitetura desacoplada **Frontend Next.js (`frontend/`) + Backend Python FastAPI (`backend/`)** | **Implementado (`#4` — História 1.1.1)** | O repositório separa fisicamente o backend Python (`backend/src/iris/` e `backend/tests/`) da aplicação web em **Next.js 14 + TypeScript + Tailwind CSS** (`frontend/`), comunicando-se via REST stateless (`POST /api/v1/materials/upload` e `POST /api/v1/materials/text`) com conformidade WCAG 2.1 AA e fidelidade ao protótipo do Figma. |
+| **ADR-10** | Persistência do Histórico de Atividades por Conta Docente | Modo apenas em memória (`RepositorioSessoes`) vs. **Schema PostgreSQL isolado (`docente.*`) com Autenticação Local + Google OAuth 2.0 e Gate Anti-PII** | **Decidido / Em Implementação (Etapa 1)** | Reaproveita o PostgreSQL já existente no `docker-compose.yml` com schema `docente` segregado de `public.iris_trechos`. Mantém **Zero-Database de Estudantes** (ADR-01/RNF-01): nenhum dado de aluno ou código de perfil portátil é salvo; toda atividade passa por `sanitize_pii` e `detectar_conteudo_clinico` antes da gravação, os tokens de sessão no navegador ficam restritos à `sessionStorage` (encerrados ao fechar a aba, protegendo computadores escolares compartilhados) e o Modo Convidado *stateless* é preservado. |
+| **ADR-11** | Roteamento Híbrido de LLMs nos Agentes (Local vs. API Externa sob LGPD Art. 14) | 100% local (Llama 3.1 8B) vs. API externa ligada por padrão com `ANTHROPIC_API_KEY` vs. ***Privacy by Default* (`IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false`) com opt-in institucional e aviso docente** | **Decidido e Implementado (`#106`)** | Medido em 270 pedidos (16/11, juiz modelo sem conferência humana — ver `#108`): Claude Haiku (esforço baixo) obteve **0,97** de adaptações boas contra **0,57** do Llama 3.1 8B local (+0,40, IC 95% [+0,34; +0,47], ~US\$ 0,0007/adaptação); no Auditor, achou 8/13 entregas de resposta contra 0/13 do Llama. Como a chamada leva característica funcional + nível (1–3) de uma criança (LGPD Art. 14), o envio externo fica **desligado por padrão** (`IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=false`, validado tanto no orquestrador quanto em `get_llm_client(agente=...)`), desacoplando `ANTHROPIC_API_KEY` do Juiz RAG (corpus público). Sem opt-in e sem Ollama ativo, o modo automático executa os agentes em `extractive` (sem envio externo); com opt-in ativo e sem Ollama, o modo automático roteia os quatro agentes para a Anthropic. A habilitação por escola exige 5 salvaguardas: (1) minimização e aviso fiel ao comportamento do sanitizador (`sanitize_pii` troca CPF, telefone, e-mail e matrícula em qualquer trecho, mas nome e escola apenas em cabeçalho `Nome:`/`Aluno:`/`Escola:`; no envio externo trafegam enunciado, texto de apoio, travas, disciplina, ano escolar, característica, diretrizes do catálogo, nível e, em retry, minuta anterior + parecer do Auditor; o Auditor envia `nao_selecionadas`, permitindo inferência por complemento; nunca saem `id_anonimo`, Perfil Portátil ou laudo); (2) API comercial sem treinamento; (3) ciência institucional/famílias; (4) aviso transparente ao docente na Etapa 4 com opção local e estado explícito caso a política não possa ser confirmada; (5) logs operacionais Zero-PII (`#37`) com `external_llm_used` e `providers_by_agent`. |
+| **ADR-12** | Orquestração Multiagentes em Produção (Orquestrador Sequencial vs. LangGraph) | **Manter `MultiAgentOrchestrator` sequencial em produção (e LangGraph apenas no protótipo opcional)** vs. Migrar para LangGraph sem checkpointer/`interrupt` vs. Migrar para LangGraph com checkpointer e `interrupt` | **Decidido no MVP (`#116`) — Manter Sequencial** | O protótipo avaliado em 15/11/2026 (`rag/iris-rag/bancada/langgraph/grafo_iris.py` e `PROPOSTA.md`) em 30 questões obteve resultado idêntico ao código sequencial (30/30, sem ganho de qualidade; *overhead* de 0,015 s/questão contra ~39 s dos agentes). A revisão docente (*Human-in-the-Loop*) já está implementada fora do grafo na Etapa 5 (`#22`); pausar entre requisições (`interrupt`) exigiria persistir estado com enunciados/minutas em *checkpointer* ou devolvê-lo ao navegador, atritando com `ADR-01`/`RNF-01`/`RNF-02` e alterando o contrato da API da Etapa 4; e promover `langgraph` a dependência obrigatória adicionaria `langchain-core`/`langsmith` e risco de regressão sem ganho funcional no MVP. Mantém-se o orquestrador sequencial em produção e o protótipo isolado no grupo opcional `grafo` (`arquitetura_langgraph.py`), com reavaliação pós-MVP apenas se houver: (i) múltiplos ramos condicionais além do laço `Adaptador ↔ Auditor` (ex.: roteamento OCR ou atalho no Nível 1); ou (ii) necessidade operacional de retomada após falha de LLM em execuções longas com política *Zero-Retention* formalizada e `LANGSMITH_TRACING=false`. |
+| **ADR-13** | Arquitetura de Deploy em Nuvem (Custo Zero de Infraestrutura) | Hugging Face Docker Spaces (exige plano PRO) vs. VPS paga vs. **Vercel (Frontend Next.js) + Render Free Docker (Backend FastAPI) + Supabase (`sa-east-1`, Postgres 17 + `pgvector`) + Anthropic API (Claude)** | **Decidido e Publicado (`#180`)** | Mantém custo zero de hospedagem sem exigir cartão de crédito no PaaS de aplicação: a Vercel serve o Next.js (`frontend/`) com HTTPS/CDN na branch `main`; o Render Free executa `./backend/Dockerfile` com porta dinâmica `${PORT}`, Tesseract OCR e busca lexical `bm25` (compatível com o teto de 512 MB RAM, evitando OOM de PyTorch/Qwen3 em memória); o Supabase hospeda `public.iris_trechos` (1.881 chunks + `vec_mpnet`/`vec_qwen3`, 50 MB) e `docente.*` com RLS habilitado via Session Pooler IPv4 (porta 5432, `?sslmode=require`); e a Anthropic API (`claude-haiku-5-5`, esforço `low`) executa os agentes sob opt-in explícito (`ADR-11`). Em hosts com $\ge 4$ GB RAM (Docker local, Cloud Run ou Oracle Cloud Always Free), o mesmo `backend/Dockerfile` (`INSTALL_RAG=true`, `INSTALL_TORCH_CPU=true`) ativa a busca densa `qwen3+rerank50` contra o mesmo banco Supabase. |
 
 ---
 
@@ -343,3 +356,33 @@ O dataset contém **30 questões escolares reais** cobrindo Português, Matemát
 * **Separação *Cold Start* vs. Inferência Real:** O `OllamaLLMProvider` captura nativamente `load_duration`, `prompt_eval_duration` e `eval_duration` em milissegundos, permitindo auditar o desempenho real de inferência (RNF-07) sem distorção do carregamento inicial de pesos em GPU/RAM.
 * **Registro Anônimo (Zero-PII):** A execução registra apenas metadados operacionais em `reports/extractor_telemetry.jsonl` (`disciplina`, `faixa_etaria`, `comando_conjugado`, `inference_ms`, `tokens_per_sec`, `trava_recall` Zero-Hint), mantendo conformidade integral com o princípio Zero-Database.
 * **Consultas Dinâmicas:** Disponível via menu interativo (`make extrator`), CLI (`make extrator-analytics`) e endpoint REST `GET /api/v1/eval/extractor-analytics` com filtros por disciplina, faixa etária e tipo de questão.
+
+---
+
+## 8. Persistência Docente Isolada (`schema docente` — ADR-10)
+
+Para que professores autenticados possam manter seu histórico pessoal de atividades sem armazenar nenhum dado de aluno no servidor, a camada `backend/src/iris/storage/` e o módulo `backend/src/iris/auth/` operam em um schema PostgreSQL dedicado (`docente`), separado da base vetorial científica do RAG (`public.iris_trechos`):
+
+* **Tabelas no schema `docente`:**
+  * `docente.professores`: conta docente (`id`, `email`, `email_verificado`, `nome_exibicao`, `senha_hash` Argon2id opcional).
+  * `docente.identidades_oauth`: vínculos externos OAuth 2.0 / OIDC (ex.: `provider = 'google'`, `provider_subject`), exigindo `email_verified = true` para vinculação automática a contas existentes.
+  * `docente.atividades_historico`: atividades pedagógicas sanitizadas (`titulo`, `disciplina`, `ano_escolar`, `nivel_andaime`, `caracteristicas_ids`, `travas_curriculares`, `questoes` em `JSONB`, `metricas`, `status` `rascunho`/`homologada`), isoladas por `professor_id`.
+  * `docente.refresh_tokens`: tokens de renovação armazenados via hash SHA-256 com suporte a rotação e revogação.
+* **Gate Preventivo Anti-PII e Anti-Clínico (`privacy_gate.py`):**
+  * Antes de qualquer `INSERT` ou `UPDATE`, o gate rejeita campos proibidos de estudantes (`codigo_anonimo`, `aluno`, `cpf`, `laudo`, `cid`, etc.) e executa `sanitize_pedagogical_note` + `detectar_conteudo_clinico` em título, metadados e questões.
+* **Autenticação Híbrida sem Cookies (`auth/`):**
+  * Suporta cadastro/login tradicional (Argon2id + JWT HS256 via `Authorization: Bearer`) e Google OAuth 2.0 com PKCE S256 + código único de troca (`/api/v1/auth/oauth/exchange`).
+  * O Modo Convidado permanece 100% *stateless* em memória, e a exclusão de conta (`DELETE /api/v1/auth/me`) remove todos os registros em cascata (`ON DELETE CASCADE`).
+
+---
+
+## 9. Arquitetura de Deploy em Produção (ADR-13)
+
+Para disponibilizar o **Íris** na web preservando o desacoplamento entre interface docente, API de IA e banco de dados, o ambiente de produção segue uma topologia em nuvem controlada exclusivamente pela branch **`main`** (promovida via PR `dev` → `main`):
+
+* **Frontend Web (Vercel — Hobby):** compila `frontend/` (Next.js 14) apontando `NEXT_PUBLIC_API_BASE_URL` para a URL HTTPS do backend no Render. PRs na `dev` recebem URLs de *preview* isoladas sem afetar produção.
+* **Backend API (Render — Free Docker):** constrói `./backend/Dockerfile` (Python 3.12 + `uv`, UID non-root `1000`, porta dinâmica `${PORT}`, Tesseract OCR `por`) com healthcheck em `/api/v1/health`, CORS restrito (`IRIS_FRONTEND_URL`, `IRIS_CORS_ORIGINS`, `IRIS_CORS_ORIGIN_REGEX`) e busca `bm25` ajustada ao limite de 512 MB RAM.
+* **Banco PostgreSQL 17 + `pgvector` (Supabase — `sa-east-1`):** mantém `public.iris_trechos` (1.881 trechos + vetores `mpnet` e `qwen3`, 50 MB) e `docente.*` com **RLS habilitado em todas as tabelas**, acessado pelo backend via **Session Pooler IPv4 (porta 5432, `?sslmode=require`)**.
+* **Camada de LLM (Anthropic Claude):** usa `claude-haiku-5-5` (`effort: low`, fallback `claude-sonnet-5-5`) com opt-in institucional explícito (`IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`).
+
+O roteiro completo de provisionamento, variáveis de ambiente e alternativas de maior memória para RAG denso em nuvem está em [Deploy em Nuvem](deploy_nuvem.md).
