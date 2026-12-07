@@ -130,13 +130,28 @@ async function main() {
     await page.waitForURL("**/etapa-4", { timeout: 15_000 });
     console.log("[2/4] Etapas 2 e 3 (preservação de estado de texto corrido) OK.");
 
-    // Etapa 4: executar multiagentes em modo determinístico sobre texto corrido
+    // Etapa 4: gerar adaptação pedagógica em modo determinístico sobre texto corrido
+    const btnConfigAvancadas = page.getByRole("button", { name: /Configurações avançadas de IA/i });
+    if ((await btnConfigAvancadas.count()) > 0 && (await btnConfigAvancadas.getAttribute("aria-expanded")) !== "true") {
+      await btnConfigAvancadas.click();
+    }
     const providerSelect = page.getByLabel(/Provedor de IA/i);
     if ((await providerSelect.count()) > 0) {
+      await providerSelect.waitFor({ state: "visible", timeout: 10_000 });
       await providerSelect.selectOption("extractive");
     }
-    const btnExecutar = page.getByRole("button", { name: /Executar Sistema Multiagentes/i });
+    const btnExecutar = page.getByRole("button", { name: /Gerar adaptação pedagógica|Executar Sistema Multiagentes/i });
     await btnExecutar.waitFor({ state: "visible", timeout: 10_000 });
+    await page.waitForFunction(
+      () => {
+        const b = Array.from(document.querySelectorAll("button")).find((el) =>
+          /Gerar adaptação pedagógica|Executar Sistema Multiagentes/i.test(el.textContent || "")
+        );
+        return Boolean(b && !b.disabled);
+      },
+      null,
+      { timeout: 10_000 }
+    );
     await btnExecutar.click();
 
     const btnParaEtapa5 = page.getByRole("button", { name: /Avançar para Etapa 5/i });
