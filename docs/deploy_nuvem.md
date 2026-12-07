@@ -9,7 +9,7 @@ Este guia documenta como publicar a plataforma **Íris** com custo zero mantendo
 | **Frontend** | **Vercel (Hobby)** | Next.js 14 (`frontend/`), CDN global e HTTPS automático. |
 | **Backend** | **Hugging Face Spaces (Docker, CPU Basic — 2 vCPU / 16 GB RAM)** | FastAPI + PyTorch CPU (`Qwen3-Embedding-0.6B` + `mminilm`) + `faster-whisper` + Tesseract OCR. |
 | **Banco PostgreSQL + `pgvector`** | **Supabase (Free — 500 MB)** | `public.iris_trechos` (corpus científico público, somente leitura na API) + schema isolado `docente.*` (zero dados de alunos). |
-| **LLM** | **Groq Cloud (Free Tier)** | Inferência dos agentes (`llama-3.3-70b-versatile`) com opt-in explícito (`IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`). |
+| **LLM** | **Anthropic API (Claude)** | Inferência calibrada dos agentes e do RAG (`claude-haiku-5-5`, esforço `low`, com fallback para `claude-sonnet-5-5`) com opt-in explícito (`IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`). *(Alternativa gratuita: Groq Cloud).* |
 
 > **Observações dos planos gratuitos:** o Hugging Face Space gratuito hiberna após ~48 h sem tráfego (cold start de ~30–60 s) e o Supabase Free pausa após 7 dias sem consultas.
 
@@ -36,10 +36,11 @@ Este guia documenta como publicar a plataforma **Íris** com custo zero mantendo
 
 ---
 
-## Passo 2 — Chave de API do LLM (Groq Cloud)
+## Passo 2 — Chave de API do LLM (Anthropic / Claude)
 
-1. Crie uma conta gratuita (sem cartão) em [console.groq.com](https://console.groq.com) e gere uma **API Key** (`GROQ_API_KEY`).
-2. Por padrão de privacidade (ADR-11 / #106), os agentes não enviam prompts a provedores externos sem opt-in explícito: em nuvem gratuita, defina `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true` junto com `IRIS_LLM_PROVIDER=groq`.
+1. Utilize a chave da API da Anthropic (`ANTHROPIC_API_KEY`) já adotada pela equipe (padrão calibrado nos benchmarks do Íris: `claude-haiku-5-5` com esforço `low`, liberando `k=20` trechos no RAG e regras de esclarecimento/recusa; ou `claude-sonnet-5-5` se desejar).
+2. Por padrão de privacidade (ADR-11 / #106), os agentes não enviam prompts a provedores externos sem opt-in explícito: em nuvem, defina `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true` junto com `IRIS_LLM_PROVIDER=anthropic` e `RAG_LLM=anthropic`.
+3. *(Opcional)* Se algum ambiente precisar rodar sem créditos da Anthropic, basta trocar para `IRIS_LLM_PROVIDER=groq`, `RAG_LLM=groq` e informar `GROQ_API_KEY`.
 
 ---
 
@@ -51,16 +52,18 @@ Este guia documenta como publicar a plataforma **Íris** com custo zero mantendo
    - **Visibilidade:** `Public` (necessário para o navegador consumir a API sem token HF)
 2. Em **Settings → Variables and secrets** do Space, configure:
    - **Secrets:**
-     - `GROQ_API_KEY`
+     - `ANTHROPIC_API_KEY`
      - `RAG_PG_DSN` (URI Session Pooler IPv4 do Supabase)
      - `IRIS_APP_PG_DSN` (mesma URI Session Pooler IPv4 do Supabase)
      - `IRIS_JWT_SECRET` (segredo aleatório com >= 32 caracteres)
    - **Variables:**
      - `IRIS_ENV=production`
-     - `IRIS_LLM_PROVIDER=groq`
-     - `RAG_LLM=groq`
-     - `IRIS_LLM_MODEL=llama-3.3-70b-versatile`
-     - `RAG_LLM_MODELO=llama-3.3-70b-versatile`
+     - `IRIS_LLM_PROVIDER=anthropic`
+     - `RAG_LLM=anthropic`
+     - `IRIS_LLM_MODEL=claude-haiku-5-5`
+     - `RAG_LLM_MODELO=claude-haiku-5-5`
+     - `IRIS_ANTHROPIC_ESFORCO=low`
+     - `RAG_ANTHROPIC_ESFORCO=low`
      - `IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`
      - `RAG_BANCO=pgvector`
      - `RAG_METODO=qwen3+rerank50`
@@ -78,7 +81,7 @@ Este guia documenta como publicar a plataforma **Íris** com custo zero mantendo
    ```text
    https://<seu-usuario>-<seu-space>.hf.space/api/v1/health
    ```
-   Confirme `"status": "ok"`, `"vector_db_online": true`, `"vector_deps_ready": true`, `"llm_provider": "groq"` e `"external_adaptation_allowed": true`.
+   Confirme `"status": "ok"`, `"vector_db_online": true`, `"vector_deps_ready": true`, `"llm_provider": "anthropic"` e `"external_adaptation_allowed": true`.
 
 ---
 
@@ -96,6 +99,6 @@ Este guia documenta como publicar a plataforma **Íris** com custo zero mantendo
 
 - [ ] `GET /api/v1/health` retorna `vector_db_online: true` e `available_search_methods` inclui `qwen3+rerank50`.
 - [ ] Frontend abre na Vercel sem erros de CORS no console do navegador.
-- [ ] Upload/texto na Etapa 1 sanitiza PII corretamente e adapta questões via Groq na Etapa 4.
+- [ ] Upload/texto na Etapa 1 sanitiza PII corretamente e adapta questões via Anthropic (Claude) na Etapa 4.
 - [ ] Observação por voz na Etapa 2 transcreve localmente no backend (`faster-whisper`).
 - [ ] Cadastro/login docente opcional grava apenas em `docente.*` (sem dados de estudantes).
