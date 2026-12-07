@@ -70,7 +70,7 @@ Caso deseje publicar com **RAG denso completo (`qwen3+rerank50`)** em nuvem, o m
      * **Language:** `Python 3`
      * **Build Command:**
        ```bash
-       pip install uv && uv sync --frozen --no-group docs --no-group dev --no-group voz
+       pip install uv && uv sync --frozen --no-group docs --no-group dev --no-group voz && PYTHONPATH=backend/src:rag/iris-rag/pacote .venv/bin/python -c "from iris.rag.bridge import garantir_chunks_locais; garantir_chunks_locais(verbose=False)"
        ```
      * **Start Command:**
        ```bash
