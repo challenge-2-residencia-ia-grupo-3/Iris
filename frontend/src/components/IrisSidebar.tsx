@@ -1,4 +1,4 @@
-"use client";
+  "use client";
 
 import React from "react";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import {
   Lock,
   LogIn,
   LogOut,
+  Presentation,
   ShieldAlert,
   Sliders,
   Sparkles,
@@ -30,8 +31,8 @@ export interface IrisSidebarStep2Config {
 
 interface IrisSidebarProps {
   currentStep: IrisMacroStep | 0;
-  /** Destaca a rota de histórico fora das etapas 1..5. */
-  currentPage?: "steps" | "historico";
+  /** Destaca rotas fora das etapas 1..5 (histórico ou apresentação). */
+  currentPage?: "steps" | "historico" | "sobre";
   /** Callback opcional para voltar à tela inicial (/). Se omitido, navega via Next.js Link ("/"). */
   onNavigateHome?: () => void;
   /** Callback opcional ao clicar em uma etapa disponível (1..5). Se omitido, usa router.push(href). */
@@ -268,6 +269,24 @@ export function IrisSidebar({
               <span>Entrar / Criar conta</span>
             </Link>
           )}
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-[#335C67]/15 dark:border-white/10 space-y-1.5">
+          <p className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
+            Projeto
+          </p>
+          <Link
+            href="/sobre"
+            aria-current={currentPage === "sobre" ? "page" : undefined}
+            className={`min-h-[44px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs transition-colors ${
+              currentPage === "sobre"
+                ? "font-extrabold bg-[#C9411F] text-white shadow-sm"
+                : "font-semibold text-[#0D0221]/85 dark:text-white/85 hover:bg-[#335C67]/10"
+            }`}
+          >
+            <Presentation className="w-4 h-4 flex-shrink-0 text-[#335C67] dark:text-[#9fd0de]" aria-hidden="true" />
+            <span>Sobre o Íris</span>
+          </Link>
         </div>
       </div>
 
