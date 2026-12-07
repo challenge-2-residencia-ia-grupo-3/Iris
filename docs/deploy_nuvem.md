@@ -1,6 +1,6 @@
 # Deploy em Nuvem (Arquitetura de Produção)
 
-Este guia documenta a arquitetura oficial de publicação em nuvem da plataforma **Íris** com infraestrutura gratuita (**Vercel + Render Free Docker + Supabase + Anthropic Claude**), mantendo conformidade estrita com *Privacy by Design* / Zero-Database de estudantes (`RNF-01`, `ADR-01`, `ADR-10` e `ADR-11`).
+Este guia documenta a arquitetura oficial de publicação em nuvem da plataforma **Íris** com infraestrutura gratuita (**Vercel + Render Free (Python 3 + `uv`) + Supabase + Anthropic Claude**), mantendo conformidade estrita com *Privacy by Design* / Zero-Database de estudantes (`RNF-01`, `ADR-01`, `ADR-10` e `ADR-11`).
 
 ---
 
@@ -9,7 +9,7 @@ Este guia documenta a arquitetura oficial de publicação em nuvem da plataforma
 ```mermaid
 flowchart LR
     Docente["Navegador Docente<br/>(WCAG 2.1 AA)"] --> Vercel["Frontend Next.js 14<br/>Vercel (Hobby)<br/>Branch: main"]
-    Vercel -->|"HTTPS REST /api/v1/*<br/>(CORS restrito)"| Render["Backend FastAPI + OCR<br/>Render Free (Docker, 512 MB)<br/>Branch: main"]
+    Vercel -->|"HTTPS REST /api/v1/*<br/>(CORS restrito)"| Render["Backend FastAPI<br/>Render Free (Python 3 + uv, 512 MB)<br/>Branch: main"]
     Render -->|"Anthropic Messages API<br/>(opt-in ADR-11)"| Claude["Anthropic Claude<br/>claude-haiku-5-5 (effort: low)"]
     Render -->|"Session Pooler IPv4 :5432<br/>?sslmode=require"| Supabase[("Supabase PostgreSQL 17 + pgvector<br/>sa-east-1 (São Paulo)<br/>public.iris_trechos + docente.*")]
     Render -.->|"Busca lexical em memória<br/>(512 MB RAM)"| BM25["Índice BM25<br/>(1.881 chunks)"]
@@ -18,7 +18,7 @@ flowchart LR
 | Camada | Serviço | Plano | Papel no Íris |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | **Vercel** (`Root Directory: frontend`) | Hobby (Grátis) | Next.js 14, CDN global, HTTPS automático, produção na branch `main` e previews automáticos em PRs. |
-| **Backend** | **Render** (`Dockerfile Path: ./backend/Dockerfile`) | Free (512 MB RAM, sem cartão) | FastAPI + Uvicorn na porta dinâmica `${PORT}`, Tesseract OCR (`por`), `faster-whisper` (`tiny`), produção na branch `main`. |
+| **Backend** | **Render** (Python 3 + `uv`, ou Docker `./backend/Dockerfile`) | Free (512 MB RAM, sem cartão) | FastAPI + Uvicorn na porta dinâmica `$PORT`, produção na branch `main`. No modo Python 3 + `uv` (atual) sobe mais rápido sem `tesseract-ocr`/`faster-whisper`; no modo Docker inclui OCR e voz (`tiny`). |
 | **Banco PostgreSQL + `pgvector`** | **Supabase** (`sa-east-1` — São Paulo) | Free (500 MB) | `public.iris_trechos` (1.881 chunks + `vec_mpnet` + `vec_qwen3` = ~50 MB) e schema isolado `docente.*` (auth/histórico sanitizado, zero dados de alunos), com **RLS ativado em todas as tabelas**. |
 | **LLM** | **Anthropic API (Claude)** | API da equipe | Inferência calibrada dos 4 agentes e gerador RAG (`claude-haiku-5-5`, esforço `low`, fallback `claude-sonnet-5-5`) com opt-in explícito (`IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true`). *(Alternativa gratuita: Groq Cloud).* |
 | **Documentação** | **GitHub Pages** (`MkDocs Material`) | Grátis | Publicação automática via `.github/workflows/deploy-docs.yml`. |
@@ -60,16 +60,27 @@ Caso deseje publicar com **RAG denso completo (`qwen3+rerank50`)** em nuvem, o m
 
 ---
 
-## 3. Passo 2 — Backend no Render (Free Docker, sem cartão)
+## 3. Passo 2 — Backend no Render (Free, sem cartão)
 
 1. Acesse [dashboard.render.com](https://dashboard.render.com) → **New + → Web Service** e conecte o repositório `challenge-2-residencia-ia-grupo-3/Iris`.
-2. Configure exatamente:
-   * **Branch:** `main`
-   * **Root Directory:** *(em branco — o Dockerfile lê `pyproject.toml`, `backend/` e `rag/` da raiz)*
-   * **Language:** `Docker`
-   * **Dockerfile Path:** `./backend/Dockerfile`
-   * **Health Check Path (Advanced):** `/api/v1/health`
-   * **Instance Type:** `Free` (`512 MB RAM`, `0.1 CPU`)
+2. Configure conforme o runtime escolhido:
+   * **Modo atual — Python 3 + `uv` (build mais rápido, sem Poetry):**
+     * **Branch:** `main`
+     * **Root Directory:** *(em branco)*
+     * **Language:** `Python 3`
+     * **Build Command:**
+       ```bash
+       pip install uv && uv sync --frozen --no-group docs --no-group dev --no-group voz && PYTHONPATH=backend/src:rag/iris-rag/pacote .venv/bin/python -c "from iris.rag.bridge import garantir_chunks_locais; garantir_chunks_locais(verbose=False)"
+       ```
+     * **Start Command:**
+       ```bash
+       PYTHONPATH=backend/src:rag/iris-rag/pacote .venv/bin/uvicorn iris.main:app --app-dir backend/src --host 0.0.0.0 --port $PORT
+       ```
+     * **Health Check Path (Advanced):** `/api/v1/health`
+     * **Instance Type:** `Free` (`512 MB RAM`, `0.1 CPU`)
+     * *(Observação: sem Poetry — o comando padrão do Render falha ao tentar ler `pyproject.toml` com Poetry. Neste modo nativo não há binário `tesseract-ocr` nem `faster-whisper`.)*
+   * **Alternativa — Docker (inclui Tesseract OCR `por` e `faster-whisper`):**
+     * Criar o serviço já com **Language:** `Docker`, **Root Directory** em branco e **Dockerfile Path:** `./backend/Dockerfile`.
 3. Cadastre as variáveis de ambiente no Render:
    ```env
    IRIS_ENV=production

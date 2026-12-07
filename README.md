@@ -131,7 +131,7 @@ Variáveis recomendadas para deploy em domínio próprio (veja [.env.example](.e
 
 ### Deploy em Nuvem (Produção — Branch `main`)
 
-A topologia oficial em nuvem utiliza **Vercel** (Frontend Next.js 14 em `frontend/`) + **Render Free Docker** (Backend FastAPI via `./backend/Dockerfile`) + **Supabase** (`sa-east-1`, PostgreSQL 17 + `pgvector` para `public.iris_trechos` e `docente.*`, com RLS) + **Anthropic API (Claude `claude-haiku-5-5`)**, com deploy contínuo automático a partir da branch `main` (via PR `dev` → `main`). Consulte o passo a passo completo em [docs/deploy_nuvem.md](docs/deploy_nuvem.md) e o guia operacional para agentes em [AGENTS.md](AGENTS.md).
+A topologia oficial em nuvem utiliza **Vercel** (Frontend Next.js 14 em `frontend/`) + **Render Free** (Backend FastAPI via Python 3 + `uv`, ou Docker `./backend/Dockerfile`) + **Supabase** (`sa-east-1`, PostgreSQL 17 + `pgvector` para `public.iris_trechos` e `docente.*`, com RLS) + **Anthropic API (Claude `claude-haiku-5-5`)**, com deploy contínuo automático a partir da branch `main` (via PR `dev` → `main`). Consulte o passo a passo completo em [docs/deploy_nuvem.md](docs/deploy_nuvem.md) e o guia operacional para agentes em [AGENTS.md](AGENTS.md).
 
 ### Execução Manual Individual (Backend FastAPI, Frontend Next.js e MkDocs)
 

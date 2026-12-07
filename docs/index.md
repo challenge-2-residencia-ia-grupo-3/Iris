@@ -63,6 +63,11 @@ graph LR
 
 <div class="iris-grid">
   <div class="iris-card">
+    <h4><a href="aplicacao_e2e/">Aplicação Funcional End-to-End</a></h4>
+    <p>Documentação técnica consolidada, arquitetura de alto nível, stack tecnológica, deploy em nuvem, evidências da demonstração e vídeo HD da entrega.</p>
+  </div>
+
+  <div class="iris-card">
     <h4><a href="definicao_projeto_entrega/">Documento de Entrega (PDF)</a></h4>
     <p>Versão alinhada e consolidada da Definição do Projeto para entrega da Semana 1 (Cenário, EQ, GQs com Diagnóstico, Stakeholders, Personas, Requisitos e Riscos).</p>
   </div>
