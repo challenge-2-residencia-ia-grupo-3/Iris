@@ -17,6 +17,7 @@ import {
   Sun,
   Trash2,
 } from "lucide-react";
+import { AccessibilityTriggerButton } from "@/components/AccessibilityTriggerButton";
 import { IrisLogoBanner } from "@/components/IrisLogoBanner";
 import { IrisSidebar } from "@/components/IrisSidebar";
 import { useAuth } from "@/contexts/AuthContext";
@@ -153,7 +154,8 @@ export default function HistoricoPage() {
               Minhas Atividades • Histórico Docente
             </p>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <AccessibilityTriggerButton variant="header" />
             <button
               type="button"
               onClick={toggleHighContrast}

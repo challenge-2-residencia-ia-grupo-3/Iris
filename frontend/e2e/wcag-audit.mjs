@@ -413,7 +413,7 @@ async function verifyThemeClasses(page, theme) {
       const cls = document.documentElement.classList;
       if (expectedTheme === "claro") return !cls.contains("dark") && !cls.contains("high-contrast");
       if (expectedTheme === "escuro") return cls.contains("dark") && !cls.contains("high-contrast");
-      return cls.contains("dark") && cls.contains("high-contrast");
+      return cls.contains("high-contrast");
     },
     theme,
     { timeout: 20_000 }

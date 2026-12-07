@@ -44,7 +44,16 @@ async function runAxeNoViolations(container: HTMLElement) {
 beforeEach(() => {
   window.sessionStorage.clear();
   window.localStorage.clear();
-  document.documentElement.classList.remove("dark", "high-contrast");
+  document.documentElement.classList.remove(
+    "dark",
+    "high-contrast",
+    "a11y-dyslexia",
+    "a11y-enhanced-cues",
+    "a11y-reduce-motion"
+  );
+  delete document.documentElement.dataset.colorVision;
+  delete document.documentElement.dataset.readingWidth;
+  document.documentElement.removeAttribute("style");
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
 });
 
@@ -52,7 +61,16 @@ afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
   window.localStorage.clear();
-  document.documentElement.classList.remove("dark", "high-contrast");
+  document.documentElement.classList.remove(
+    "dark",
+    "high-contrast",
+    "a11y-dyslexia",
+    "a11y-enhanced-cues",
+    "a11y-reduce-motion"
+  );
+  delete document.documentElement.dataset.colorVision;
+  delete document.documentElement.dataset.readingWidth;
+  document.documentElement.removeAttribute("style");
   vi.unstubAllGlobals();
   pushMock.mockReset();
 });
@@ -98,9 +116,14 @@ describe("Auditoria WCAG 2.1 AA nas Etapas 1, 2, 4 e /historico (Issue #149 / RN
       expect(cb.querySelector("button, a, input, select, textarea")).toBeNull();
     }
 
-    // Garante alternância funcional do modo Alto Contraste e Modo Escuro via cabeçalho
+    // Garante alternância independente do modo Alto Contraste (claro+HC e escuro+HC)
     const btnAltoContraste = screen.getByRole("button", { name: /Alternar modo de alto contraste/i });
     fireEvent.click(btnAltoContraste);
+    expect(document.documentElement.classList.contains("high-contrast")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+
+    const btnModoEscuro = screen.getByRole("button", { name: /Ativar modo escuro/i });
+    fireEvent.click(btnModoEscuro);
     expect(document.documentElement.classList.contains("high-contrast")).toBe(true);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });

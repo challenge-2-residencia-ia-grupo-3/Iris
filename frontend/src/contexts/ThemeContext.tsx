@@ -1,9 +1,8 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-
-const THEME_STORAGE_KEY = "iris.theme.dark_mode";
-const HIGH_CONTRAST_STORAGE_KEY = "iris.theme.high_contrast";
+import React, { createContext, useCallback, useContext, useMemo } from "react";
+import { AccessibilityProvider, useAccessibility } from "@/contexts/AccessibilityContext";
+import { AccessibilityCenter } from "@/components/AccessibilityCenter";
 
 interface ThemeContextValue {
   darkMode: boolean;
@@ -16,93 +15,67 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-/**
- * Provider global de tema (Modo Claro / Escuro e Alto Contraste WCAG 2.1 AA) compartilhado via `app/layout.tsx`
- * entre todas as rotas (`/`, `/etapa-1`, `/etapa-2`, ...).
- * Persiste apenas a preferência visual na `sessionStorage` do navegador (Zero-Database).
- */
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [darkMode, setDarkModeState] = useState<boolean>(false);
-  const [highContrast, setHighContrastState] = useState<boolean>(false);
-  const [hydrated, setHydrated] = useState<boolean>(false);
+function ThemeBridge({ children }: { children: React.ReactNode }) {
+  const {
+    preferences,
+    effectiveDarkMode,
+    updatePreference,
+  } = useAccessibility();
 
-  useEffect(() => {
-    try {
-      const savedDark = window.sessionStorage.getItem(THEME_STORAGE_KEY);
-      if (savedDark === "true") {
-        setDarkModeState(true);
-      }
-      const savedHc = window.sessionStorage.getItem(HIGH_CONTRAST_STORAGE_KEY);
-      if (savedHc === "true") {
-        setHighContrastState(true);
-      }
-    } catch {
-      // Ignora caso sessionStorage esteja indisponível no navegador
-    }
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode || highContrast) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-
-    if (!hydrated) return;
-    try {
-      window.sessionStorage.setItem(THEME_STORAGE_KEY, darkMode ? "true" : "false");
-    } catch {
-      // Ignora caso sessionStorage esteja indisponível no navegador
-    }
-  }, [darkMode, highContrast, hydrated]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (highContrast) {
-      root.classList.add("high-contrast");
-    } else {
-      root.classList.remove("high-contrast");
-    }
-
-    if (!hydrated) return;
-    try {
-      window.sessionStorage.setItem(HIGH_CONTRAST_STORAGE_KEY, highContrast ? "true" : "false");
-    } catch {
-      // Ignora caso sessionStorage esteja indisponível no navegador
-    }
-  }, [highContrast, hydrated]);
-
-  const setDarkMode = useCallback((value: boolean) => {
-    setDarkModeState(value);
-  }, []);
+  const setDarkMode = useCallback(
+    (value: boolean) => {
+      updatePreference("theme", value ? "dark" : "light", value ? "Tema escuro ativado." : "Tema claro ativado.");
+    },
+    [updatePreference]
+  );
 
   const toggleDarkMode = useCallback(() => {
-    setDarkModeState((prev) => !prev);
-  }, []);
+    const next = !effectiveDarkMode;
+    updatePreference("theme", next ? "dark" : "light", next ? "Tema escuro ativado." : "Tema claro ativado.");
+  }, [effectiveDarkMode, updatePreference]);
 
-  const setHighContrast = useCallback((value: boolean) => {
-    setHighContrastState(value);
-  }, []);
+  const setHighContrast = useCallback(
+    (value: boolean) => {
+      updatePreference("highContrast", value, value ? "Alto contraste ativado." : "Alto contraste desativado.");
+    },
+    [updatePreference]
+  );
 
   const toggleHighContrast = useCallback(() => {
-    setHighContrastState((prev) => !prev);
-  }, []);
+    const next = !preferences.highContrast;
+    updatePreference("highContrast", next, next ? "Alto contraste ativado." : "Alto contraste desativado.");
+  }, [preferences.highContrast, updatePreference]);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      darkMode: effectiveDarkMode,
+      setDarkMode,
+      toggleDarkMode,
+      highContrast: preferences.highContrast,
+      setHighContrast,
+      toggleHighContrast,
+    }),
+    [effectiveDarkMode, setDarkMode, toggleDarkMode, preferences.highContrast, setHighContrast, toggleHighContrast]
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        darkMode,
-        setDarkMode,
-        toggleDarkMode,
-        highContrast,
-        setHighContrast,
-        toggleHighContrast,
-      }}
-    >
+    <ThemeContext.Provider value={value}>
       {children}
+      <AccessibilityCenter />
     </ThemeContext.Provider>
+  );
+}
+
+/**
+ * Provider global de tema e acessibilidade compartilhado via `app/layout.tsx`
+ * entre todas as rotas (`/`, `/etapa-1`, `/etapa-2`, ...).
+ * Compõe `<AccessibilityProvider>` e monta a `<AccessibilityCenter />` transversalmente.
+ */
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <AccessibilityProvider>
+      <ThemeBridge>{children}</ThemeBridge>
+    </AccessibilityProvider>
   );
 }
 

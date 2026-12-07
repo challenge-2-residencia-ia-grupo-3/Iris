@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
 import { IrisIntro } from "./IrisIntro";
 
 export interface IrisIntroOverlayProps {
@@ -16,6 +17,7 @@ export interface IrisIntroOverlayProps {
  * assim que a timeline GSAP é concluída.
  */
 export function IrisIntroOverlay({ onExitStart, onFinished }: IrisIntroOverlayProps) {
+  const { preferences, effectiveReducedMotion } = useAccessibility();
   const [isExiting, setIsExiting] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const exitStartedRef = useRef(false);
@@ -51,15 +53,20 @@ export function IrisIntroOverlay({ onExitStart, onFinished }: IrisIntroOverlayPr
     timersRef.current.push(tHold);
   }, []);
 
-  // Detecta prefers-reduced-motion para oferecer transição simplificada e respeitosa
+  // Detecta prefers-reduced-motion e preferência manual de movimento reduzido
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
+    const systemReduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const shouldReduce =
+      effectiveReducedMotion ||
+      (preferences.reducedMotion === "system" && systemReduced);
+    if (shouldReduce) {
       setPrefersReduced(true);
       triggerSmoothExit(650, 350);
     }
-  }, [triggerSmoothExit]);
+  }, [effectiveReducedMotion, preferences.reducedMotion, triggerSmoothExit]);
 
   // Disparado exatamente pelo onComplete real da timeline GSAP (t = 5.2s)
   const handleIntroComplete = useCallback(() => {
@@ -79,7 +86,13 @@ export function IrisIntroOverlay({ onExitStart, onFinished }: IrisIntroOverlayPr
       className="fixed inset-0 z-50 bg-[#0D0221]"
     >
       <IrisIntro
-        reducedMotion={prefersReduced ? true : undefined}
+        reducedMotion={
+          preferences.reducedMotion === "normal"
+            ? false
+            : prefersReduced || effectiveReducedMotion
+            ? true
+            : undefined
+        }
         onComplete={handleIntroComplete}
       />
     </div>

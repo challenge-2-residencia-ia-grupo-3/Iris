@@ -98,7 +98,7 @@ export function JustificativaCard({
         role="region"
         aria-label={`Justificativa pedagógica ${isBloco ? "do bloco" : "da questão"} ${numero}`}
         hidden={!aberto}
-        className="space-y-3 border-t border-slate-300 px-3 py-3 text-sm text-slate-900 dark:border-slate-600 dark:text-slate-100"
+        className="iris-reading-surface space-y-3 border-t border-slate-300 px-3 py-3 text-sm text-slate-900 dark:border-slate-600 dark:text-slate-100"
       >
         {!cartao.caracteristicaEncontrada && (
           <p role="note" className={`rounded-md px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>

@@ -18,6 +18,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { AccessibilityTriggerButton } from "./AccessibilityTriggerButton";
 
 export type Step2SubStep = "a" | "b" | "c";
 export type IrisMacroStep = 1 | 2 | 3 | 4 | 5;
@@ -271,8 +272,10 @@ export function IrisSidebar({
         </div>
       </div>
 
-      {/* Cartão Zero-Database de Alunos */}
-      <div className="rounded-xl p-3 bg-[#F5EDF0]/80 dark:bg-black/25 border border-[#335C67]/15 dark:border-white/10 text-[11px] text-[#0D0221]/75 dark:text-white/75 space-y-1">
+      {/* Cartão Zero-Database de Alunos e entrada da Central de Acessibilidade */}
+      <div className="space-y-3">
+        <AccessibilityTriggerButton variant="sidebar" />
+        <div className="rounded-xl p-3 bg-[#F5EDF0]/80 dark:bg-black/25 border border-[#335C67]/15 dark:border-white/10 text-[11px] text-[#0D0221]/75 dark:text-white/75 space-y-1">
         <p className="font-bold text-[#335C67] dark:text-[#9fd0de] flex items-center gap-1.5">
           <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
           Zero-Database de Alunos
@@ -280,6 +283,7 @@ export function IrisSidebar({
         <p className="leading-snug">
           Nenhum dado de estudante é salvo em servidor. Seu histórico guarda apenas atividades sanitizadas.
         </p>
+        </div>
       </div>
     </aside>
   );

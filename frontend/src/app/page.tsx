@@ -18,6 +18,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { AccessibilityTriggerButton } from "@/components/AccessibilityTriggerButton";
 import { IrisEyeMark } from "@/components/IrisEyeMark";
 import { IrisIntroOverlay } from "@/components/iris-intro/IrisIntroOverlay";
 import { useAuth } from "@/contexts/AuthContext";
@@ -305,12 +306,14 @@ export default function HomePage() {
           id="conteudo-principal"
           className="relative flex flex-col justify-between p-6 sm:p-8 lg:px-14 lg:py-7 bg-[#FDF6F6] dark:bg-transparent min-h-[540px] lg:min-h-screen transition-colors duration-200"
         >
-          {/* Canto superior direito: Botões acessíveis de Alto Contraste e alternância de tema */}
+          {/* Canto superior direito: Central de Acessibilidade, Alto Contraste e alternância de tema */}
           <div
-            className={`relative z-10 w-full flex items-center justify-end gap-2 transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
+            className={`relative z-10 w-full flex flex-wrap items-center justify-end gap-2 transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
               loginRevealed ? "opacity-100" : "opacity-0"
             }`}
           >
+            <AccessibilityTriggerButton variant="login" />
+
             <button
               type="button"
               onClick={toggleHighContrast}
