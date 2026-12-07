@@ -523,7 +523,7 @@ export function Step4AgentAdaptation({
                   type="button"
                   disabled={isRunning || materialText.trim().length < 15}
                   onClick={() => (result ? handleAdvanceToStep5() : handleRunPipeline(true))}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#ad3618] disabled:bg-[#E2E8F0] disabled:text-[#475569] dark:disabled:bg-[#2A1C47] dark:disabled:text-[#CBD5E1] disabled:shadow-none disabled:cursor-not-allowed shadow-md transition-colors"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#ad3618] disabled:bg-[#52525B] disabled:text-white dark:disabled:bg-[#3F3F46] dark:disabled:text-white disabled:shadow-none disabled:cursor-not-allowed shadow-md transition-colors"
                 >
                   {isRunning ? (
                     <>
