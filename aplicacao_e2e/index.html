@@ -1,0 +1,2475 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação oficial do Projeto Íris (Challenge 2 - Residência em IA: UnB / Lab Livre / Eldorado / Softex / MCTI)">
+      
+      
+        <meta name="author" content="Grupo 3 - Residência em IA">
+      
+      
+        <link rel="canonical" href="https://challenge-2-residencia-ia-grupo-3.github.io/Iris/aplicacao_e2e/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../definicao_projeto_entrega/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Aplicação End-to-End - Íris — Plataforma Inteligente de Adaptação Pedagógica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Plus Jakarta Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#aplicacao-funcional-end-to-end-plataforma-iris" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-header__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../assets/logo.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Íris — Plataforma Inteligente de Adaptação Pedagógica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Aplicação End-to-End
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Compartilhar" aria-label="Compartilhar" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Aplicação End-to-End
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../definicao_projeto_entrega/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Entrega Semanal
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../visao_produto/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Visão do Produto
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../requisitos_funcionais/" class="md-tabs__link">
+          
+  
+  
+  Requisitos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../metricas_finais/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas Finais (Semana 7)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../arquitetura/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../deploy_nuvem/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Deploy em Nuvem (Produção)
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../sistema_multiagentes/" class="md-tabs__link">
+          
+  
+  
+  Agentes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../perfil_pedagogico/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Perfil Pedagógico
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../exportacao_material/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Exportação do Material
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../revisao_docente/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Revisão e Homologação
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../etapa5_revisao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Etapa 5 — Revisão Lado a Lado
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../audio_observacao/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Observação por Voz
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../rag/relatorio/" class="md-tabs__link">
+          
+  
+  
+  Base de Conhecimento e RAG
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cbl/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Metodologia CBL
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../skills/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Catálogo de Skills
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../roteiro_testes/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roteiro de Testes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Íris — Plataforma Inteligente de Adaptação Pedagógica" class="md-nav__button md-logo" aria-label="Íris — Plataforma Inteligente de Adaptação Pedagógica" data-md-component="logo">
+      
+  <img src="../assets/logo.jpg" alt="logo">
+
+    </a>
+    Íris — Plataforma Inteligente de Adaptação Pedagógica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aplicação End-to-End
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aplicação End-to-End
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-visao-geral-e-componentes-obrigatorios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Visão Geral e Componentes Obrigatórios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-arquitetura-de-alto-nivel-da-solucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Arquitetura de Alto Nível da Solução
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Arquitetura de Alto Nível da Solução">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#principios-arquiteturais-consolidados-adr-01-a-adr-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Princípios Arquiteturais Consolidados (ADR-01 a ADR-13)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-stack-tecnologica-utilizada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Stack Tecnológica Utilizada
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-logs-de-monitoramento-e-tratamento-de-erros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Logs de Monitoramento e Tratamento de Erros
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Logs de Monitoramento e Tratamento de Erros">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-logs-estruturados-zero-pii-e-healthcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. Logs Estruturados Zero-PII e Healthcheck
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-camadas-de-tratamento-de-erros-e-resiliencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. Camadas de Tratamento de Erros e Resiliência
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-instrucoes-de-execucao-e-implantacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Instruções de Execução e Implantação
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Instruções de Execução e Implantação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-execucao-local-completa-via-docker-compose-recomendado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1. Execução Local Completa via Docker Compose (Recomendado)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-execucao-local-de-desenvolvimento-uv-npm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2. Execução Local de Desenvolvimento (uv + npm)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-verificacao-automatizada-e-qualidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3. Verificação Automatizada e Qualidade
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-implantacao-em-nuvem-producao-continua" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4. Implantação em Nuvem (Produção Contínua)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-demonstracao-ponta-a-ponta-e-integracao-das-entregas-anteriores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Demonstração Ponta a Ponta e Integração das Entregas Anteriores
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Demonstração Ponta a Ponta e Integração das Entregas Anteriores">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-video-demonstrativo-completo-producao-ao-vivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1. Vídeo Demonstrativo Completo (Produção ao Vivo)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-evidencias-visuais-da-jornada-do-usuario-producao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2. Evidências Visuais da Jornada do Usuário (Produção)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-evidencia-de-integracao-das-entregas-anteriores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3. Evidência de Integração das Entregas Anteriores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-resumo-das-metricas-objetivas-e-limitacoes-rnf-04-a-rnf-08" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4. Resumo das Métricas Objetivas e Limitações (RNF-04 a RNF-08)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../definicao_projeto_entrega/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entrega Semanal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../visao_produto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão do Produto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requisitos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos_nao_funcionais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos Não Funcionais
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backlog_rastreabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog & Rastreabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metricas_finais/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas Finais (Semana 7)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_nuvem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy em Nuvem (Produção)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agentes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sistema_multiagentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sistema Multiagentes (Semana 4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auditoria_agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como Auditamos os Agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agente_auditor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agente Auditor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../perfil_pedagogico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perfil Pedagógico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exportacao_material/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exportação do Material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../revisao_docente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Revisão e Homologação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../etapa5_revisao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Etapa 5 — Revisão Lado a Lado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../audio_observacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observação por Voz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de Conhecimento e RAG
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Base de Conhecimento e RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relatório Técnico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/avaliacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avaliação do RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/forma_de_julgar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forma de julgar (juiz)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/concordancia_juiz_pessoa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concordância juiz × pessoas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/semana3/relatorio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM x RAG (Semana 3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag/painel_qualidade_comparativo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel de qualidade (comparativo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cbl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metodologia CBL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo de Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roteiro_testes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roteiro de Testes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-visao-geral-e-componentes-obrigatorios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Visão Geral e Componentes Obrigatórios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-arquitetura-de-alto-nivel-da-solucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Arquitetura de Alto Nível da Solução
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Arquitetura de Alto Nível da Solução">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#principios-arquiteturais-consolidados-adr-01-a-adr-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Princípios Arquiteturais Consolidados (ADR-01 a ADR-13)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-stack-tecnologica-utilizada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Stack Tecnológica Utilizada
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-logs-de-monitoramento-e-tratamento-de-erros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Logs de Monitoramento e Tratamento de Erros
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Logs de Monitoramento e Tratamento de Erros">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-logs-estruturados-zero-pii-e-healthcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. Logs Estruturados Zero-PII e Healthcheck
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-camadas-de-tratamento-de-erros-e-resiliencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. Camadas de Tratamento de Erros e Resiliência
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-instrucoes-de-execucao-e-implantacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Instruções de Execução e Implantação
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Instruções de Execução e Implantação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-execucao-local-completa-via-docker-compose-recomendado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1. Execução Local Completa via Docker Compose (Recomendado)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-execucao-local-de-desenvolvimento-uv-npm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2. Execução Local de Desenvolvimento (uv + npm)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-verificacao-automatizada-e-qualidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3. Verificação Automatizada e Qualidade
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-implantacao-em-nuvem-producao-continua" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4. Implantação em Nuvem (Produção Contínua)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-demonstracao-ponta-a-ponta-e-integracao-das-entregas-anteriores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Demonstração Ponta a Ponta e Integração das Entregas Anteriores
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Demonstração Ponta a Ponta e Integração das Entregas Anteriores">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-video-demonstrativo-completo-producao-ao-vivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1. Vídeo Demonstrativo Completo (Produção ao Vivo)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-evidencias-visuais-da-jornada-do-usuario-producao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2. Evidências Visuais da Jornada do Usuário (Produção)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-evidencia-de-integracao-das-entregas-anteriores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3. Evidência de Integração das Entregas Anteriores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-resumo-das-metricas-objetivas-e-limitacoes-rnf-04-a-rnf-08" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4. Resumo das Métricas Objetivas e Limitações (RNF-04 a RNF-08)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="aplicacao-funcional-end-to-end-plataforma-iris">Aplicação Funcional End-to-End — Plataforma Íris<a class="headerlink" href="#aplicacao-funcional-end-to-end-plataforma-iris" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Residência em IA — Challenge 2 (Grupo 3 • Turma 1)</strong><br />
+<strong>Parceria Institucional:</strong> Universidade de Brasília (UnB) • Lab Livre • Instituto de Pesquisas Eldorado • Softex • MCTI<br />
+<strong>Equipe (Grupo 3):</strong> Ian Costa Guimarães (<code>@iancostag</code>) • Maria Eduarda (<code>@Madu030</code>) • Matheus Rosa (<code>@matheushpr94</code>) • Samantha Yumi (<code>@ySamantha</code>) • Sarah Gleice (<code>@sarahgleice</code>)<br />
+<strong>Aplicação em Produção:</strong> <a href="https://iris-two-tan.vercel.app">https://iris-two-tan.vercel.app</a> &nbsp;|&nbsp; <strong>API:</strong> <a href="https://iris-95ee.onrender.com/api/v1/health">https://iris-95ee.onrender.com/api/v1/health</a><br />
+<strong>Artefatos de Entrega (Teams — <code>4_Second Challenge</code>):</strong> <a href="../entregas/semana6_aplicacao_e2e.pdf">Documento Técnico em PDF (<code>semana6_aplicacao_e2e.pdf</code>)</a> • <a href="../entregas/demo_aplicacao_e2e.mp4">Vídeo Demonstrativo HD (<code>demo_aplicacao_e2e.mp4</code>)</a></p>
+</blockquote>
+<hr />
+<h2 id="1-visao-geral-e-componentes-obrigatorios">1. Visão Geral e Componentes Obrigatórios<a class="headerlink" href="#1-visao-geral-e-componentes-obrigatorios" title="Permanent link">&para;</a></h2>
+<p>Esta entrega consolida a <strong>Aplicação Funcional End-to-End</strong> da plataforma <strong>Íris</strong>, integrando em uma experiência web única, acessível e implantada em nuvem todos os componentes desenvolvidos ao longo do Challenge 2. A solução apoia professores da educação básica e especialistas em AEE na adaptação cirúrgica de atividades escolares para estudantes com <strong>TDAH</strong>, preservando integralmente o currículo (<strong>TRCC <span class="arithmatex">\(\ge 95\%\)</span></strong>, prevenção de <em>efeito muleta</em>) e a privacidade (<strong>Zero-Database de estudantes / LGPD</strong>).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Componente Obrigatório</th>
+<th style="text-align: left;">Implementação na Plataforma Íris</th>
+<th style="text-align: left;">Referência no Código / Produção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Interface</strong></td>
+<td style="text-align: left;">Aplicação Web <strong>Next.js 14</strong> (App Router, Tailwind CSS, <strong>WCAG 2.1 AA</strong> com modo Alto Contraste e Tema Escuro) com fluxo guiado de <strong>5 etapas</strong>, revisão lado a lado, exportação PDF/DOCX, Perfil Pedagógico Portátil (<code>.json</code>/<code>.pdf</code>) e <code>/historico</code> docente opcional.</td>
+<td style="text-align: left;"><code>frontend/src/app/</code>, <code>frontend/src/components/</code>, publicada em <code>iris-two-tan.vercel.app</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Pipeline RAG</strong></td>
+<td style="text-align: left;">Recuperação ancorada em evidências científicas curadas (<strong>1.881 chunks</strong> de DUA/CAST, MEC/BNCC e Funções Executivas no TDAH) com filtro estrito por barreira funcional. Opera com busca densa <code>Qwen3-Embedding-0.6B</code> + reranker <code>mminilm</code> no Docker local (4+ GB RAM) e <code>BM25</code> leve em memória no Render Free (512 MB RAM).</td>
+<td style="text-align: left;"><code>rag/iris-rag/pacote/</code>, <code>backend/src/iris/rag/</code>, <code>POST /api/v1/rag/search</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Banco Vetorial</strong></td>
+<td style="text-align: left;"><strong>PostgreSQL 17 + <code>pgvector</code></strong> no <strong>Supabase (<code>sa-east-1</code>)</strong> em produção (e <code>pgvector/pgvector:pg16</code> no <code>docker-compose.yml</code>), armazenando <code>public.iris_trechos</code> (<code>vec_mpnet</code> 768d e <code>vec_qwen3</code> 1024d com índices <strong>HNSW</strong>, índice GIN em <code>barreiras</code>) e <code>docente.*</code> (auth e histórico sanitizado sob <strong>RLS</strong>), mantendo <strong>zero tabelas de estudantes</strong>.</td>
+<td style="text-align: left;"><code>rag/iris-rag/pacote/banco_pg.py</code>, <code>backend/src/iris/storage/</code>, <code>docker-compose.yml</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Integração com LLM</strong></td>
+<td style="text-align: left;">Cliente híbrido unificado com governança LGPD (<code>ADR-11</code> — <em>opt-in</em> explícito + sanitização prévia de PII): <strong>Anthropic Claude</strong> (<code>claude-haiku-5-5</code>, esforço <code>low</code>, fallback <code>claude-sonnet-5-5</code>) em produção, <strong>Ollama</strong> local (<code>llama3.1:8b</code>), <strong>Groq</strong> opcional e fallback determinístico seguro (<em>fail-closed</em>).</td>
+<td style="text-align: left;"><code>backend/src/iris/core/llm_client.py</code>, <code>backend/src/iris/config.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5. Workflow Multiagente Multimodal</strong></td>
+<td style="text-align: left;"><strong>Multimodalidade:</strong> ingestão de texto, <code>.pdf</code>/<code>.docx</code>/<code>.txt</code>, imagens/scans via <strong>Tesseract OCR (<code>por</code>)</strong> + análise de poluição visual e observação docente por voz via <strong><code>faster-whisper</code></strong> em memória. <strong>Multiagentes (<code>ADR-12</code>):</strong> orquestrador sequencial <strong>Extrator Curricular → Estrategista RAG → Adaptador ↔ Auditor</strong> (<code>max_retries = 2</code>, TRCC <span class="arithmatex">\(\ge 95\%\)</span>).</td>
+<td style="text-align: left;"><code>backend/src/iris/agents/</code>, <code>backend/src/iris/parsers/</code>, <code>backend/src/iris/audio/</code>, <code>POST /api/v1/agents/adapt</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6. Logs de Monitoramento</strong></td>
+<td style="text-align: left;">Logger operacional estruturado <strong>Zero-PII / Zero-Retention</strong> (<code>iris.operational</code>) em memória com correlação por <code>X-Trace-Id</code>, latência por rota/agente, contagem de tokens, TRCC, provedores efetivos e fallbacks — impedindo por código o registro de enunciados, nomes, CPFs ou termos clínicos. Inclui <code>GET /api/v1/health</code> e <code>scripts/smoke_check.py</code>.</td>
+<td style="text-align: left;"><code>backend/src/iris/security/operational_logger.py</code>, <code>backend/src/iris/main.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>7. Tratamento Básico de Erros</strong></td>
+<td style="text-align: left;">Validação preventiva na interface (ex.: mínimo de 50 caracteres, bloqueio de exportação antes da revisão HITL), contratos HTTP estruturados no FastAPI (<code>400</code>, <code>403</code>, <code>404</code>, <code>422 TEXT_TOO_SHORT</code>, <code>503</code>), bloqueio de dados clínicos (<code>RNF-03</code>), sanitização automática de PII e <em>circuit-breaker</em> <em>fail-closed</em> (quando o LLM externo falha ou o Auditor reprova, o sistema entrega adaptação segura e aciona revisão humana obrigatória sem erro <code>500</code>).</td>
+<td style="text-align: left;"><code>backend/src/iris/api/routes/</code>, <code>backend/src/iris/security/</code>, <code>backend/src/iris/agents/orchestrator.py</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-arquitetura-de-alto-nivel-da-solucao">2. Arquitetura de Alto Nível da Solução<a class="headerlink" href="#2-arquitetura-de-alto-nivel-da-solucao" title="Permanent link">&para;</a></h2>
+<p>A plataforma opera em arquitetura desacoplada <em>stateless</em> para dados de estudantes, combinando processamento de privacidade local (<em>Privacy by Design</em>), recuperação científica fundamentada (RAG), colaboração multiagente e revisão humana obrigatória (<strong>Human-in-the-Loop</strong>):</p>
+<p><img alt="Arquitetura de Alto Nível End-to-End da Plataforma Íris" src="../figuras/e2e_arquitetura_producao.svg" /></p>
+<h3 id="principios-arquiteturais-consolidados-adr-01-a-adr-13">Princípios Arquiteturais Consolidados (<code>ADR-01</code> a <code>ADR-13</code>)<a class="headerlink" href="#principios-arquiteturais-consolidados-adr-01-a-adr-13" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Zero-Database de Estudantes (<code>ADR-01</code>, <code>ADR-10</code>, <code>RNF-01</code>):</strong> o backend não possui modelos ORM nem tabelas de alunos. A persistência em PostgreSQL é auditada automaticamente no CI (<code>scripts/audit_zero_database.py</code>) e restringe-se a <code>public.iris_trechos</code> (corpus científico somente leitura) e <code>docente.*</code> (autenticação docente e histórico sanitizado pelo <code>privacy_gate.py</code>).</li>
+<li><strong>Privacy by Default em LLMs Externos (<code>ADR-11</code>):</strong> o envio de enunciados a provedores externos exige <em>opt-in</em> (<code>IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true</code>) e sanitização prévia via <code>sanitize_pii()</code>, substituindo nomes, CPFs, telefones, e-mails e escolas por marcadores neutros (<code>[ESTUDANTE]</code>, <code>[CPF]</code>, <code>[ESCOLA]</code>).</li>
+<li><strong>Orquestração Sequencial Determinística em Produção (<code>ADR-12</code>):</strong> o <code>MultiAgentOrchestrator</code> executa os 4 agentes em pipeline controlado com ciclo de auto-correção <strong>Adaptador ↔ Auditor</strong> (<code>max_retries = 2</code>), mantendo baixa latência e rastreabilidade completa por questão.</li>
+<li><strong>Topologia Híbrida de Produção (<code>ADR-13</code>):</strong> publicada com custo zero de infraestrutura (<strong>Vercel Hobby + Render Free Python 3/<code>uv</code> + Supabase Free <code>sa-east-1</code> + Anthropic API</strong>), mantendo total paridade com o ambiente containerizado completo (<code>make up</code> com Docker Compose + <code>pgvector</code> denso + OCR + <code>faster-whisper</code>).</li>
+</ol>
+<hr />
+<h2 id="3-stack-tecnologica-utilizada">3. Stack Tecnológica Utilizada<a class="headerlink" href="#3-stack-tecnologica-utilizada" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Camada</th>
+<th style="text-align: left;">Tecnologias e Bibliotecas</th>
+<th style="text-align: left;">Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Frontend &amp; Acessibilidade</strong></td>
+<td style="text-align: left;">Next.js 14 (App Router), React 18, TypeScript 5.5, Tailwind CSS 3.4, Lucide Icons, <code>axe-core</code></td>
+<td style="text-align: left;">Interface web docente (Etapas 1–5 e <code>/historico</code>), validação WCAG 2.1 AA, modo Alto Contraste e estado <em>stateless</em> em <code>sessionStorage</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Backend &amp; API</strong></td>
+<td style="text-align: left;">Python 3.12, FastAPI, Uvicorn, Pydantic v2, <code>uv</code> (<code>pyproject.toml</code> + <code>uv.lock</code>)</td>
+<td style="text-align: left;">API REST <code>/api/v1/*</code>, middleware de cabeçalhos <em>stateless</em> (<code>Cache-Control: no-store</code>, <code>X-Trace-Id</code>), CORS restrito e gestão determinística de pacotes (<code>RNF-11</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Orquestração &amp; LLMs</strong></td>
+<td style="text-align: left;"><code>MultiAgentOrchestrator</code> (<code>backend/src/iris/agents/</code>), Anthropic Messages API (<code>claude-haiku-5-5</code> / <code>claude-sonnet-5-5</code>), Ollama (<code>llama3.1:8b</code>), Groq (opcional), Fallback <em>fail-closed</em></td>
+<td style="text-align: left;">Coordenação dos 4 agentes especializados (Extrator, Estrategista RAG, Adaptador e Auditor) com controle de escopo cirúrgico e prevenção de <em>efeito muleta</em>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RAG &amp; Banco Vetorial</strong></td>
+<td style="text-align: left;">PostgreSQL 17 + <code>pgvector</code> (Supabase / <code>pgvector:pg16</code>), <code>psycopg</code>, <code>Qwen3-Embedding-0.6B</code>, <code>cross-encoder/mmarco-mMiniLMv2</code> (<code>mminilm</code>), <code>BM25</code> (<code>rank-bm25</code>), PyMuPDF</td>
+<td style="text-align: left;">Ingestão e recuperação científica dos 1.881 chunks DUA/MEC/TDAH (índices vetoriais HNSW 768d/1024d + fallback lexical leve para 512 MB RAM).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Multimodalidade &amp; Exportação</strong></td>
+<td style="text-align: left;"><code>pymupdf</code> (PDF), <code>python-docx</code> (DOCX), <code>pytesseract</code> + Tesseract OCR (<code>por</code>), <code>Pillow</code>, <code>faster-whisper</code> (<code>ctranslate2</code>, transcrição em memória)</td>
+<td style="text-align: left;">Upload de provas digitais/digitalizadas, análise de poluição visual, ditado de observações pedagógicas por voz e exportação de PDF diagramado/DOCX/Perfil Portátil.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Observabilidade, Segurança &amp; Testes</strong></td>
+<td style="text-align: left;"><code>operational_logger.py</code> (JSON Zero-PII), <code>pii_scrubber.py</code>, <code>privacy_gate.py</code>, <code>pytest</code>, <code>Vitest</code>, Testing Library, Playwright, MkDocs Material</td>
+<td style="text-align: left;">Telemetria sem PII, auditoria AST Zero-Database, <strong>1.678 testes de backend</strong> + <strong>339 testes de frontend/WCAG</strong>, E2E automatizado e portal de documentação.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Infraestrutura &amp; CI/CD</strong></td>
+<td style="text-align: left;">Vercel, Render, Supabase, Docker / Docker Compose, GitHub Actions, GitHub Pages</td>
+<td style="text-align: left;">Deploy contínuo a partir de <code>main</code>, previews em PRs, proteção de branch <code>dev → main</code> (<code>enforce-pr-source.yml</code>) e publicação contínua da documentação.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-logs-de-monitoramento-e-tratamento-de-erros">4. Logs de Monitoramento e Tratamento de Erros<a class="headerlink" href="#4-logs-de-monitoramento-e-tratamento-de-erros" title="Permanent link">&para;</a></h2>
+<h3 id="41-logs-estruturados-zero-pii-e-healthcheck">4.1. Logs Estruturados Zero-PII e Healthcheck<a class="headerlink" href="#41-logs-estruturados-zero-pii-e-healthcheck" title="Permanent link">&para;</a></h3>
+<p>Todas as requisições em <code>/api/v1/*</code> recebem um identificador único <code>X-Trace-Id</code> e geram eventos estruturados no logger <code>iris.operational</code> <strong>sem escrever em disco</strong> e <strong>sem reter texto de enunciados, nomes ou dados clínicos</strong> (chaves sensíveis são filtradas explicitamente em <code>SENSITIVE_PAYLOAD_KEYS</code>).</p>
+<p>Exemplo real de telemetria emitida durante a validação da aplicação (<code>scripts/smoke_check.py</code>):</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span><span class="nt">"event"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http_request"</span><span class="p">,</span><span class="w"> </span><span class="nt">"trace_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c0d3e10d5b26"</span><span class="p">,</span><span class="w"> </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/api/v1/materials/text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0023</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_ms"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.3</span><span class="p">,</span><span class="w"> </span><span class="nt">"error_code"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">{</span><span class="nt">"event"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http_request"</span><span class="p">,</span><span class="w"> </span><span class="nt">"trace_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"141da053e528"</span><span class="p">,</span><span class="w"> </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/api/v1/materials/text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">422</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0032</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_ms"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.18</span><span class="p">,</span><span class="w"> </span><span class="nt">"error_code"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">{</span><span class="nt">"event"</span><span class="p">:</span><span class="w"> </span><span class="s2">"agent_execution"</span><span class="p">,</span><span class="w"> </span><span class="nt">"trace_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"46da3df539e7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="nt">"nivel"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"selected_ids"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"sobrecarga_memoria_trabalho_comandos_multiplos"</span><span class="p">],</span><span class="w"> </span><span class="nt">"total_questoes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"pii_substituicoes"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_ms"</span><span class="p">:</span><span class="w"> </span><span class="mf">330.73</span><span class="p">,</span><span class="w"> </span><span class="nt">"trcc_mean"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"aprovadas_auditor"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extractive"</span><span class="p">,</span><span class="w"> </span><span class="nt">"external_llm_used"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"rag_backend"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bm25"</span><span class="p">,</span><span class="w"> </span><span class="nt">"rerank_top1_score"</span><span class="p">:</span><span class="w"> </span><span class="mf">54.8346</span><span class="p">}</span>
+</span></code></pre></div>
+<p>Resposta real do endpoint de monitoramento em produção (<code>GET https://iris-95ee.onrender.com/api/v1/health</code>, <code>X-Trace-Id: 88c126aea736</code>):</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"environment"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production"</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"zero_student_database"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"llm_provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"anthropic"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"llm_model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"claude-haiku-5-5"</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">"external_adaptation_allowed"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nt">"rag_backend"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bm25"</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">"total_chunks"</span><span class="p">:</span><span class="w"> </span><span class="mi">1881</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="42-camadas-de-tratamento-de-erros-e-resiliencia">4.2. Camadas de Tratamento de Erros e Resiliência<a class="headerlink" href="#42-camadas-de-tratamento-de-erros-e-resiliencia" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Validação na Interface + Contrato HTTP Estruturado (<code>422</code>):</strong> na Etapa 1, textos abaixo de 50 caracteres bloqueiam o botão de envio com contador em tempo real; no backend, <code>POST /api/v1/materials/text</code> também valida o contrato e retorna <code>HTTP 422</code> estruturado com <code>X-Trace-Id: 798aaf375923</code>:
+   <div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"O material deve conter no mínimo 50 caracteres para permitir a análise pedagógica. Quantidade atual: 21 caracteres."</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TEXT_TOO_SHORT"</span><span class="p">,</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"text"</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
+</span></code></pre></div></li>
+<li><strong>Privacidade e Bloqueio Clínico (<code>RNF-02</code> / <code>RNF-03</code>):</strong> detecção e mascaramento preventivo de PII antes do avanço para a Etapa 2, e recusa de termos diagnósticos/clínicos no Perfil Portátil e no histórico docente (<code>privacy_gate.py</code>).</li>
+<li><strong>Fallback <em>Fail-Closed</em> no Pipeline Multiagente (evidenciado ao vivo na demo):</strong> durante a gravação em produção (<code>X-Trace-Id: 73c2798f4f29</code>), quando a API externa retornou erro de autenticação (<code>HTTP 401</code>), o sistema <strong>não interrompeu o fluxo docente nem gerou erro <code>500</code></strong>: ativou automaticamente o modo de reserva determinístico <em>fail-closed</em>, manteve 100% dos invariantes curriculares (<code>verbo_comando_bncc: explicar</code>, termos intocáveis preservados), recuperou <strong>9 fontes científicas reais do RAG (<code>[T1]..[T9]</code>)</strong>, gerou o exercício adaptado em checklist e sinalizou obrigatoriedade de revisão humana (<code>requer_revisao_humana: true</code>) na Etapa 5 antes de liberar a exportação.</li>
+</ol>
+<hr />
+<h2 id="5-instrucoes-de-execucao-e-implantacao">5. Instruções de Execução e Implantação<a class="headerlink" href="#5-instrucoes-de-execucao-e-implantacao" title="Permanent link">&para;</a></h2>
+<h3 id="51-execucao-local-completa-via-docker-compose-recomendado">5.1. Execução Local Completa via Docker Compose (Recomendado)<a class="headerlink" href="#51-execucao-local-completa-via-docker-compose-recomendado" title="Permanent link">&para;</a></h3>
+<p>Pré-requisitos: <strong>Docker</strong> com plugin <strong>Docker Compose v2</strong> (<code>docker compose version</code>).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 1. Clonar o repositório e preparar variáveis de ambiente</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/challenge-2-residencia-ia-grupo-3/Iris.git
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">cd</span><span class="w"> </span>Iris
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># 2. Subir PostgreSQL 16 + pgvector, Backend FastAPI (:8000, com OCR + Voz) e Frontend Next.js (:3000)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>make<span class="w"> </span>up
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># 3. Acessar a aplicação e acompanhar logs em tempo real</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Frontend: http://localhost:3000</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># API / Docs: http://localhost:8000/api/v1/health | http://localhost:8000/docs</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>make<span class="w"> </span>logs
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># 4. Encerrar containers</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>make<span class="w"> </span>down
+</span></code></pre></div>
+<h3 id="52-execucao-local-de-desenvolvimento-uv-npm">5.2. Execução Local de Desenvolvimento (<code>uv</code> + <code>npm</code>)<a class="headerlink" href="#52-execucao-local-de-desenvolvimento-uv-npm" title="Permanent link">&para;</a></h3>
+<p>Pré-requisitos: <strong>Python 3.11+</strong>, <strong><code>uv</code></strong> e <strong>Node.js 20+</strong>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. Instalar dependências Python travadas (inclui FastAPI, PyMuPDF, faster-whisper, pytest e MkDocs)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uv<span class="w"> </span>sync<span class="w"> </span>--frozen
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Opcional — busca vetorial densa com PyTorch + Qwen3 + pgvector:</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>sync<span class="w"> </span>--frozen<span class="w"> </span>--group<span class="w"> </span>rag
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># 2. Iniciar Backend FastAPI (porta 8000)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>backend/src:rag/iris-rag/pacote<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>uvicorn<span class="w"> </span>iris.main:app<span class="w"> </span>--app-dir<span class="w"> </span>backend/src<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># 3. Em outro terminal, instalar e iniciar Frontend Next.js (porta 3000)</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">cd</span><span class="w"> </span>frontend<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>ci<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">NEXT_PUBLIC_API_BASE_URL</span><span class="o">=</span>http://127.0.0.1:8000<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>dev
+</span></code></pre></div>
+<h3 id="53-verificacao-automatizada-e-qualidade">5.3. Verificação Automatizada e Qualidade<a class="headerlink" href="#53-verificacao-automatizada-e-qualidade" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>lock<span class="w"> </span>--check<span class="w">                                           </span><span class="c1"># Determinismo de dependências (RNF-11)</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>python<span class="w"> </span>scripts/audit_zero_database.py<span class="w">     </span><span class="c1"># Auditoria AST Zero-Database (0 violações)</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>python<span class="w"> </span>scripts/smoke_check.py<span class="w"> </span>--skip-api<span class="w">  </span><span class="c1"># Smoke-check completo de ambiente e rotas</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>backend/src<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>pytest<span class="w"> </span>backend/tests<span class="w">  </span><span class="c1"># 1.678 testes aprovados + 333 subtestes</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">cd</span><span class="w"> </span>frontend<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npx<span class="w"> </span>tsc<span class="w"> </span>--noEmit<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>build<span class="w"> </span><span class="c1"># 339 testes Vitest/WCAG + build Next.js</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict<span class="w">                     </span><span class="c1"># Compilação estrita da documentação</span>
+</span></code></pre></div>
+<h3 id="54-implantacao-em-nuvem-producao-continua">5.4. Implantação em Nuvem (Produção Contínua)<a class="headerlink" href="#54-implantacao-em-nuvem-producao-continua" title="Permanent link">&para;</a></h3>
+<p>O deploy contínuo é disparado automaticamente a cada promoção <strong><code>dev → main</code></strong> (validada por <code>.github/workflows/enforce-pr-source.yml</code>):</p>
+<ol>
+<li><strong>Banco Vetorial (Supabase — <code>sa-east-1</code>):</strong> PostgreSQL 17 + extensão <code>vector</code> (<code>public.iris_trechos</code> populada com 1.881 chunks + <code>vec_mpnet</code> + <code>vec_qwen3</code> via <code>rag/iris-rag/pacote/banco_pg.py</code>, além do schema <code>docente.*</code> com RLS habilitado). Conexão obrigatória via <strong>Session Pooler IPv4 (porta 5432)</strong> com <code>?sslmode=require</code>.</li>
+<li><strong>Backend (Render Free — Python 3 + <code>uv</code>):</strong> Build com <code>pip install uv &amp;&amp; uv sync --frozen --no-group docs --no-group dev --no-group voz</code> + pré-geração de <code>chunks.jsonl</code>; Start com <code>uvicorn iris.main:app --host 0.0.0.0 --port $PORT</code>; Healthcheck em <code>/api/v1/health</code>. <em>(Alternativa com OCR e voz em nuvem: <code>./backend/Dockerfile</code> com <code>INSTALL_TORCH_CPU=true</code>.)</em></li>
+<li><strong>Frontend (Vercel Hobby):</strong> <code>Root Directory: frontend</code>, Framework <code>Next.js</code>, variável <code>NEXT_PUBLIC_API_BASE_URL=https://iris-95ee.onrender.com</code>.</li>
+</ol>
+<blockquote>
+<p>Detalhes completos de variáveis de ambiente e troubleshooting em <a href="../deploy_nuvem/">Deploy em Nuvem (<code>deploy_nuvem.md</code>)</a>.</p>
+</blockquote>
+<hr />
+<h2 id="6-demonstracao-ponta-a-ponta-e-integracao-das-entregas-anteriores">6. Demonstração Ponta a Ponta e Integração das Entregas Anteriores<a class="headerlink" href="#6-demonstracao-ponta-a-ponta-e-integracao-das-entregas-anteriores" title="Permanent link">&para;</a></h2>
+<h3 id="61-video-demonstrativo-completo-producao-ao-vivo">6.1. Vídeo Demonstrativo Completo (Produção ao Vivo)<a class="headerlink" href="#61-video-demonstrativo-completo-producao-ao-vivo" title="Permanent link">&para;</a></h3>
+<p>O vídeo completo da jornada ponta a ponta foi gravado diretamente sobre a aplicação publicada em produção (<code>https://iris-two-tan.vercel.app</code> + <code>https://iris-95ee.onrender.com</code>, resolução <strong>1280×720 HD</strong>, duração <strong>1 min 22 s</strong>, formato MP4 H.264):</p>
+<ul>
+<li><strong>Arquivo de vídeo:</strong> <a href="../entregas/demo_aplicacao_e2e.mp4"><code>docs/entregas/demo_aplicacao_e2e.mp4</code></a></li>
+<li><strong>Cenário executado:</strong> acesso em Modo Convidado → validação preventiva de texto curto + contrato HTTP 422 → colagem de avaliação escolar com 3 dados pessoais (escola, nome de aluno e CPF) e mascaramento automático LGPD → seleção cirúrgica de 2 barreiras funcionais de TDAH na Etapa 2 → calibragem Nível 2 e Travas Curriculares na Etapa 3 → execução do pipeline multiagente com RAG (9 evidências científicas citadas) e conferência de integridade na Etapa 4 → revisão lado a lado com aprovação docente (HITL) e exportação real de <code>atividade-adaptada.pdf</code> (89,8 KB) na Etapa 5 → painel final de healthcheck, HTTP 422 e log operacional Zero-PII.</li>
+</ul>
+<h3 id="62-evidencias-visuais-da-jornada-do-usuario-producao">6.2. Evidências Visuais da Jornada do Usuário (Produção)<a class="headerlink" href="#62-evidencias-visuais-da-jornada-do-usuario-producao" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Etapa da Jornada</th>
+<th style="text-align: left;">Evidência Capturada em Produção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Acesso Docente &amp; Acessibilidade:</strong> tela inicial na Vercel com suporte a Alto Contraste, Tema Escuro, login docente (Supabase) e Modo Convidado 100% em memória.</td>
+<td style="text-align: left;"><img alt="Tela inicial em produção" src="../figuras/e2e_01_login.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Etapa 1 — Ingestão &amp; PII Scrubber (LGPD):</strong> detecção e substituição automática de 3 identificadores pessoais (<code>[ESCOLA]</code>, <code>[ESTUDANTE]</code>, <code>[CPF]</code>) antes de qualquer processamento de IA, com pausa de conferência docente.</td>
+<td style="text-align: left;"><img alt="Etapa 1 PII sanitizado" src="../figuras/e2e_02_etapa1_pii.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Etapa 2 — Perfil Funcional Cirúrgico &amp; Voz:</strong> seleção granular de 2 barreiras atômicas (preservando autonomia nas demais), entrada multimodal por <strong>Observação por Voz</strong> e painel de <strong>Perfil Pedagógico Portátil</strong>.</td>
+<td style="text-align: left;"><img alt="Etapa 2 Perfil Funcional" src="../figuras/e2e_03_etapa2_perfil.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Etapa 3 — Andaime Cognitivo &amp; Travas Curriculares:</strong> calibragem em 3 níveis (Nível 2 — Moderado ativo) com extração automática das travas curriculares inegociáveis.</td>
+<td style="text-align: left;"><img alt="Etapa 3 Nível e Travas" src="../figuras/e2e_04_etapa3_travas.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Etapa 4 — Workflow Multiagente + RAG + Auditor:</strong> saída adaptada em checklist numerado + expansão dos agentes <strong>Extrator Curricular (95 ms)</strong> e <strong>Estrategista RAG (9 fontes científicas <code>[T1]..[T9]</code> citadas)</strong> + alerta de conferência <em>fail-closed</em>.</td>
+<td style="text-align: left;"><img alt="Etapa 4 Multiagentes e RAG" src="../figuras/e2e_05_etapa4_agentes.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Etapa 5 — Revisão Lado a Lado (HITL):</strong> comparativo Original × Adaptada editável em tempo real, prévia <em>"Como o aluno verá"</em>, justificativa DUA e aprovação questão a questão.</td>
+<td style="text-align: left;"><img alt="Etapa 5 Revisão Lado a Lado" src="../figuras/e2e_06_etapa5_revisao.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Etapa 5 — Homologação &amp; Exportação:</strong> após aprovação das 2 questões e confirmação final, desbloqueio dos botões <strong>Exportar PDF</strong> (<code>atividade-adaptada.pdf</code>, 89,8 KB) e <strong>Exportar DOCX</strong>.</td>
+<td style="text-align: left;"><img alt="Etapa 5 Exportação" src="../figuras/e2e_07_etapa5_exportacao.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Observabilidade, Logs Zero-PII &amp; Erros:</strong> consolidação real do <code>GET /api/v1/health</code>, erro estruturado <code>HTTP 422 (TEXT_TOO_SHORT)</code> e log operacional <code>iris.operational</code> sem retenção de PII.</td>
+<td style="text-align: left;"><img alt="Observabilidade e Logs" src="../figuras/e2e_08_observabilidade.png" /></td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-evidencia-de-integracao-das-entregas-anteriores">6.3. Evidência de Integração das Entregas Anteriores<a class="headerlink" href="#63-evidencia-de-integracao-das-entregas-anteriores" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Entrega Anterior</th>
+<th style="text-align: left;">Artefatos Consolidados</th>
+<th style="text-align: left;">Como Opera Integrada na Aplicação E2E</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Semana 1 — CBL, Requisitos, Privacidade &amp; Métricas</strong></td>
+<td style="text-align: left;"><code>docs/cbl.md</code>, <code>docs/requisitos_*.md</code>, <code>backend/src/iris/security/</code>, <code>rag/catalogs/tdah_caracteristicas_funcionais.json</code></td>
+<td style="text-align: left;">Governa toda a aplicação: catálogo SSOT na Etapa 2, sanitizador de PII na Etapa 1, auditoria AST Zero-Database no CI (<code>0</code> tabelas de estudantes) e TRCC <span class="arithmatex">\(\ge 95\%\)</span> no Auditor.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Semanas 2 e 3 — Corpus Científico, <code>pgvector</code> e Estudo LLM × RAG</strong></td>
+<td style="text-align: left;"><code>rag/iris-rag/</code>, <code>docs/rag/relatorio.md</code>, <code>docs/rag/semana3/relatorio.md</code>, <code>public.iris_trechos</code> (Supabase)</td>
+<td style="text-align: left;">Alimenta o <strong>Agente Estrategista RAG</strong> na Etapa 4 com 1.881 chunks curados de DUA/MEC/TDAH, fornecendo diretivas citadas (<code>[T1]..[T9]</code>) que fundamentam as justificativas pedagógicas da Etapa 5.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Semana 4 — Sistema Multiagentes</strong></td>
+<td style="text-align: left;"><code>backend/src/iris/agents/</code>, <code>docs/sistema_multiagentes.md</code>, <code>docs/entregas/semana4_sistema_multiagentes.pdf</code></td>
+<td style="text-align: left;">Opera no núcleo da Etapa 4 (<code>POST /api/v1/agents/adapt</code>), encadeando Extrator Curricular, Estrategista RAG, Adaptador e Auditor com ciclo de auto-correção e telemetria expansível na UI.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Semana 5 — Multimodalidade (OCR, Visão e Voz)</strong></td>
+<td style="text-align: left;"><code>backend/src/iris/parsers/</code>, <code>backend/src/iris/audio/</code>, <code>frontend/src/components/VoiceObservation.tsx</code></td>
+<td style="text-align: left;">Integrada diretamente nas Etapas 1 e 2: upload de fotos/scans (<code>.png</code>/<code>.jpg</code>/PDFs digitalizados via Tesseract OCR <code>por</code>) na Etapa 1 e ditado/envio de áudio (<code>faster-whisper</code> em memória com confirmação HITL) na Etapa 2.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Validação Contínua &amp; Qualidade (E2E + WCAG)</strong></td>
+<td style="text-align: left;"><code>backend/tests/</code> (<strong>1.678 passed</strong>), <code>frontend/tests/</code> (<strong>339 passed</strong>), <code>frontend/e2e/smoke.mjs</code>, <code>docs/metricas_finais.md</code></td>
+<td style="text-align: left;">Garante estabilidade de regressão, acessibilidade WCAG 2.1 AA em todas as rotas, tempo total da jornada abaixo de 3 minutos (<code>RNF-10</code>) e rastreabilidade objetiva das métricas.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-resumo-das-metricas-objetivas-e-limitacoes-rnf-04-a-rnf-08">6.4. Resumo das Métricas Objetivas e Limitações (<code>RNF-04</code> a <code>RNF-08</code>)<a class="headerlink" href="#64-resumo-das-metricas-objetivas-e-limitacoes-rnf-04-a-rnf-08" title="Permanent link">&para;</a></h3>
+<p>Em conformidade com a exigência de transparência científica do Challenge 2, a tabela abaixo resume a bateria consolidada (<code>python -m iris.eval.bateria_final</code>, detalhada integralmente em <a href="../metricas_finais/">Métricas Finais (<code>metricas_finais.md</code>)</a>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Requisito</th>
+<th style="text-align: left;">Meta</th>
+<th style="text-align: left;">Situação</th>
+<th style="text-align: left;">Evidência Empírica e Ressalva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>RNF-04</strong> (TRCC)</td>
+<td style="text-align: left;"><span class="arithmatex">\(\ge 95\%\)</span></td>
+<td style="text-align: left;"><strong>Cumpre (c/ ressalva)</strong></td>
+<td style="text-align: left;"><strong>TRCC = 1,00</strong> nos Níveis 1, 2 e 3 na saída entregue (garantido pelo Auditor <em>fail-closed</em> / reserva por regras; com <code>llama3.1:8b</code> local, 55/90 saídas caíram na reserva).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RNF-05</strong> (Legibilidade)</td>
+<td style="text-align: left;">Redução de ASL (N2/N3)</td>
+<td style="text-align: left;"><strong>Cumpre (c/ ressalva)</strong></td>
+<td style="text-align: left;"><span class="arithmatex">\(\Delta\text{ASL} = -5{,}50\ [-6{,}92;\,-4{,}09]\)</span> (N2) e <span class="arithmatex">\(-8{,}36\ [-9{,}51;\,-7{,}20]\)</span> (N3), com IC 95% fora do zero (medido na saída de regras).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RNF-06</strong> (RAGAS)</td>
+<td style="text-align: left;">Faith. <span class="arithmatex">\(\ge 0{,}90\)</span>; Prec. <span class="arithmatex">\(\ge 0{,}85\)</span>; Rel. <span class="arithmatex">\(\ge 0{,}88\)</span></td>
+<td style="text-align: left;"><strong>Não cumpre</strong></td>
+<td style="text-align: left;">Fidelidade atinge/tangencia meta (<code>haiku</code> <span class="arithmatex">\(0{,}905\)</span>, <code>opus</code> <span class="arithmatex">\(0{,}950\)</span>); precisão de contexto (<code>qwen3+rerank50</code>: <span class="arithmatex">\(0{,}326\)</span>) e relevância (<code>0,678</code>) permanecem abaixo da meta.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RNF-07</strong> (Latência)</td>
+<td style="text-align: left;"><span class="arithmatex">\(\le 15\text{ s}\)</span> (N1); <span class="arithmatex">\(\le 40\text{ s}\)</span> (N2/N3)</td>
+<td style="text-align: left;"><strong>Não cumpre</strong></td>
+<td style="text-align: left;">Prova de 5 questões sequencial em <code>ollama/llama3.1:8b</code>: p95 de <strong>237 s a 464 s</strong> (otimização prevista: cache do Estrategista por prova + paralelização).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RNF-08</strong> (Tokens)</td>
+<td style="text-align: left;"><span class="arithmatex">\(\le 8.000\)</span> tokens / 5 questões</td>
+<td style="text-align: left;"><strong>Não cumpre</strong></td>
+<td style="text-align: left;"><strong>31.517 a 31.957 tokens</strong> por ciclo completo (~61–63% concentrados nas chamadas repetidas do Estrategista RAG).</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.path", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tabs.link", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+    
+  </body>
+</html>

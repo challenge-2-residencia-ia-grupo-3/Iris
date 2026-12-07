@@ -236,6 +236,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../aplicacao_e2e/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Aplicação End-to-End
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../definicao_projeto_entrega/" class="md-tabs__link">
         
   
@@ -611,6 +630,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../aplicacao_e2e/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aplicação End-to-End
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../definicao_projeto_entrega/" class="md-nav__link">
         
   
@@ -680,10 +726,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -701,8 +747,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1208,10 +1254,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
         
           
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
             
   
   
@@ -1229,8 +1275,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1488,10 +1534,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
             
   
   
@@ -1509,8 +1555,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2460,9 +2506,9 @@
 <tr>
 <td style="text-align: left;"><strong>ADR-13</strong></td>
 <td style="text-align: left;">Arquitetura de Deploy em Nuvem (Custo Zero de Infraestrutura)</td>
-<td style="text-align: left;">Hugging Face Docker Spaces (exige plano PRO) vs. VPS paga vs. <strong>Vercel (Frontend Next.js) + Render Free Docker (Backend FastAPI) + Supabase (<code>sa-east-1</code>, Postgres 17 + <code>pgvector</code>) + Anthropic API (Claude)</strong></td>
+<td style="text-align: left;">Hugging Face Docker Spaces (exige plano PRO) vs. VPS paga vs. <strong>Vercel (Frontend Next.js) + Render Free (Python 3 + <code>uv</code>, ou Docker <code>./backend/Dockerfile</code>) + Supabase (<code>sa-east-1</code>, Postgres 17 + <code>pgvector</code>) + Anthropic API (Claude)</strong></td>
 <td style="text-align: left;"><strong>Decidido e Publicado (<code>#180</code>)</strong></td>
-<td style="text-align: left;">Mantém custo zero de hospedagem sem exigir cartão de crédito no PaaS de aplicação: a Vercel serve o Next.js (<code>frontend/</code>) com HTTPS/CDN na branch <code>main</code>; o Render Free executa <code>./backend/Dockerfile</code> com porta dinâmica <code>${PORT}</code>, Tesseract OCR e busca lexical <code>bm25</code> (compatível com o teto de 512 MB RAM, evitando OOM de PyTorch/Qwen3 em memória); o Supabase hospeda <code>public.iris_trechos</code> (1.881 chunks + <code>vec_mpnet</code>/<code>vec_qwen3</code>, 50 MB) e <code>docente.*</code> com RLS habilitado via Session Pooler IPv4 (porta 5432, <code>?sslmode=require</code>); e a Anthropic API (<code>claude-haiku-5-5</code>, esforço <code>low</code>) executa os agentes sob opt-in explícito (<code>ADR-11</code>). Em hosts com <span class="arithmatex">\(\ge 4\)</span> GB RAM (Docker local, Cloud Run ou Oracle Cloud Always Free), o mesmo <code>backend/Dockerfile</code> (<code>INSTALL_RAG=true</code>, <code>INSTALL_TORCH_CPU=true</code>) ativa a busca densa <code>qwen3+rerank50</code> contra o mesmo banco Supabase.</td>
+<td style="text-align: left;">Mantém custo zero de hospedagem sem exigir cartão de crédito no PaaS de aplicação: a Vercel serve o Next.js (<code>frontend/</code>) com HTTPS/CDN na branch <code>main</code>; o Render Free executa o backend FastAPI via <code>uv</code> (<code>--no-group docs --no-group dev --no-group voz</code>, porta dinâmica <code>$PORT</code>, busca lexical <code>bm25</code> compatível com o teto de 512 MB RAM, com opção Docker via <code>./backend/Dockerfile</code> quando necessário OCR/voz); o Supabase hospeda <code>public.iris_trechos</code> (1.881 chunks + <code>vec_mpnet</code>/<code>vec_qwen3</code>, 50 MB) e <code>docente.*</code> com RLS habilitado via Session Pooler IPv4 (porta 5432, <code>?sslmode=require</code>); e a Anthropic API (<code>claude-haiku-5-5</code>, esforço <code>low</code>) executa os agentes sob opt-in explícito (<code>ADR-11</code>). Em hosts com <span class="arithmatex">\(\ge 4\)</span> GB RAM (Docker local, Cloud Run ou Oracle Cloud Always Free), o mesmo <code>backend/Dockerfile</code> (<code>INSTALL_RAG=true</code>, <code>INSTALL_TORCH_CPU=true</code>) ativa a busca densa <code>qwen3+rerank50</code> contra o mesmo banco Supabase.</td>
 </tr>
 </tbody>
 </table>
@@ -2620,7 +2666,7 @@
 <p>Para disponibilizar o <strong>Íris</strong> na web preservando o desacoplamento entre interface docente, API de IA e banco de dados, o ambiente de produção segue uma topologia em nuvem controlada exclusivamente pela branch <strong><code>main</code></strong> (promovida via PR <code>dev</code> → <code>main</code>):</p>
 <ul>
 <li><strong>Frontend Web (Vercel — Hobby):</strong> compila <code>frontend/</code> (Next.js 14) apontando <code>NEXT_PUBLIC_API_BASE_URL</code> para a URL HTTPS do backend no Render. PRs na <code>dev</code> recebem URLs de <em>preview</em> isoladas sem afetar produção.</li>
-<li><strong>Backend API (Render — Free Docker):</strong> constrói <code>./backend/Dockerfile</code> (Python 3.12 + <code>uv</code>, UID non-root <code>1000</code>, porta dinâmica <code>${PORT}</code>, Tesseract OCR <code>por</code>) com healthcheck em <code>/api/v1/health</code>, CORS restrito (<code>IRIS_FRONTEND_URL</code>, <code>IRIS_CORS_ORIGINS</code>, <code>IRIS_CORS_ORIGIN_REGEX</code>) e busca <code>bm25</code> ajustada ao limite de 512 MB RAM.</li>
+<li><strong>Backend API (Render — Free, Python 3 + <code>uv</code>):</strong> instala dependências travadas com <code>uv sync --frozen --no-group docs --no-group dev --no-group voz</code> e inicia Uvicorn na porta dinâmica <code>$PORT</code>, com healthcheck em <code>/api/v1/health</code>, CORS restrito (<code>IRIS_FRONTEND_URL</code>, <code>IRIS_CORS_ORIGINS</code>, <code>IRIS_CORS_ORIGIN_REGEX</code>) e busca <code>bm25</code> ajustada ao limite de 512 MB RAM <em>(opção Docker via <code>./backend/Dockerfile</code> disponível para incluir Tesseract OCR <code>por</code> e <code>faster-whisper</code>)</em>.</li>
 <li><strong>Banco PostgreSQL 17 + <code>pgvector</code> (Supabase — <code>sa-east-1</code>):</strong> mantém <code>public.iris_trechos</code> (1.881 trechos + vetores <code>mpnet</code> e <code>qwen3</code>, 50 MB) e <code>docente.*</code> com <strong>RLS habilitado em todas as tabelas</strong>, acessado pelo backend via <strong>Session Pooler IPv4 (porta 5432, <code>?sslmode=require</code>)</strong>.</li>
 <li><strong>Camada de LLM (Anthropic Claude):</strong> usa <code>claude-haiku-5-5</code> (<code>effort: low</code>, fallback <code>claude-sonnet-5-5</code>) com opt-in institucional explícito (<code>IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true</code>).</li>
 </ul>
