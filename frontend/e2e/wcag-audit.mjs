@@ -521,8 +521,14 @@ async function checkLayoutAndTargets(page, { width, checkEtapa5Layout = false })
 
 async function checkKeyboardNavigation(page) {
   await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
+    const prevTabIndex = document.body.getAttribute("tabindex");
+    document.body.setAttribute("tabindex", "-1");
+    document.body.focus({ preventScroll: true });
+    document.body.blur();
+    if (prevTabIndex === null) {
+      document.body.removeAttribute("tabindex");
+    } else {
+      document.body.setAttribute("tabindex", prevTabIndex);
     }
     window.scrollTo(0, 0);
   });

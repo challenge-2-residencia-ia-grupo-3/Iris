@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
+  BookOpenText,
   CheckCircle2,
   ClipboardPaste,
   FileCheck2,
   FileText,
   FileUp,
+  ListChecks,
   Loader2,
   RefreshCw,
   Trash2,
@@ -18,13 +20,18 @@ import {
 import { IrisHeader, STEP_TITLES } from "./IrisHeader";
 import { IrisSidebar } from "./IrisSidebar";
 import { PerfilImport } from "./PerfilImport";
+import { ProseStructurePreview } from "./ProseStructurePreview";
 import {
   ALLOWED_EXTENSIONS,
   IrisApiError,
+  MaterialContentMode,
   MaterialMetadata,
   MIN_MATERIAL_CHARS,
+  ProseStructure,
   computeTextMetrics,
+  detectMaterialContentMode,
   extractPartialProcessingNotice,
+  organizeProseMaterial,
   submitMaterialText,
   uploadMaterialFile,
   validateClientFileFormat,
@@ -35,6 +42,7 @@ import {
   saveStep1StateToSession,
   Step1SelectedFileInfo,
 } from "@/services/catalogsApi";
+import { clearStep4ResultFromSession } from "@/services/agentsApi";
 
 interface Step1MaterialIntakeProps {
   teacherEmail?: string;
@@ -45,13 +53,15 @@ interface Step1MaterialIntakeProps {
 }
 
 /**
- * Componente da Etapa 1 (Issue 1.1.1 — Entrada de Material Didático via Texto e Upload de Documentos).
+ * Componente da Etapa 1 (Issue 1.1.1 — Entrada de Material Didático via Texto e Upload de Documentos,
+ * e Issue #152 — Integração de Textos Corridos / ProseStructure).
  *
  * Atende estritamente:
  * - Área acessível para colagem direta de texto (`textarea`) com preservação UTF-8.
  * - Contador de caracteres e palavras em tempo real, SEM apresentar limite máximo fixo na interface.
  * - Validação do mínimo de 50 caracteres e aviso claro se ultrapassar a capacidade segura da janela de contexto da IA.
  * - Componente de upload drag-and-drop e seleção pelo dispositivo (1 arquivo por envio: `.pdf`, `.docx`, `.txt`).
+ * - Detecção automática e seleção explícita entre questões numeradas e texto corrido (`POST /api/v1/materials/organize-prose`).
  * - Feedback visual e acessível (WCAG 2.1 AA) de formatos aceitos e rejeitados.
  * - Exibição imediata do conteúdo extraído e sanitizado (Zero-Retention PII Scrubber) para conferência docente.
  */
@@ -68,6 +78,9 @@ export function Step1MaterialIntake({
   const fileInputId = useId();
   const statusRegionId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const proseAbortRef = useRef<AbortController | null>(null);
+  const lastOrganizedTextRef = useRef<string>("");
+  const proseStructureRef = useRef<ProseStructure | null>(null);
 
   const [textContent, setTextContent] = useState<string>("");
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -89,6 +102,13 @@ export function Step1MaterialIntake({
   const [confirmedForStep2, setConfirmedForStep2] = useState<boolean>(false);
   const [showUploadZone, setShowUploadZone] = useState<boolean>(true);
 
+  // Modo estrutural do material (Questões numeradas vs. Texto corrido / ProseStructure)
+  const [contentMode, setContentMode] = useState<MaterialContentMode>("questions");
+  const [modeSelectionSource, setModeSelectionSource] = useState<"auto" | "manual">("auto");
+  const [proseStructure, setProseStructure] = useState<ProseStructure | null>(null);
+  const [isOrganizingProse, setIsOrganizingProse] = useState<boolean>(false);
+  const [proseError, setProseError] = useState<string | null>(null);
+
   // Restaura o material e arquivo enviados anteriormente na sessão ao voltar de outras etapas
   useEffect(() => {
     const saved = loadStep1StateFromSession();
@@ -98,6 +118,16 @@ export function Step1MaterialIntake({
       setSelectedFile(saved.selectedFile);
       setConfirmedForStep2(saved.confirmedForStep2);
       setShowUploadZone(saved.selectedFile?.status !== "accepted");
+      const restoredMode = saved.contentMode ?? detectMaterialContentMode(saved.textContent);
+      setContentMode(restoredMode);
+      if (saved.contentMode) {
+        setModeSelectionSource("manual");
+      }
+      if (saved.proseStructure) {
+        proseStructureRef.current = saved.proseStructure;
+        setProseStructure(saved.proseStructure);
+        lastOrganizedTextRef.current = saved.textContent.trim();
+      }
     }
   }, []);
 
@@ -111,6 +141,112 @@ export function Step1MaterialIntake({
 
   // Métricas em tempo real (sem limite máximo fixo de palavras na interface)
   const metrics = computeTextMetrics(textContent);
+
+  /**
+   * Consulta `POST /api/v1/materials/organize-prose` para estruturar textos corridos em `ProseStructure`.
+   */
+  const runOrganizeProse = useCallback(
+    async (rawText: string, { force = false }: { force?: boolean } = {}): Promise<ProseStructure | null> => {
+      const cleaned = rawText.trim();
+      const textMetrics = computeTextMetrics(cleaned);
+      if (!textMetrics.meetsMinimum || textMetrics.exceedsSafeContext) {
+        proseStructureRef.current = null;
+        setProseStructure(null);
+        setProseError(null);
+        lastOrganizedTextRef.current = "";
+        return null;
+      }
+
+      if (!force && lastOrganizedTextRef.current === cleaned && proseStructureRef.current) {
+        return proseStructureRef.current;
+      }
+
+      if (proseAbortRef.current) {
+        proseAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      proseAbortRef.current = controller;
+
+      setIsOrganizingProse(true);
+      setProseError(null);
+
+      try {
+        const structure = await organizeProseMaterial(cleaned, controller.signal);
+        if (controller.signal.aborted) return null;
+        proseStructureRef.current = structure;
+        setProseStructure(structure);
+        lastOrganizedTextRef.current = cleaned;
+        return structure;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return null;
+        }
+        if (controller.signal.aborted) return null;
+        proseStructureRef.current = null;
+        setProseStructure(null);
+        lastOrganizedTextRef.current = cleaned;
+        const msg =
+          err instanceof IrisApiError
+            ? err.message
+            : "Não foi possível organizar a estrutura do texto corrido. Verifique se o backend está ativo.";
+        setProseError(msg);
+        return null;
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsOrganizingProse(false);
+        }
+      }
+    },
+    []
+  );
+
+  // Atualiza detecção automática e dispara organização de texto corrido com debounce suave
+  useEffect(() => {
+    const cleaned = textContent.trim();
+    if (!cleaned || !metrics.meetsMinimum || metrics.exceedsSafeContext) {
+      if (!cleaned) {
+        proseStructureRef.current = null;
+        setProseStructure(null);
+        setProseError(null);
+        lastOrganizedTextRef.current = "";
+      }
+      return;
+    }
+
+    const effectiveMode =
+      modeSelectionSource === "auto" ? detectMaterialContentMode(cleaned) : contentMode;
+
+    if (modeSelectionSource === "auto" && effectiveMode !== contentMode) {
+      setContentMode(effectiveMode);
+    }
+
+    if (effectiveMode !== "prose") {
+      return;
+    }
+
+    if (lastOrganizedTextRef.current === cleaned) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void runOrganizeProse(cleaned);
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    textContent,
+    metrics.meetsMinimum,
+    metrics.exceedsSafeContext,
+    contentMode,
+    modeSelectionSource,
+    runOrganizeProse,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      proseAbortRef.current?.abort();
+    };
+  }, []);
 
   /**
    * Processa o arquivo único via Backend FastAPI (`POST /api/v1/materials/upload`).
@@ -167,12 +303,29 @@ export function Step1MaterialIntake({
       setSelectedFile(acceptedFileInfo);
       setShowUploadZone(false);
 
+      const detectedMode = detectMaterialContentMode(response.raw_text);
+      setModeSelectionSource("auto");
+      setContentMode(detectedMode);
+
+      let organizedProse: ProseStructure | null = null;
+      if (detectedMode === "prose") {
+        organizedProse = await runOrganizeProse(response.raw_text, { force: true });
+      } else {
+        proseStructureRef.current = null;
+        setProseStructure(null);
+        setProseError(null);
+        lastOrganizedTextRef.current = "";
+      }
+
       saveStep1StateToSession({
         textContent: response.raw_text,
         metadata: response.metadata,
         selectedFile: acceptedFileInfo,
         confirmedForStep2: false,
+        contentMode: detectedMode,
+        proseStructure: detectedMode === "prose" ? organizedProse : null,
       });
+      clearStep4ResultFromSession();
 
       if (partialNotice) {
         setFeedbackBanner({
@@ -218,7 +371,32 @@ export function Step1MaterialIntake({
     } finally {
       setIsProcessing(false);
     }
-  }, []);
+  }, [runOrganizeProse]);
+
+  /**
+   * Permite ao professor alternar manualmente entre Questões numeradas e Texto corrido.
+   */
+  const handleSelectContentMode = useCallback(
+    (mode: MaterialContentMode) => {
+      setModeSelectionSource("manual");
+      setContentMode(mode);
+      setConfirmedForStep2(false);
+
+      if (mode === "questions") {
+        proseAbortRef.current?.abort();
+        setIsOrganizingProse(false);
+        setProseError(null);
+        return;
+      }
+
+      const cleaned = textContent.trim();
+      const currentMetrics = computeTextMetrics(cleaned);
+      if (currentMetrics.meetsMinimum && !currentMetrics.exceedsSafeContext) {
+        void runOrganizeProse(cleaned, { force: true });
+      }
+    },
+    [textContent, runOrganizeProse]
+  );
 
   /**
    * Evento de soltar arquivo na área de Drag-and-Drop (garante apenas 1 arquivo por envio).
@@ -290,6 +468,8 @@ export function Step1MaterialIntake({
         metadata: serverMetadata,
         selectedFile,
         confirmedForStep2: true,
+        contentMode,
+        proseStructure: contentMode === "prose" ? proseStructure : null,
       });
       if (onAdvanceToStep2) {
         onAdvanceToStep2(textContent, serverMetadata);
@@ -327,6 +507,27 @@ export function Step1MaterialIntake({
 
     try {
       const response = await submitMaterialText(textContent);
+      const effectiveMode =
+        modeSelectionSource === "auto"
+          ? detectMaterialContentMode(response.raw_text)
+          : contentMode;
+      setContentMode(effectiveMode);
+
+      let finalProseStructure: ProseStructure | null =
+        effectiveMode === "prose" ? proseStructure : null;
+
+      if (effectiveMode === "prose") {
+        const sanitizedChanged = response.raw_text.trim() !== textContent.trim();
+        if (!finalProseStructure || sanitizedChanged || lastOrganizedTextRef.current !== response.raw_text.trim()) {
+          // Reorganiza sobre o texto já anonimizado para garantir Zero-PII na árvore em sessão
+          finalProseStructure = await runOrganizeProse(response.raw_text, { force: true });
+          if (!finalProseStructure && sanitizedChanged) {
+            proseStructureRef.current = null;
+            setProseStructure(null);
+          }
+        }
+      }
+
       setTextContent(response.raw_text);
       setServerMetadata(response.metadata);
       setConfirmedForStep2(true);
@@ -336,7 +537,10 @@ export function Step1MaterialIntake({
         metadata: response.metadata,
         selectedFile,
         confirmedForStep2: true,
+        contentMode: effectiveMode,
+        proseStructure: effectiveMode === "prose" ? finalProseStructure : null,
       });
+      clearStep4ResultFromSession();
 
       const piiCount = response.metadata.pii_removed_count || 0;
       const hadPiiSanitized = Boolean(response.metadata.sanitized && piiCount > 0);
@@ -382,13 +586,22 @@ export function Step1MaterialIntake({
   };
 
   const handleClearAll = () => {
+    proseAbortRef.current?.abort();
+    lastOrganizedTextRef.current = "";
+    proseStructureRef.current = null;
     setTextContent("");
     setSelectedFile(null);
     setServerMetadata(null);
     setFeedbackBanner(null);
     setConfirmedForStep2(false);
     setShowUploadZone(true);
+    setContentMode("questions");
+    setModeSelectionSource("auto");
+    setProseStructure(null);
+    setIsOrganizingProse(false);
+    setProseError(null);
     clearStep1StateFromSession();
+    clearStep4ResultFromSession();
   };
 
   return (
@@ -472,10 +685,10 @@ export function Step1MaterialIntake({
         ref={fileInputRef}
         id={fileInputId}
         type="file"
+        aria-label="Selecionar arquivo de material didático (.pdf, .docx, .txt, .png, .jpg ou .jpeg)"
         accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/png,image/jpeg"
         hidden
         tabIndex={-1}
-        aria-label="Selecionar arquivo de material didático (.pdf, .docx, .txt, .png, .jpg ou .jpeg)"
         onChange={handleFileInputChange}
         className="hidden"
       />
@@ -728,6 +941,80 @@ export function Step1MaterialIntake({
               )}
             </div>
           </div>
+
+          {/* Seletor de Formato Estrutural: Questões Numeradas vs. Texto Corrido (História 1.1.4 / Issue #152) */}
+          <div className="rounded-xl bg-[#F5EDF0]/60 dark:bg-white/5 border border-[#335C67]/15 dark:border-white/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold text-[#0D0221] dark:text-white">
+                Formato estrutural do material
+              </p>
+              <p className="text-[11px] text-[#0D0221]/75 dark:text-white/75">
+                {modeSelectionSource === "auto" && metrics.meetsMinimum
+                  ? contentMode === "prose"
+                    ? "Detectado automaticamente como texto corrido (você pode alterar se preferir)."
+                    : "Detectado automaticamente como questões numeradas (você pode alterar se preferir)."
+                  : "Escolha como o material deve ser organizado nas etapas seguintes."}
+              </p>
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label="Formato estrutural do material"
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                  e.preventDefault();
+                  const next = contentMode === "questions" ? "prose" : "questions";
+                  handleSelectContentMode(next);
+                  const radios = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+                  radios[next === "questions" ? 0 : 1]?.focus();
+                }
+              }}
+              className="inline-flex rounded-xl bg-white dark:bg-[#0D0221] p-1 border border-[#335C67]/25 dark:border-white/15 gap-1 self-start sm:self-auto"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={contentMode === "questions"}
+                tabIndex={contentMode === "questions" ? 0 : -1}
+                onClick={() => handleSelectContentMode("questions")}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg text-xs font-bold transition-colors ${
+                  contentMode === "questions"
+                    ? "bg-[#1F4650] text-white dark:bg-[#9fd0de] dark:text-[#0D0221]"
+                    : "text-[#0D0221]/80 dark:text-white/80 hover:bg-[#F5EDF0] dark:hover:bg-white/10"
+                }`}
+              >
+                <ListChecks className="w-3.5 h-3.5" aria-hidden="true" />
+                Questões numeradas
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={contentMode === "prose"}
+                tabIndex={contentMode === "prose" ? 0 : -1}
+                onClick={() => handleSelectContentMode("prose")}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg text-xs font-bold transition-colors ${
+                  contentMode === "prose"
+                    ? "bg-[#1F4650] text-white dark:bg-[#9fd0de] dark:text-[#0D0221]"
+                    : "text-[#0D0221]/80 dark:text-white/80 hover:bg-[#F5EDF0] dark:hover:bg-white/10"
+                }`}
+              >
+                <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
+                Texto corrido
+              </button>
+            </div>
+          </div>
+
+          {/* Conferência Hierárquica de Textos Corridos (`ProseStructure` via POST /api/v1/materials/organize-prose) */}
+          {contentMode === "prose" && metrics.meetsMinimum && !metrics.exceedsSafeContext && (
+            <ProseStructurePreview
+              structure={proseStructure}
+              isLoading={isOrganizingProse}
+              error={proseError}
+              onRefresh={() => {
+                void runOrganizeProse(textContent, { force: true });
+              }}
+            />
+          )}
 
           {/* Card de arquivo anexado embaixo da conferência do material */}
           {selectedFile?.status === "accepted" && (

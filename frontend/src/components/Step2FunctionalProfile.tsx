@@ -109,6 +109,7 @@ export function Step2FunctionalProfile({
   const [isLoadingCatalog, setIsLoadingCatalog] = useState<boolean>(true);
   const [loadedFromApi, setLoadedFromApi] = useState<boolean>(false);
   const [sessionMaterialPreview, setSessionMaterialPreview] = useState<string>("");
+  const [step1ProseBadge, setStep1ProseBadge] = useState<string | null>(null);
 
   // Passo (A): Seleção cirúrgica de características
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -139,6 +140,12 @@ export function Step2FunctionalProfile({
     const savedStep1 = loadStep1StateFromSession();
     if (savedStep1?.textContent) {
       setSessionMaterialPreview(savedStep1.textContent);
+      if (savedStep1.contentMode === "prose") {
+        const total = savedStep1.proseStructure?.total_elements ?? 0;
+        setStep1ProseBadge(
+          total > 0 ? `Texto corrido · ${total} elementos` : "Texto corrido"
+        );
+      }
     }
 
     let active = true;
@@ -547,8 +554,13 @@ export function Step2FunctionalProfile({
         <main id="conteudo-principal" className="flex-1 min-w-0 flex flex-col gap-5">
           {/* Faixa compacta com material da Etapa 1 (exibida apenas no Passo A) */}
           {effectiveMaterialPreview && currentSubStep === "a" && (
-            <div className="bg-white/85 dark:bg-[#160A30]/90 border border-[#335C67]/20 dark:border-white/15 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+            <div className="bg-white/85 dark:bg-[#160A30]/90 border border-[#335C67]/20 dark:border-white/15 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 min-w-0 max-w-xl">
+                {step1ProseBadge && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F0F2] text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0] flex-shrink-0">
+                    {step1ProseBadge}
+                  </span>
+                )}
                 <span className="truncate text-[#0D0221]/75 dark:text-white/75">
                   <strong>Material:</strong> {effectiveMaterialPreview.slice(0, 110)}
                   {effectiveMaterialPreview.length > 110 ? "..." : ""}

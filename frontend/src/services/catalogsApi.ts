@@ -7,7 +7,12 @@
  * - POST /api/v1/catalogs/characteristics/select
  */
 
-import { IrisApiError, MaterialMetadata } from "./materialsApi";
+import {
+  IrisApiError,
+  MaterialContentMode,
+  MaterialMetadata,
+  ProseStructure,
+} from "./materialsApi";
 import officialTdahCatalogRaw from "../../../rag/catalogs/tdah_caracteristicas_funcionais.json";
 
 export interface Step1SelectedFileInfo {
@@ -24,6 +29,8 @@ export interface Step1SessionState {
   metadata: MaterialMetadata | null;
   selectedFile: Step1SelectedFileInfo | null;
   confirmedForStep2: boolean;
+  contentMode?: MaterialContentMode;
+  proseStructure?: ProseStructure | null;
 }
 
 export interface BibliographicReferenceItem {

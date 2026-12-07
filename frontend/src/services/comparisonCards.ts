@@ -4,6 +4,7 @@
  * funcional oficial, marcam o que mudou entre original e adaptado e identificam os andaimes aplicados.
  */
 import type { CharacteristicItem } from "./catalogsApi";
+import type { MaterialContentMode, ProseStructure } from "./materialsApi";
 
 export type NivelAndaime = 1 | 2 | 3;
 
@@ -19,10 +20,16 @@ export interface QuestaoEtapa5 {
   id_caracteristica: string;
   nivel: NivelAndaime;
   adaptacao_aplicada: boolean;
+  /** Rótulo da seção ou bloco quando o material é texto corrido. */
+  rotulo?: string | null;
+  /** Tipo de unidade estrutural ("questao" | "secao" | "bloco"). */
+  tipo_unidade?: "questao" | "secao" | "bloco";
 }
 
 export interface Step5Entrada {
   titulo?: string;
+  content_mode?: MaterialContentMode;
+  prose_structure?: ProseStructure | null;
   questoes: QuestaoEtapa5[];
 }
 
@@ -32,7 +39,12 @@ export const STEP5_ADAPTACAO_STORAGE_KEY = "iris_session_step5_adaptacao_v1";
 /** Confere o que veio do sessionStorage antes de usar: formato inválido vira "sem adaptação". */
 export function validarEntrada(bruto: unknown): Step5Entrada | null {
   if (!bruto || typeof bruto !== "object") return null;
-  const { titulo, questoes } = bruto as { titulo?: unknown; questoes?: unknown };
+  const { titulo, questoes, content_mode, prose_structure } = bruto as {
+    titulo?: unknown;
+    questoes?: unknown;
+    content_mode?: unknown;
+    prose_structure?: unknown;
+  };
   if (!Array.isArray(questoes) || questoes.length === 0) return null;
   const ids = new Set<string>();
   const saida: QuestaoEtapa5[] = [];
@@ -47,6 +59,12 @@ export function validarEntrada(bruto: unknown): Step5Entrada | null {
       (nivel !== 1 && nivel !== 2 && nivel !== 3)
     ) return null;
     ids.add(r.id);
+    const tipoUnidade =
+      r.tipo_unidade === "questao" || r.tipo_unidade === "secao" || r.tipo_unidade === "bloco"
+        ? r.tipo_unidade
+        : undefined;
+    const rotulo =
+      typeof r.rotulo === "string" && r.rotulo.trim() ? r.rotulo.trim() : undefined;
     saida.push({
       id: r.id,
       original: r.original,
@@ -56,9 +74,25 @@ export function validarEntrada(bruto: unknown): Step5Entrada | null {
       id_caracteristica: r.id_caracteristica,
       nivel,
       adaptacao_aplicada: r.adaptacao_aplicada !== false,
+      ...(rotulo ? { rotulo } : {}),
+      ...(tipoUnidade ? { tipo_unidade: tipoUnidade } : {}),
     });
   }
-  return { titulo: typeof titulo === "string" ? titulo : undefined, questoes: saida };
+  const modoValido: MaterialContentMode | undefined =
+    content_mode === "prose" || content_mode === "questions" ? content_mode : undefined;
+  const proseValida: ProseStructure | undefined =
+    prose_structure &&
+    typeof prose_structure === "object" &&
+    Array.isArray((prose_structure as ProseStructure).root_nodes)
+      ? (prose_structure as ProseStructure)
+      : undefined;
+
+  return {
+    titulo: typeof titulo === "string" ? titulo : undefined,
+    ...(modoValido ? { content_mode: modoValido } : {}),
+    ...(proseValida ? { prose_structure: proseValida } : {}),
+    questoes: saida,
+  };
 }
 
 export const PRINCIPIO_DUA_ROTULO: Record<string, string> = {
