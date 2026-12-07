@@ -84,7 +84,7 @@ class DatabaseUnavailableError(RuntimeError):
 class PostgresConnectionManager:
     """Gerencia conexões transacionais e inicialização idempotente do schema `docente`."""
 
-    def __init__(self, dsn: str | None = None, *, connect_timeout: int = 3) -> None:
+    def __init__(self, dsn: str | None = None, *, connect_timeout: int = 5) -> None:
         self._dsn = dsn
         self._connect_timeout = connect_timeout
         self._schema_ready = False
