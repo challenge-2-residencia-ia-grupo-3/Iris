@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
+import { resolveChromeExecutable } from "./wcag-audit.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -28,15 +29,15 @@ async function runAxe(page, label) {
   });
 
   const violations = results.violations || [];
-  const critical = violations.filter((v) => v.impact === "critical");
-  console.log(`[axe prose ${label}] ${violations.length} violation(s) (${critical.length} critical).`);
+  const blocking = violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+  console.log(`[axe prose ${label}] ${violations.length} violation(s) (${blocking.length} critical/serious).`);
   for (const v of violations) {
     const sample = (v.nodes || []).slice(0, 2).map((n) => n.target.join(" ")).join(", ");
     console.log(`  - [${v.impact}] ${v.id}: ${v.help} (${sample})`);
   }
   assert(
-    critical.length === 0,
-    `axe (${label}) encontrou ${critical.length} violação(ões) crítica(s): ${critical.map((c) => c.id).join(", ")}`
+    blocking.length === 0,
+    `axe (${label}) encontrou ${blocking.length} violação(ões) bloqueante(s): ${blocking.map((c) => `${c.id}[${c.impact}]`).join(", ")}`
   );
 }
 
@@ -56,7 +57,11 @@ async function main() {
   const healthResp = await fetch(`${BACKEND_URL}/api/v1/health`);
   assert(healthResp.ok, `/api/v1/health retornou HTTP ${healthResp.status}`);
 
-  const browser = await chromium.launch({ headless: true });
+  const executablePath = resolveChromeExecutable();
+  const browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+  });
   const context = await browser.newContext({
     reducedMotion: "reduce",
     viewport: { width: 1280, height: 800 },

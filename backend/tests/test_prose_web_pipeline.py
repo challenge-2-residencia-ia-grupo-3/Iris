@@ -236,6 +236,59 @@ class TestProseWebPipeline(unittest.TestCase):
             self.assertLessEqual(len(trace.adaptado), MAX_ENUNCIADO)
         self.assertIn("Fim.", "\n\n".join(t.original for t in res.questoes_trace))
 
+    def test_heading_markdown_curto_15_chars_faz_fallback_sem_estourar_min_length(self) -> None:
+        # 15 chars exatos: após remover "# ", sobram 13 chars (< MIN_ADAPTATION_CHARS)
+        texto_curto = "# Título curto!"
+        self.assertEqual(len(texto_curto), 15)
+
+        res = run_multiagent_adaptation(
+            MultiAgentMaterialRequest(
+                text=texto_curto,
+                content_mode="prose",
+                selected_ids=[ID_COMANDOS_MULTIPLOS],
+                nivel=1,
+                provider="extractive",
+            )
+        )
+
+        self.assertEqual(res.status, "success")
+        self.assertEqual(res.content_mode, "prose")
+        self.assertEqual(res.total_questoes, 1)
+        self.assertGreaterEqual(len(res.questoes_trace[0].original), 15)
+
+    def test_modo_auto_preserva_questao_sem_numero_com_alternativas_sem_fatiar(self) -> None:
+        contexto_longo = (
+            "Durante o século XIX, transformações econômicas e sociais alteraram as relações de trabalho "
+            "e o cotidiano urbano em diferentes regiões do país. "
+        ) * 28
+        questao_mc_longa = (
+            f"{contexto_longo.strip()}\n\n"
+            "Com base no texto apresentado, assinale a alternativa correta:\n"
+            "a) A urbanização reduziu integralmente as desigualdades regionais.\n"
+            "b) As mudanças produtivas reorganizaram o trabalho e o espaço urbano.\n"
+            "c) O setor industrial substituiu imediatamente toda a produção agrícola.\n"
+            "d) As relações de trabalho permaneceram inalteradas durante o período.\n"
+            "e) Não houve impacto social decorrente da expansão urbana."
+        )
+        self.assertGreater(len(questao_mc_longa), PROSE_BLOCK_MAX_CHARS)
+
+        res = run_multiagent_adaptation(
+            MultiAgentMaterialRequest(
+                text=questao_mc_longa,
+                content_mode="auto",
+                selected_ids=[ID_COMANDOS_MULTIPLOS],
+                nivel=2,
+                provider="extractive",
+            )
+        )
+
+        self.assertEqual(res.status, "success")
+        self.assertEqual(res.content_mode, "questions")
+        self.assertIsNone(res.prose_structure)
+        self.assertEqual(res.total_questoes, 1)
+        self.assertEqual(res.questoes_trace[0].tipo_unidade, "questao")
+        self.assertIn("b) As mudanças produtivas", res.questoes_trace[0].original)
+
     def test_content_mode_invalido_dispara_erro_de_validacao(self) -> None:
         with self.assertRaises(ValueError):
             MultiAgentMaterialRequest(

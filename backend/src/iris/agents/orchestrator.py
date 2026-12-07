@@ -61,6 +61,7 @@ PROVEDORES_ACEITOS = frozenset(
 MODOS_CONTEUDO_ACEITOS = frozenset({"auto", "questions", "prose"})
 PROSE_BLOCK_MAX_CHARS = 4_000
 MIN_ADAPTATION_CHARS = 15
+_RE_ALTERNATIVA_MC = re.compile(r"(?m)^\s*\(?[a-eA-E][.)]\s+\S+")
 _CONCEITO_GENERICO = "conteudo_curricular"
 
 AVISO_DOCENTE_EXTERNO = (
@@ -662,6 +663,15 @@ def _segmentar_prose_structure(
         normalizados.append((tipo, rotulo, texto))
         idx_b += 1
 
+    # Fallback para textos curtos válidos (>= 15 chars) que encolheram após remoção de marcadores (ex.: "# Título")
+    if (
+        len(normalizados) == 1
+        and len(normalizados[0][2]) < MIN_ADAPTATION_CHARS
+        and len(texto_fallback.strip()) >= MIN_ADAPTATION_CHARS
+    ):
+        tipo_u, rotulo_u, _ = normalizados[0]
+        normalizados[0] = (tipo_u, rotulo_u, texto_fallback.strip())
+
     # Fatiamento seguro para respeitar MAX_ENUNCIADO na Etapa 5 (com margem para marcações de andaime)
     unidades: list[tuple[str, str, str, Optional[str], str, str]] = []
     contador = 1
@@ -784,9 +794,11 @@ class MultiAgentOrchestrator:
             else:
                 estrutura = decompose_material(texto_limpo)
                 ctx_por_id = {cb.id: cb for cb in estrutura.context_blocks}
+                tem_alternativas_mc = len(_RE_ALTERNATIVA_MC.findall(texto_limpo)) >= 2
                 usar_prosa = (
                     req.content_mode == "auto"
                     and not estrutura.questions
+                    and not tem_alternativas_mc
                     and estrutura.prose_structure is not None
                     and bool(estrutura.prose_structure.root_nodes)
                 )

@@ -80,6 +80,7 @@ export function Step1MaterialIntake({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const proseAbortRef = useRef<AbortController | null>(null);
   const lastOrganizedTextRef = useRef<string>("");
+  const proseStructureRef = useRef<ProseStructure | null>(null);
 
   const [textContent, setTextContent] = useState<string>("");
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -123,6 +124,7 @@ export function Step1MaterialIntake({
         setModeSelectionSource("manual");
       }
       if (saved.proseStructure) {
+        proseStructureRef.current = saved.proseStructure;
         setProseStructure(saved.proseStructure);
         lastOrganizedTextRef.current = saved.textContent.trim();
       }
@@ -148,14 +150,15 @@ export function Step1MaterialIntake({
       const cleaned = rawText.trim();
       const textMetrics = computeTextMetrics(cleaned);
       if (!textMetrics.meetsMinimum || textMetrics.exceedsSafeContext) {
+        proseStructureRef.current = null;
         setProseStructure(null);
         setProseError(null);
         lastOrganizedTextRef.current = "";
         return null;
       }
 
-      if (!force && lastOrganizedTextRef.current === cleaned && proseStructure) {
-        return proseStructure;
+      if (!force && lastOrganizedTextRef.current === cleaned && proseStructureRef.current) {
+        return proseStructureRef.current;
       }
 
       if (proseAbortRef.current) {
@@ -170,6 +173,7 @@ export function Step1MaterialIntake({
       try {
         const structure = await organizeProseMaterial(cleaned, controller.signal);
         if (controller.signal.aborted) return null;
+        proseStructureRef.current = structure;
         setProseStructure(structure);
         lastOrganizedTextRef.current = cleaned;
         return structure;
@@ -178,6 +182,7 @@ export function Step1MaterialIntake({
           return null;
         }
         if (controller.signal.aborted) return null;
+        proseStructureRef.current = null;
         setProseStructure(null);
         lastOrganizedTextRef.current = cleaned;
         const msg =
@@ -192,7 +197,7 @@ export function Step1MaterialIntake({
         }
       }
     },
-    [proseStructure]
+    []
   );
 
   // Atualiza detecção automática e dispara organização de texto corrido com debounce suave
@@ -200,6 +205,7 @@ export function Step1MaterialIntake({
     const cleaned = textContent.trim();
     if (!cleaned || !metrics.meetsMinimum || metrics.exceedsSafeContext) {
       if (!cleaned) {
+        proseStructureRef.current = null;
         setProseStructure(null);
         setProseError(null);
         lastOrganizedTextRef.current = "";
@@ -233,7 +239,6 @@ export function Step1MaterialIntake({
     metrics.exceedsSafeContext,
     contentMode,
     modeSelectionSource,
-    proseStructure,
     runOrganizeProse,
   ]);
 
@@ -306,6 +311,7 @@ export function Step1MaterialIntake({
       if (detectedMode === "prose") {
         organizedProse = await runOrganizeProse(response.raw_text, { force: true });
       } else {
+        proseStructureRef.current = null;
         setProseStructure(null);
         setProseError(null);
         lastOrganizedTextRef.current = "";
@@ -516,6 +522,7 @@ export function Step1MaterialIntake({
           // Reorganiza sobre o texto já anonimizado para garantir Zero-PII na árvore em sessão
           finalProseStructure = await runOrganizeProse(response.raw_text, { force: true });
           if (!finalProseStructure && sanitizedChanged) {
+            proseStructureRef.current = null;
             setProseStructure(null);
           }
         }
@@ -581,6 +588,7 @@ export function Step1MaterialIntake({
   const handleClearAll = () => {
     proseAbortRef.current?.abort();
     lastOrganizedTextRef.current = "";
+    proseStructureRef.current = null;
     setTextContent("");
     setSelectedFile(null);
     setServerMetadata(null);
