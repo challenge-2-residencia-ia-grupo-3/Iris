@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Gera o PDF oficial de entrega da Aplicação Funcional End-to-End (Plataforma Íris).
+"""Gera o relatório técnico oficial em PDF da Aplicação Funcional End-to-End (Plataforma Íris).
+
+Padrão editorial de engenharia:
+- Folha de rosto limpa sobre fundo branco com marca vetorial da Íris;
+- Geração em duas passagens com Sumário e Lista de Figuras automáticos;
+- Paginação fluida contínua, margens generosas, corpo 9.8pt e tabelas estilo booktabs;
+- Sumário navegável (PDF Outline / bookmarks) e metadados completos.
 
 Uso:
-    uv run --frozen python scripts/gerar_pdf_aplicacao_e2e.py
+    .venv/bin/python scripts/gerar_pdf_aplicacao_e2e.py
 """
 from __future__ import annotations
 
@@ -13,666 +19,1138 @@ import pymupdf
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIG_DIR = REPO_ROOT / "docs" / "figuras"
+BRAND_DIR = REPO_ROOT / "assets" / "iris"
 OUT_DIR = REPO_ROOT / "docs" / "entregas"
 OUT_PDF = OUT_DIR / "semana6_aplicacao_e2e.pdf"
 
-CSS = """
+MARGIN_X = 60.0
+MARGIN_TOP = 60.0
+MARGIN_BOTTOM = 56.0
+
+
+def _build_archive_and_font_css() -> tuple[pymupdf.Archive, str]:
+    archive = pymupdf.Archive(str(FIG_DIR))
+    if BRAND_DIR.exists():
+        archive.add(str(BRAND_DIR))
+
+    font_rules: list[str] = []
+    supp_fonts = Path("/System/Library/Fonts/Supplemental")
+    sys_fonts = Path("/System/Library/Fonts")
+
+    if (supp_fonts / "Arial.ttf").exists():
+        archive.add(str(supp_fonts))
+        font_rules.append(
+            '@font-face { font-family: "ReportSans"; src: url("Arial.ttf"); font-weight: normal; font-style: normal; }'
+        )
+        if (supp_fonts / "Arial Bold.ttf").exists():
+            font_rules.append(
+                '@font-face { font-family: "ReportSans"; src: url("Arial Bold.ttf"); font-weight: bold; font-style: normal; }'
+            )
+        if (supp_fonts / "Arial Italic.ttf").exists():
+            font_rules.append(
+                '@font-face { font-family: "ReportSans"; src: url("Arial Italic.ttf"); font-weight: normal; font-style: italic; }'
+            )
+        if (supp_fonts / "Arial Bold Italic.ttf").exists():
+            font_rules.append(
+                '@font-face { font-family: "ReportSans"; src: url("Arial Bold Italic.ttf"); font-weight: bold; font-style: italic; }'
+            )
+
+    if (sys_fonts / "Menlo.ttc").exists():
+        archive.add(str(sys_fonts))
+        font_rules.append(
+            '@font-face { font-family: "ReportMono"; src: url("Menlo.ttc"); font-weight: normal; font-style: normal; }'
+        )
+
+    return archive, "\n".join(font_rules)
+
+
+BASE_CSS = """
 body {
-    font-family: Helvetica, Arial, sans-serif;
+    font-family: "ReportSans", Helvetica, Arial, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.46;
+    color: #1c2426;
+}
+
+/* Capa / Folha de Rosto */
+.cover-header {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 18pt;
+}
+.cover-header td {
+    border: none;
+    padding: 0;
+    vertical-align: middle;
+}
+.cover-inst {
+    font-size: 7.8pt;
+    letter-spacing: 0.4pt;
+    color: #526266;
+    text-transform: uppercase;
+    margin: 0 0 2pt 0;
+}
+.cover-prog {
     font-size: 8.6pt;
-    line-height: 1.36;
-    color: #132325;
-}
-.hero {
-    background-color: #143d40;
-    color: #ffffff;
-    padding: 8.5pt 12pt;
-    margin-bottom: 5pt;
-}
-.hero-kicker {
-    font-size: 7.2pt;
-    color: #9ec5c7;
+    color: #143d40;
     font-weight: bold;
-    margin-bottom: 2pt;
-}
-.hero-title {
-    font-size: 14.2pt;
-    font-weight: bold;
-    color: #ffffff;
-    margin: 0 0 2.5pt 0;
-}
-.hero-sub {
-    font-size: 8.2pt;
-    color: #edf2f2;
     margin: 0;
 }
-.meta-box {
-    background-color: #eef3f3;
-    border: 0.7pt solid #cbd5e1;
-    padding: 4.5pt 8pt;
-    margin-bottom: 5pt;
-    font-size: 7.5pt;
-    line-height: 1.32;
+.cover-rule {
+    border: none;
+    border-top: 1.2pt solid #143d40;
+    margin: 0 0 22pt 0;
 }
-.exec-box {
-    background-color: #f4f9f8;
-    border-left: 3pt solid #143d40;
-    border-top: 0.5pt solid #d8e5e5;
-    border-right: 0.5pt solid #d8e5e5;
-    border-bottom: 0.5pt solid #d8e5e5;
-    padding: 5pt 8pt;
-    margin-bottom: 5pt;
-    font-size: 7.9pt;
-    line-height: 1.32;
+.cover-kicker {
+    font-size: 8.5pt;
+    color: #526266;
+    letter-spacing: 0.6pt;
+    text-transform: uppercase;
+    margin: 0 0 6pt 0;
 }
-h1 {
-    font-size: 10.6pt;
+.cover-title {
+    font-size: 21pt;
     font-weight: bold;
     color: #143d40;
-    border-bottom: 1.2pt solid #143d40;
-    padding-bottom: 2pt;
-    margin: 5pt 0 3.5pt 0;
+    line-height: 1.18;
+    margin: 0 0 6pt 0;
+}
+.cover-subtitle {
+    font-size: 11.5pt;
+    color: #364549;
+    line-height: 1.38;
+    margin: 0 0 20pt 0;
+}
+.abstract-label {
+    font-size: 8.2pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5pt;
+    color: #143d40;
+    margin: 0 0 5pt 0;
+}
+.abstract-text {
+    font-size: 9.4pt;
+    line-height: 1.48;
+    color: #253235;
+    margin: 0 0 18pt 0;
+    text-align: justify;
+}
+.meta-grid {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 0.8pt solid #143d40;
+    border-bottom: 0.8pt solid #143d40;
+    margin: 6pt 0 16pt 0;
+    font-size: 8.4pt;
+    line-height: 1.36;
+}
+.meta-grid td {
+    border: none;
+    border-bottom: 0.4pt solid #e1e8ea;
+    padding: 4.5pt 4pt;
+    vertical-align: top;
+}
+.meta-grid tr:last-child td {
+    border-bottom: none;
+}
+.meta-key {
+    width: 24%;
+    font-weight: bold;
+    color: #143d40;
+}
+.meta-val {
+    width: 76%;
+    color: #1c2426;
+}
+
+/* Sumário (Índice) */
+.toc-title {
+    font-size: 14pt;
+    font-weight: bold;
+    color: #143d40;
+    border-bottom: 0.9pt solid #143d40;
+    padding-bottom: 4pt;
+    margin: 0 0 12pt 0;
+}
+.toc-subtitle {
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #143d40;
+    border-bottom: 0.5pt solid #cfd8dc;
+    padding-bottom: 3pt;
+    margin: 16pt 0 8pt 0;
+}
+.toc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 8pt 0;
+    font-size: 9pt;
+    line-height: 1.42;
+}
+.toc-table td {
+    border: none;
+    border-bottom: 0.35pt solid #e8eef0;
+    padding: 3.2pt 2pt;
+    vertical-align: baseline;
+}
+.toc-h1 {
+    font-weight: bold;
+    color: #1c2426;
+}
+.toc-h2 {
+    padding-left: 14pt;
+    color: #46575b;
+    font-size: 8.6pt;
+}
+.toc-fig {
+    color: #364549;
+    font-size: 8.4pt;
+}
+.toc-pg {
+    width: 34pt;
+    text-align: right;
+    color: #526266;
+    font-size: 8.6pt;
+}
+
+/* Títulos e Prosa do Corpo */
+h1 {
+    font-size: 13pt;
+    font-weight: bold;
+    color: #143d40;
+    border-bottom: 0.8pt solid #143d40;
+    padding-bottom: 3pt;
+    margin: 16pt 0 8pt 0;
+    page-break-after: avoid;
+}
+h1.first-section {
+    margin-top: 0;
+}
+h1.new-page {
+    margin-top: 0;
+    page-break-before: always;
 }
 h2 {
-    font-size: 9.3pt;
+    font-size: 10.4pt;
     font-weight: bold;
-    color: #1d4e52;
-    margin: 6.5pt 0 3pt 0;
+    color: #1e4b4f;
+    margin: 12pt 0 5pt 0;
+    page-break-after: avoid;
 }
 p {
-    margin: 0 0 4.5pt 0;
+    margin: 0 0 6.5pt 0;
     text-align: left;
 }
-ul {
-    margin: 2.5pt 0 5pt 14pt;
+ul, ol {
+    margin: 2pt 0 8pt 16pt;
     padding: 0;
 }
 li {
-    margin-bottom: 2.5pt;
+    margin-bottom: 3.5pt;
 }
-table {
+
+/* Código inline limpo (sem fundo cinza que polui a leitura) */
+code {
+    font-family: "ReportMono", Courier, monospace;
+    font-size: 8.1pt;
+    color: #1f3c40;
+}
+
+/* Blocos de código e logs sóbrios */
+pre {
+    font-family: "ReportMono", Courier, monospace;
+    font-size: 7.4pt;
+    line-height: 1.38;
+    background-color: #f7f9f9;
+    border: 0.5pt solid #d5dfe2;
+    padding: 7pt 9pt;
+    margin: 5pt 0 10pt 0;
+    white-space: pre-wrap;
+    color: #1c2426;
+    page-break-inside: avoid;
+}
+
+/* Tabelas estilo Booktabs puro (padrão técnico/científico, fundo branco) */
+.tbl-cap {
+    font-size: 8.6pt;
+    color: #364549;
+    margin: 10pt 0 4pt 0;
+    page-break-after: avoid;
+}
+.tbl-cap b {
+    color: #143d40;
+}
+table.booktabs {
     width: 100%;
     border-collapse: collapse;
-    margin: 2.5pt 0 4.5pt 0;
-    font-size: 7.45pt;
-    line-height: 1.24;
-}
-th {
-    background-color: #143d40;
-    color: #ffffff;
-    text-align: left;
-    padding: 2.6pt 4.5pt;
-    border: 0.5pt solid #143d40;
-    font-weight: bold;
-}
-td {
-    padding: 2.3pt 4.5pt;
-    border: 0.5pt solid #cbd5e1;
-    vertical-align: top;
-}
-tr.alt td {
-    background-color: #f6f9f9;
-}
-code {
-    font-family: Courier, monospace;
-    font-size: 7.5pt;
-    background-color: #eef3f3;
-    color: #143d40;
-}
-pre {
-    font-family: Courier, monospace;
-    font-size: 6.8pt;
-    line-height: 1.3;
-    background-color: #f4f7f7;
-    border: 0.6pt solid #cbd5e1;
-    border-left: 2.6pt solid #143d40;
-    padding: 5pt 7pt;
-    margin: 3pt 0 5.5pt 0;
-    white-space: pre-wrap;
-    color: #132325;
-}
-.callout {
-    background-color: #f0f7f6;
-    border-left: 3pt solid #156f4e;
-    padding: 5.5pt 9pt;
-    margin: 5pt 0 5pt 0;
-    font-size: 8.1pt;
-    line-height: 1.35;
-}
-.callout-warn {
-    background-color: #fffbeb;
-    border-left: 3pt solid #b45309;
-    padding: 5.5pt 9pt;
-    margin: 4.5pt 0 5.5pt 0;
-    font-size: 8pt;
+    border-top: 1.1pt solid #143d40;
+    border-bottom: 1.1pt solid #143d40;
+    margin: 0 0 11pt 0;
+    font-size: 8.3pt;
     line-height: 1.34;
 }
-.fig-box {
+table.booktabs th {
+    color: #143d40;
+    font-weight: bold;
+    text-align: left;
+    padding: 5pt 5pt;
+    border: none;
+    border-bottom: 0.75pt solid #143d40;
+    vertical-align: bottom;
+}
+table.booktabs td {
+    padding: 4.5pt 5pt;
+    border: none;
+    border-bottom: 0.35pt solid #e3eaec;
+    vertical-align: top;
+}
+table.booktabs tr:last-child td {
+    border-bottom: none;
+}
+
+/* Figuras com moldura hairline e legenda técnica abaixo */
+.figure {
+    margin: 8pt 0 11pt 0;
+    page-break-inside: avoid;
+}
+.figure.new-page {
+    margin-top: 0;
+    page-break-before: always;
+}
+.fig-frame {
     text-align: center;
-    margin: 4pt 0 6pt 0;
+    border: 0.5pt solid #d4dde0;
+    padding: 4pt;
+    background-color: #ffffff;
 }
 .fig-cap {
-    font-size: 7.6pt;
-    color: #4b6163;
-    text-align: center;
-    margin-top: 2.5pt;
-    font-style: italic;
-}
-.shot-card {
-    border: 0.75pt solid #cbd5e1;
-    background-color: #f9fbfb;
-    padding: 6pt 8pt;
-    margin: 5pt 0 7pt 0;
-}
-.shot-hdr {
-    font-size: 8.8pt;
-    font-weight: bold;
-    color: #143d40;
-    border-bottom: 0.5pt solid #dce6e6;
-    padding-bottom: 2.5pt;
-    margin: 0 0 5pt 0;
-}
-.shot-img-wrap {
-    text-align: center;
-    margin: 0 0 4.5pt 0;
-}
-.shot-desc {
-    font-size: 7.8pt;
-    color: #27373a;
+    font-size: 8.3pt;
+    color: #46575b;
     line-height: 1.35;
-    margin: 0;
+    margin: 4.5pt 0 0 0;
 }
-.kpi-table td {
-    text-align: center;
-    background-color: #f0f7f6;
-    border: 0.7pt solid #a7d4c4;
-    padding: 5.5pt 4pt;
-}
-.kpi-val {
-    font-size: 12.4pt;
-    font-weight: bold;
+.fig-cap b {
     color: #143d40;
 }
-.kpi-lbl {
-    font-size: 7.4pt;
-    color: #334155;
+
+/* Nota técnica discreta (sem bordas grossas coloridas) */
+.tech-note {
+    border-top: 0.6pt solid #cfd8dc;
+    border-bottom: 0.6pt solid #cfd8dc;
+    padding: 7pt 9pt;
+    margin: 8pt 0 10pt 0;
+    font-size: 8.8pt;
+    line-height: 1.42;
+    color: #253235;
+    page-break-inside: avoid;
 }
 """
 
 
-def _wrap_page(body_html: str) -> str:
-    return f"<html><head><meta charset='utf-8'></head><body>{body_html}</body></html>"
+def _wrap_html(body: str) -> str:
+    return f"<html><head><meta charset='utf-8'></head><body>{body}</body></html>"
 
 
-def _shot_card(title: str, img_name: str, flow_summary: str, width: int = 415) -> str:
+FIG_REGISTRY: dict[int, str] = {}
+
+
+def _figure_block(
+    fig_num: int,
+    title: str,
+    img_name: str,
+    analysis: str,
+    width: int = 440,
+    new_page: bool = False,
+) -> str:
+    FIG_REGISTRY[fig_num] = f"Figura {fig_num} — {title}"
+    cls = "figure new-page" if new_page else "figure"
     return f"""
-  <div class="shot-card">
-    <div class="shot-hdr">{title}</div>
-    <div class="shot-img-wrap">
+  <div class="{cls}">
+    <div class="fig-frame">
       <img src="{img_name}" width="{width}" />
     </div>
-    <p class="shot-desc">{flow_summary}</p>
+    <p class="fig-cap"><b>Figura {fig_num} — {title}.</b> {analysis}</p>
   </div>
 """
 
 
-def _build_pages() -> list[str]:
-    page1 = _wrap_page("""
-  <div class="hero">
-    <div class="hero-kicker">RESIDÊNCIA EM IA — CHALLENGE 2 • UNB • LAB LIVRE • ELDORADO • SOFTEX • MCTI</div>
-    <div class="hero-title">Plataforma Íris — Aplicação Funcional End-to-End</div>
-    <div class="hero-sub">Documentação Técnica, Arquitetura em Nuvem, Observabilidade e Demonstração Ponta a Ponta em Produção</div>
-  </div>
-
-  <div class="meta-box">
-    <b>Equipe:</b> Grupo 3 (Turma 1) &nbsp;|&nbsp;
-    <b>Repositório:</b> <code>challenge-2-residencia-ia-grupo-3/Iris</code> &nbsp;|&nbsp;
-    <b>Teams (<code>4_Second Challenge</code>):</b> <code>semana6_aplicacao_e2e.pdf</code> + <code>demo_aplicacao_e2e.mp4</code><br/>
-    <b>Frontend:</b> <code>https://iris-two-tan.vercel.app</code> &nbsp;|&nbsp;
-    <b>API Health:</b> <code>https://iris-95ee.onrender.com/api/v1/health</code>
-  </div>
-
-  <div class="exec-box">
-    <b>Sumário Executivo:</b> Professores e especialistas AEE enfrentam sobrecarga ao adaptar atividades para estudantes com <b>TDAH</b>, enquanto LLMs genéricos causam <i>efeito muleta</i> e expõem dados de menores. A <b>Plataforma Íris</b> resolve esse problema em <b>5 etapas</b> com adaptação <b>cirúrgica</b> por barreira funcional, travas curriculares (<b>TRCC &ge; 95%</b>), RAG científico (<b>1.881 chunks</b>), multiagentes multimodais e arquitetura <b>Zero-Database</b> (LGPD).
-  </div>
-
-  <h1>1. Integrantes da Equipe (Grupo 3)</h1>
-  <table>
+def _build_cover_html() -> str:
+    return _wrap_html("""
+  <table class="cover-header">
     <tr>
-      <th style="width:23%;">Integrante</th>
-      <th style="width:15%;">GitHub</th>
-      <th style="width:62%;">Responsabilidade Técnica na Solução End-to-End</th>
-    </tr>
-    <tr>
-      <td><b>Ian Costa Guimarães</b></td>
-      <td><code>@iancostag</code></td>
-      <td>Cliente híbrido LLM (Anthropic/Ollama/Groq), Agente Extrator Curricular, CI/CD, Docker e deploy em nuvem.</td>
-    </tr>
-    <tr class="alt">
-      <td><b>Maria Eduarda</b></td>
-      <td><code>@Madu030</code></td>
-      <td>Agente Auditor (TRCC), segurança Zero-PII/Zero-Database, voz, Perfil Portátil, Etapa 5 e avaliação empírica.</td>
-    </tr>
-    <tr>
-      <td><b>Matheus Rosa</b></td>
-      <td><code>@matheushpr94</code></td>
-      <td>Corpus científico (1.881 chunks DUA/MEC/TDAH), banco vetorial <code>pgvector</code>, RAG e estudo LLM &times; RAG.</td>
-    </tr>
-    <tr class="alt">
-      <td><b>Samantha Yumi</b></td>
-      <td><code>@ySamantha</code></td>
-      <td>Interface docente acessível (Next.js 14 / WCAG 2.1 AA), fluxo de 5 etapas, catálogo de barreiras e engajamento.</td>
-    </tr>
-    <tr>
-      <td><b>Sarah Gleice</b></td>
-      <td><code>@sarahgleice</code></td>
-      <td>Ingestão multimodal (texto/PDF/DOCX/OCR), decomposição estrutural, sanitização PII e UI da Etapa 1.</td>
+      <td style="width: 46pt;">
+        <img src="iris-master.svg" width="38" />
+      </td>
+      <td>
+        <p class="cover-inst">Universidade de Brasília (UnB) &bull; Lab Livre &bull; Instituto Eldorado &bull; Softex &bull; MCTI</p>
+        <p class="cover-prog">Residência em Inteligência Artificial &mdash; Challenge 2 (Turma 1)</p>
+      </td>
     </tr>
   </table>
 
-  <h1>2. Cobertura dos 7 Componentes Obrigatórios</h1>
-  <table>
+  <hr class="cover-rule" />
+
+  <p class="cover-kicker">Relatório Técnico &bull; Entrega da Aplicação Funcional End-to-End</p>
+  <div class="cover-title">Plataforma Íris</div>
+  <div class="cover-subtitle">Arquitetura de Alto Nível, Implantação em Nuvem, Observabilidade e Demonstração Ponta a Ponta</div>
+
+  <p class="abstract-label">Resumo</p>
+  <p class="abstract-text">
+    Este relatório documenta a consolidação da primeira aplicação funcional ponta a ponta da Plataforma Íris,
+    desenvolvida pelo Grupo 3 para apoiar professores da educação básica e especialistas em Atendimento
+    Educacional Especializado (AEE) na adaptação cirúrgica de atividades escolares para estudantes com TDAH.
+    A solução integra interface web acessível (WCAG 2.1 AA), ingestão multimodal com sanitização local de dados
+    pessoais, recuperação científica baseada em 1.881 trechos curados (DUA, MEC e literatura de funções executivas),
+    banco vetorial PostgreSQL com pgvector, orquestração sequencial de quatro agentes com auditoria fail-closed,
+    logs operacionais sem retenção de PII e tratamento estruturado de erros. Toda a jornada docente foi validada
+    em ambiente de produção em nuvem e verificada por 2.017 testes automatizados e auditoria estática Zero-Database.
+  </p>
+
+  <table class="meta-grid">
     <tr>
-      <th style="width:19%;">Componente</th>
-      <th style="width:57%;">Implementação Integrada na Aplicação (Produção &amp; Local)</th>
-      <th style="width:24%;">Módulo / Endpoint</th>
-    </tr>
-    <tr>
-      <td><b>1. Interface</b></td>
-      <td>Next.js 14 (12 rotas, WCAG 2.1 AA / <code>axe-core</code>, Alto Contraste), 5 etapas, revisão lado a lado, PDF/DOCX e <code>/historico</code>.</td>
-      <td><code>frontend/src/</code></td>
-    </tr>
-    <tr class="alt">
-      <td><b>2. Pipeline RAG</b></td>
-      <td><b>1.881 chunks</b> (DUA/MEC/TDAH) com filtro estrito por barreira: <code>Qwen3 + mminilm</code> no Docker (&ge;4 GB RAM) e <code>BM25</code> no Render Free (512 MB RAM).</td>
-      <td><code>rag/iris-rag/</code><br/><code>/api/v1/rag/search</code></td>
-    </tr>
-    <tr>
-      <td><b>3. Banco Vetorial</b></td>
-      <td><b>PostgreSQL 17 + pgvector</b> (Supabase <code>sa-east-1</code>, RLS): <code>public.iris_trechos</code> (HNSW 768d/1024d) + <code>docente.*</code> (0 tabelas de estudantes).</td>
-      <td><code>banco_pg.py</code><br/><code>iris/storage/</code></td>
-    </tr>
-    <tr class="alt">
-      <td><b>4. Integração LLM</b></td>
-      <td>Cliente híbrido com opt-in LGPD (<code>ADR-11</code>): <b>Anthropic Claude</b> (<code>claude-haiku-5-5</code>), <b>Ollama</b> local, Groq e fallback determinístico <i>fail-closed</i>.</td>
-      <td><code>core/llm_client.py</code></td>
-    </tr>
-    <tr>
-      <td><b>5. Multiagente Multimodal</b></td>
-      <td>Texto, PDF/DOCX, <b>Tesseract OCR</b> e voz (<b><code>faster-whisper</code></b>). Pipeline (<code>ADR-12</code>): Extrator &rarr; Estrategista RAG &rarr; Adaptador &harr; Auditor.</td>
-      <td><code>agents/</code>, <code>parsers/</code>,<br/><code>/api/v1/agents/adapt</code></td>
-    </tr>
-    <tr class="alt">
-      <td><b>6. Logs de Monitoramento</b></td>
-      <td>Logger JSON <b>Zero-PII / Zero-Retention</b> (<code>iris.operational</code>) em memória com <code>X-Trace-Id</code>, latência, tokens, TRCC e <code>/api/v1/health</code>.</td>
-      <td><code>operational_logger.py</code></td>
+      <td class="meta-key">Equipe (Grupo 3)</td>
+      <td class="meta-val">
+        Ian Costa Guimarães (<code>@iancostag</code>) &mdash; Cliente híbrido LLM, Agente Extrator Curricular, CI/CD, Docker e deploy.<br/>
+        Maria Eduarda (<code>@Madu030</code>) &mdash; Agente Auditor (TRCC), segurança Zero-PII/Zero-Database, voz, Perfil Portátil e Etapa 5.<br/>
+        Matheus Rosa (<code>@matheushpr94</code>) &mdash; Corpus científico (1.881 chunks), banco vetorial pgvector, RAG e estudo LLM &times; RAG.<br/>
+        Samantha Yumi (<code>@ySamantha</code>) &mdash; Interface docente (Next.js 14 / WCAG 2.1 AA), fluxo em 5 etapas e catálogo de barreiras.<br/>
+        Sarah Gleice (<code>@sarahgleice</code>) &mdash; Ingestão multimodal (texto/PDF/DOCX/OCR), decomposição estrutural, PII e Etapa 1.
+      </td>
     </tr>
     <tr>
-      <td><b>7. Tratamento de Erros</b></td>
-      <td>Validação preventiva na UI, contratos HTTP <code>400/403/404/422/503</code>, bloqueio clínico (<code>RNF-03</code>), PII scrubber e fallback <i>fail-closed</i> (sem erro 500).</td>
-      <td><code>api/routes/</code><br/><code>privacy_gate.py</code></td>
+      <td class="meta-key">Aplicação em Produção</td>
+      <td class="meta-val">
+        Interface Web (Vercel): <code>https://iris-two-tan.vercel.app</code><br/>
+        API REST e Healthcheck (Render): <code>https://iris-95ee.onrender.com/api/v1/health</code>
+      </td>
+    </tr>
+    <tr>
+      <td class="meta-key">Repositório</td>
+      <td class="meta-val"><code>https://github.com/challenge-2-residencia-ia-grupo-3/Iris</code></td>
+    </tr>
+    <tr>
+      <td class="meta-key">Artefatos no Teams</td>
+      <td class="meta-val">
+        Canal <code>4_Second Challenge</code>: este relatório técnico (<code>semana6_aplicacao_e2e.pdf</code>),
+        vídeo demonstrativo HD (<code>demo_aplicacao_e2e.mp4</code>, 1 min 22 s, 1280&times;720) e documentação viva em <code>docs/aplicacao_e2e.md</code>.
+      </td>
+    </tr>
+    <tr>
+      <td class="meta-key">Data e Versão</td>
+      <td class="meta-val">Dezembro de 2026 &mdash; Release End-to-End (Semanas 1 a 6 integradas)</td>
     </tr>
   </table>
 """)
 
-    page2 = _wrap_page("""
-  <h1>3. Arquitetura de Alto Nível da Solução</h1>
-  <p>
-    A arquitetura desacopla interface web (Vercel), API FastAPI e orquestração multiagente (Render / Docker), inferência LLM (Anthropic / Ollama)
-    e banco vetorial (Supabase PostgreSQL 17 + <code>pgvector</code>), assegurando privacidade desde a origem (<code>ADR-01</code> a <code>ADR-13</code>).
-    No plano gratuito do Render (512 MB RAM), a busca utiliza <code>BM25</code> em memória enquanto o Supabase mantém os vetores HNSW prontos para nós &ge; 4 GB RAM.
-  </p>
-  <div class="fig-box">
-    <img src="e2e_arquitetura_producao.svg" width="485" />
-    <div class="fig-cap">Figura 1 — Arquitetura ponta a ponta da plataforma Íris integrando interface, multimodalidade, multiagentes, RAG, banco vetorial e observabilidade.</div>
-  </div>
 
-  <h1>4. Stack Tecnológica Utilizada</h1>
-  <table>
+def _build_body_html() -> str:
+    sections: list[str] = []
+
+    # SEÇÃO 1
+    sections.append("""
+  <h1 class="first-section">1. Visão Geral e Cobertura dos Componentes Obrigatórios</h1>
+  <p>
+    Professores da educação básica dispõem de pouco tempo hábil para adaptar avaliações e listas de exercícios para
+    estudantes neurodivergentes. Quando recorrem a modelos de linguagem genéricos sem governança pedagógica,
+    surgem dois riscos recorrentes: a simplificação excessiva ou entrega indireta da resposta (fenômeno conhecido
+    como <i>efeito muleta</i>) e o envio de dados pessoais de menores a serviços externos em desacordo com a LGPD.
+  </p>
+  <p>
+    A Plataforma Íris endereça esse problema por meio de um fluxo guiado em cinco etapas. O docente informa o
+    material escolar, escolhe apenas as barreiras funcionais efetivamente observadas em sala, calibra o nível de
+    andaime cognitivo (Níveis 1, 2 ou 3) e revisa lado a lado a sugestão gerada pelo sistema antes de exportar o
+    arquivo final. A Tabela 1 resume como cada componente obrigatório desta entrega foi implementado e integrado.
+  </p>
+
+  <p class="tbl-cap"><b>Tabela 1</b> &mdash; Mapeamento dos sete componentes obrigatórios na aplicação Íris.</p>
+  <table class="booktabs">
     <tr>
-      <th style="width:20%;">Camada</th>
-      <th style="width:43%;">Tecnologias e Bibliotecas</th>
-      <th style="width:37%;">Papel Arquitetural</th>
-    </tr>
-    <tr>
-      <td><b>Frontend &amp; A11y</b></td>
-      <td>Next.js 14 (App Router), React 18, TypeScript 5.5, Tailwind CSS 3.4, Lucide Icons, <code>axe-core</code></td>
-      <td>Jornada docente em 5 etapas + <code>/historico</code>, WCAG 2.1 AA, Alto Contraste e estado <i>stateless</i> em <code>sessionStorage</code>.</td>
-    </tr>
-    <tr class="alt">
-      <td><b>Backend &amp; API</b></td>
-      <td>Python 3.12, FastAPI, Uvicorn, Pydantic v2, <code>uv</code> (<code>pyproject.toml</code> + <code>uv.lock</code>)</td>
-      <td>Rotas REST <code>/api/v1/*</code>, headers <code>Cache-Control: no-store</code> + <code>X-Trace-Id</code>, CORS restrito e build determinístico (<code>RNF-11</code>).</td>
-    </tr>
-    <tr>
-      <td><b>Multiagentes &amp; LLM</b></td>
-      <td><code>MultiAgentOrchestrator</code> (<code>ADR-12</code>), Anthropic Messages API (<code>claude-haiku-5-5</code> / <code>sonnet</code>), Ollama (<code>llama3.1:8b</code>), Groq, Fallback <i>fail-closed</i></td>
-      <td>Extrator Curricular, Estrategista RAG, Adaptador e Auditor (<code>max_retries = 2</code>, TRCC &ge; 95%, anti-efeito muleta).</td>
-    </tr>
-    <tr class="alt">
-      <td><b>RAG &amp; Banco Vetorial</b></td>
-      <td>PostgreSQL 17 + <code>pgvector</code> (Supabase / Docker), <code>psycopg</code>, <code>Qwen3-Embedding-0.6B</code>, <code>mminilm</code>, <code>rank-bm25</code></td>
-      <td>1.881 chunks DUA/MEC/TDAH com vetores HNSW 768d/1024d e busca lexical <code>BM25</code> calibrada para servidores de 512 MB RAM.</td>
-    </tr>
-    <tr>
-      <td><b>Multimodalidade &amp; Exportação</b></td>
-      <td>PyMuPDF, <code>python-docx</code>, <code>pytesseract</code> + Tesseract OCR (<code>por</code>), Pillow, <code>faster-whisper</code> (em memória)</td>
-      <td>Upload PDF/DOCX/imagem/OCR, análise visual, ditado docente por voz e geração de PDF diagramado econômico, DOCX e Perfil Portátil.</td>
-    </tr>
-    <tr class="alt">
-      <td><b>Observabilidade &amp; QA</b></td>
-      <td><code>operational_logger.py</code>, <code>pii_scrubber.py</code>, <code>pytest</code>, Vitest, Testing Library, Playwright, MkDocs Material</td>
-      <td>Logs JSON sem PII, auditoria AST Zero-Database, <b>2.017 testes automatizados</b> (backend + frontend/WCAG) e documentação viva.</td>
+      <th style="width: 19%;">Componente</th>
+      <th style="width: 57%;">Implementação Integrada (Produção e Ambiente Local)</th>
+      <th style="width: 24%;">Módulos / Endpoints</th>
     </tr>
     <tr>
-      <td><b>Infra &amp; CI/CD</b></td>
-      <td>Vercel (Hobby), Render (Free — Python 3 + <code>uv</code>), Supabase (Free <code>sa-east-1</code>), Docker Compose, GitHub Actions</td>
-      <td>Deploy contínuo via promoção protegida <code>dev &rarr; main</code> (<code>enforce-pr-source.yml</code>) e previews isolados em PRs.</td>
+      <td>1. Interface</td>
+      <td>Aplicação web Next.js 14 (12 rotas compiladas, App Router, WCAG 2.1 AA validada com axe-core, Alto Contraste e Tema Escuro) com jornada de cinco etapas, revisão lado a lado, exportação PDF/DOCX, Perfil Portátil e histórico docente opcional.</td>
+      <td><code>frontend/src/</code><br/><code>iris-two-tan.vercel.app</code></td>
+    </tr>
+    <tr>
+      <td>2. Pipeline RAG</td>
+      <td>Recuperação ancorada em 1.881 trechos científicos curados (DUA/CAST, MEC/BNCC e Funções Executivas no TDAH) com filtro estrito por barreira funcional. Opera com Qwen3-Embedding-0.6B e reranker mminilm no Docker (&ge; 4 GB RAM) e BM25 em memória no Render Free (512 MB RAM).</td>
+      <td><code>rag/iris-rag/pacote/</code><br/><code>POST /api/v1/rag/search</code></td>
+    </tr>
+    <tr>
+      <td>3. Banco Vetorial</td>
+      <td>PostgreSQL 17 com extensão pgvector no Supabase (sa-east-1) em produção e pgvector:pg16 no Docker Compose. Armazena public.iris_trechos (vetores HNSW 768d e 1024d; índice GIN em barreiras) e docente.* sob RLS, mantendo zero tabelas de estudantes.</td>
+      <td><code>banco_pg.py</code><br/><code>backend/src/iris/storage/</code></td>
+    </tr>
+    <tr>
+      <td>4. Integração LLM</td>
+      <td>Cliente híbrido unificado governado pela ADR-11 (opt-in explícito e sanitização prévia de PII): Anthropic Claude (claude-haiku-5-5 com esforço low e fallback claude-sonnet-5-5), Ollama local (llama3.1:8b), Groq opcional e fallback determinístico fail-closed.</td>
+      <td><code>core/llm_client.py</code><br/><code>config.py</code></td>
+    </tr>
+    <tr>
+      <td>5. Multiagente Multimodal</td>
+      <td>Ingestão de texto, PDF, DOCX, imagens/scans via Tesseract OCR (por) com métricas de poluição visual e observação docente por voz via faster-whisper em memória. Orquestração sequencial (ADR-12): Extrator &rarr; Estrategista RAG &rarr; Adaptador &harr; Auditor (max_retries = 2).</td>
+      <td><code>agents/</code>, <code>parsers/</code>,<br/><code>audio/</code>,<br/><code>POST /api/v1/agents/adapt</code></td>
+    </tr>
+    <tr>
+      <td>6. Logs de Monitoramento</td>
+      <td>Logger JSON estruturado Zero-PII e Zero-Retention (iris.operational) em memória com correlação por X-Trace-Id, latência por rota e agente, tokens, TRCC, provedores efetivos e endpoint GET /api/v1/health.</td>
+      <td><code>operational_logger.py</code><br/><code>GET /api/v1/health</code></td>
+    </tr>
+    <tr>
+      <td>7. Tratamento de Erros</td>
+      <td>Validação preventiva na interface (&lt; 50 caracteres e trava HITL pré-exportação), contratos HTTP estruturados (400, 403, 404, 422 TEXT_TOO_SHORT, 503), bloqueio de termos clínicos (RNF-03), mascaramento de PII e circuit breaker fail-closed sem erro 500.</td>
+      <td><code>api/routes/</code><br/><code>privacy_gate.py</code><br/><code>orchestrator.py</code></td>
     </tr>
   </table>
 """)
 
-    page3 = _wrap_page("""
-  <h1>5. Logs de Monitoramento e Tratamento Básico de Erros</h1>
+    # SEÇÃO 2
+    sections.append("""
+  <h1>2. Arquitetura de Alto Nível e Decisões Técnicas</h1>
   <p>
-    Toda requisição em <code>/api/v1/*</code> recebe <code>X-Trace-Id</code> e emite telemetria estruturada no logger <code>iris.operational</code>
-    em memória, bloqueando por código qualquer registro de enunciados, nomes, CPFs ou termos clínicos (<code>SENSITIVE_PAYLOAD_KEYS</code>).
+    A solução adota arquitetura desacoplada e <i>stateless</i> em relação a dados de estudantes. A interface
+    hospedada na Vercel comunica-se exclusivamente via HTTPS REST (com política CORS restrita) com a API FastAPI
+    em execução no Render (ou container Docker local), que coordena o pré-processamento multimodal, o gateway de
+    privacidade, o pipeline multiagente, o mecanismo RAG e a persistência restrita no Supabase. A Figura 1 apresenta
+    a visão consolidada desses fluxos e a forma como cada marco anterior do desafio se encaixa na arquitetura atual.
+  </p>
+"""
+        + _figure_block(
+            1,
+            "Arquitetura de alto nível ponta a ponta da Plataforma Íris",
+            "e2e_arquitetura_producao.svg",
+            "Integração entre interface web (Vercel), API FastAPI com ingestão multimodal e pipeline multiagente (Render/Docker), inferência LLM (Anthropic/Ollama), recuperação científica RAG e banco vetorial PostgreSQL + pgvector (Supabase).",
+            width=428,
+        )
+        + """
+  <h2>2.1. Princípios Arquiteturais Consolidados (ADR-01 a ADR-13)</h2>
+  <p>
+    Quatro decisões estruturantes regem a implementação e são verificadas automaticamente em integração contínua:
+  </p>
+  <ol>
+    <li>
+      <b>Zero-Database de estudantes (ADR-01, ADR-10, RNF-01):</b> o backend não utiliza ORM nem mantém tabelas
+      para cadastro, nome, CPF ou laudo de alunos. A auditoria estática AST (<code>scripts/audit_zero_database.py</code>)
+      confirma no CI que a persistência SQL restringe-se ao corpus científico (<code>public.iris_trechos</code>)
+      e ao schema docente opcional (<code>docente.*</code>), validado pelo filtro <code>privacy_gate.py</code>.
+    </li>
+    <li>
+      <b>Privacy by Default em LLMs externos (ADR-11):</b> a variável <code>IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM</code>
+      nasce desabilitada no código. Quando habilitada em produção, nenhum enunciado deixa o servidor antes de passar
+      por <code>sanitize_pii()</code>, que substitui nomes, CPFs, telefones, e-mails e escolas por marcadores neutros.
+    </li>
+    <li>
+      <b>Orquestração sequencial determinística (ADR-12):</b> em produção, o <code>MultiAgentOrchestrator</code>
+      encadeia Extrator Curricular, Estrategista RAG, Adaptador e Auditor com ciclo de auto-correção limitado a
+      duas retentativas (<code>max_retries = 2</code>), garantindo previsibilidade de latência e rastreabilidade por questão.
+    </li>
+    <li>
+      <b>Topologia híbrida de produção (ADR-13):</b> para operar com custo zero de infraestrutura no Render Free
+      (limite de 512 MB de RAM, insuficiente para carregar PyTorch e modelos de embedding de ~2–3 GB), a API usa
+      índice lexical <code>BM25</code> em memória a partir de <code>chunks.jsonl</code>, enquanto o Supabase mantém
+      <code>public.iris_trechos</code> com vetores HNSW prontos para ambientes com 4 GB ou mais de RAM (Docker local
+      ou Cloud Run) que ativam busca densa <code>Qwen3 + mminilm</code>.
+    </li>
+  </ol>
+""")
+
+    # SEÇÃO 3
+    sections.append("""
+  <h1>3. Stack Tecnológica</h1>
+  <p>
+    A escolha das bibliotecas priorizou reprodutibilidade de ambiente (travamento de dependências com <code>uv.lock</code>,
+    requisito RNF-11), aderência a padrões de acessibilidade no frontend e compatibilidade tanto com execução local
+    containerizada quanto com serviços gerenciados em nuvem. A Tabela 2 consolida as tecnologias por camada.
   </p>
 
-  <h2>5.1. Evidência Real de Healthcheck e Logs Operacionais Zero-PII</h2>
-  <pre># GET https://iris-95ee.onrender.com/api/v1/health (X-Trace-Id: 88c126aea736)
-{"status":"ok","environment":"production","zero_student_database":true,"llm_provider":"anthropic",
- "llm_model":"claude-haiku-5-5","external_adaptation_allowed":true,"rag_backend":"bm25","total_chunks":1881}
+  <p class="tbl-cap"><b>Tabela 2</b> &mdash; Stack tecnológica utilizada na Plataforma Íris.</p>
+  <table class="booktabs">
+    <tr>
+      <th style="width: 21%;">Camada</th>
+      <th style="width: 42%;">Tecnologias e Bibliotecas</th>
+      <th style="width: 37%;">Papel na Solução</th>
+    </tr>
+    <tr>
+      <td>Frontend e Acessibilidade</td>
+      <td>Next.js 14 (App Router), React 18, TypeScript 5.5, Tailwind CSS 3.4, Lucide Icons, axe-core</td>
+      <td>Interface docente em cinco etapas e rota <code>/historico</code>, conformidade WCAG 2.1 AA, Alto Contraste e estado em <code>sessionStorage</code>.</td>
+    </tr>
+    <tr>
+      <td>Backend e API</td>
+      <td>Python 3.12, FastAPI, Uvicorn, Pydantic v2, uv (<code>pyproject.toml</code> e <code>uv.lock</code>)</td>
+      <td>Rotas REST <code>/api/v1/*</code>, cabeçalhos <code>Cache-Control: no-store</code> e <code>X-Trace-Id</code>, CORS restrito e gestão determinística de pacotes.</td>
+    </tr>
+    <tr>
+      <td>Multiagentes e LLMs</td>
+      <td><code>MultiAgentOrchestrator</code>, Anthropic Messages API (<code>claude-haiku-5-5</code> / <code>sonnet</code>), Ollama (<code>llama3.1:8b</code>), Groq, fallback fail-closed</td>
+      <td>Coordenação de Extrator, Estrategista RAG, Adaptador e Auditor com preservação curricular (TRCC &ge; 95%) e prevenção de efeito muleta.</td>
+    </tr>
+    <tr>
+      <td>RAG e Banco Vetorial</td>
+      <td>PostgreSQL 17 + pgvector (Supabase e Docker), psycopg, Qwen3-Embedding-0.6B, mmarco-mMiniLMv2 (mminilm), rank-bm25</td>
+      <td>Indexação e consulta de 1.881 chunks científicos (HNSW 768d/1024d em ambientes &ge; 4 GB RAM e BM25 leve em 512 MB RAM).</td>
+    </tr>
+    <tr>
+      <td>Multimodalidade e Exportação</td>
+      <td>PyMuPDF, python-docx, pytesseract + Tesseract OCR (por), Pillow, faster-whisper (em memória)</td>
+      <td>Ingestão de PDF, DOCX e imagens digitalizadas, análise de poluição visual, transcrição de voz docente e exportação de PDF, DOCX e Perfil Portátil.</td>
+    </tr>
+    <tr>
+      <td>Observabilidade, Segurança e Testes</td>
+      <td><code>operational_logger.py</code>, <code>pii_scrubber.py</code>, <code>privacy_gate.py</code>, pytest, Vitest, Testing Library, Playwright, MkDocs Material</td>
+      <td>Telemetria Zero-PII, auditoria AST Zero-Database, 2.017 testes automatizados (backend e frontend/WCAG) e portal de documentação.</td>
+    </tr>
+    <tr>
+      <td>Infraestrutura e CI/CD</td>
+      <td>Vercel (Hobby), Render (Free Python 3 + uv), Supabase (Free sa-east-1), Docker Compose, GitHub Actions, GitHub Pages</td>
+      <td>Deploy contínuo a partir de <code>main</code>, previews em PRs e bloqueio de promoção direta via <code>enforce-pr-source.yml</code> (<code>dev &rarr; main</code>).</td>
+    </tr>
+  </table>
+""")
 
-# Eventos emitidos por iris.operational (0 bytes de PII retidos em disco ou memória)
-{"event":"http_request","trace_id":"c0d3e10d5b26","method":"POST","path":"/api/v1/materials/text","status_code":200,"latency_ms":2.3}
-{"event":"http_request","trace_id":"141da053e528","method":"POST","path":"/api/v1/materials/text","status_code":422,"latency_ms":3.18}
-{"event":"agent_execution","trace_id":"46da3df539e7","status_code":200,"nivel":2,"total_questoes":1,
- "trcc_mean":1.0,"aprovadas_auditor":1,"rag_backend":"bm25","rerank_top1_score":54.8346,"latency_ms":330.73}</pre>
+    # SEÇÃO 4
+    sections.append("""
+  <h1>4. Observabilidade, Logs Zero-PII e Tratamento de Erros</h1>
+  <p>
+    Em sistemas educacionais que lidam com materiais escolares, observabilidade exige equilíbrio entre rastreabilidade
+    técnica e privacidade estrita. Por essa razão, todo tráfego em <code>/api/v1/*</code> recebe um identificador de
+    correlação (<code>X-Trace-Id</code>) e registra eventos JSON exclusivamente em memória no logger
+    <code>iris.operational</code>, sem gravar arquivos em disco e filtrando por código qualquer chave de texto,
+    nome, CPF ou termo clínico definida em <code>SENSITIVE_PAYLOAD_KEYS</code>.
+  </p>
 
-  <h2>5.2. Arquitetura de Tratamento de Erros em 4 Camadas</h2>
-  <table>
+  <h2>4.1. Telemetria Real e Endpoint de Saúde em Produção</h2>
+  <p>
+    Os trechos abaixo reproduzem a resposta real do healthcheck em produção e eventos emitidos pelo middleware HTTP
+    e pelo orquestrador multiagente durante a validação da release:
+  </p>
+  <pre># Resposta real: GET https://iris-95ee.onrender.com/api/v1/health (X-Trace-Id: 88c126aea736)
+{
+  "status": "ok",
+  "environment": "production",
+  "zero_student_database": true,
+  "llm_provider": "anthropic",
+  "llm_model": "claude-haiku-5-5",
+  "external_adaptation_allowed": true,
+  "rag_backend": "bm25",
+  "total_chunks": 1881
+}
+
+# Eventos operacionais (iris.operational — 0 bytes de PII retidos)
+{"event": "http_request", "trace_id": "c0d3e10d5b26", "method": "POST",
+ "path": "/api/v1/materials/text", "status_code": 200, "latency_ms": 2.3}
+{"event": "http_request", "trace_id": "141da053e528", "method": "POST",
+ "path": "/api/v1/materials/text", "status_code": 422, "latency_ms": 3.18}
+{"event": "agent_execution", "trace_id": "46da3df539e7", "status_code": 200,
+ "nivel": 2, "total_questoes": 1, "trcc_mean": 1.0, "aprovadas_auditor": 1,
+ "rag_backend": "bm25", "rerank_top1_score": 54.8346, "latency_ms": 330.73}</pre>
+
+  <h2>4.2. Camadas de Tratamento de Erros</h2>
+  <p>
+    O tratamento de falhas foi estruturado em quatro camadas complementares, da validação preventiva no navegador
+    até a degradação controlada no pipeline multiagente (Tabela 3).
+  </p>
+
+  <p class="tbl-cap"><b>Tabela 3</b> &mdash; Estratégia de tratamento de erros e contratos de resposta da aplicação.</p>
+  <table class="booktabs">
     <tr>
-      <th style="width:24%;">Camada / Gatilho</th>
-      <th style="width:24%;">Código / Resposta</th>
-      <th style="width:52%;">Comportamento Garantido na Aplicação</th>
+      <th style="width: 24%;">Camada</th>
+      <th style="width: 24%;">Contrato / Mecanismo</th>
+      <th style="width: 52%;">Comportamento Esperado</th>
     </tr>
     <tr>
-      <td><b>1. Validação na UI + API</b></td>
-      <td><code>HTTP 422 TEXT_TOO_SHORT</code></td>
-      <td>Bloqueia texto &lt; 50 chars no cliente e retorna JSON estruturado no backend (<code>X-Trace-Id: 798aaf375923</code>).</td>
-    </tr>
-    <tr class="alt">
-      <td><b>2. Privacidade &amp; Clínico</b></td>
-      <td><code>sanitize_pii()</code> / <code>403/422</code></td>
-      <td>Mascara nomes, CPFs e escolas na Etapa 1; bloqueia termos diagnósticos no Perfil Portátil e <code>/historico</code> (<code>RNF-03</code>).</td>
+      <td>1. Validação na Interface</td>
+      <td>Contador de caracteres e trava HITL</td>
+      <td>Impede o envio de textos com menos de 50 caracteres na Etapa 1 e bloqueia a exportação PDF/DOCX na Etapa 5 até aprovação docente de todas as questões.</td>
     </tr>
     <tr>
-      <td><b>3. Falha LLM / Auditoria</b></td>
-      <td>Fallback <i>fail-closed</i> (<code>200</code>)</td>
-      <td>Aciona saída de reserva determinística com travas preservadas e ativa revisão humana obrigatória (<code>requer_revisao_humana: true</code>).</td>
+      <td>2. Validação na API</td>
+      <td>HTTP 400, 403, 404, 422 e 503 estruturados</td>
+      <td>Retorna JSON padronizado com <code>detail</code>, <code>code</code> e <code>field</code> correlacionados por <code>X-Trace-Id</code> (ex.: código <code>TEXT_TOO_SHORT</code> em HTTP 422).</td>
+    </tr>
+    <tr>
+      <td>3. Privacidade e Clínico</td>
+      <td><code>sanitize_pii()</code> e <code>privacy_gate.py</code></td>
+      <td>Mascara identificadores pessoais na Etapa 1 com pausa de conferência docente e recusa termos diagnósticos ou clínicos no Perfil Portátil e no histórico (RNF-03).</td>
+    </tr>
+    <tr>
+      <td>4. Falha Externa ou Auditoria</td>
+      <td>Circuit breaker fail-closed (HTTP 200 + alerta)</td>
+      <td>Diante de indisponibilidade de LLM externo ou reprovação recorrente no Auditor, entrega saída determinística com travas intactas e exige revisão humana (<code>requer_revisao_humana: true</code>).</td>
     </tr>
   </table>
 
-  <div class="callout-warn">
-    <b>Prova ao vivo de tolerância a falhas na demonstração (<code>X-Trace-Id: 73c2798f4f29</code>):</b>
-    quando a API externa Anthropic retornou <code>HTTP 401: Unauthorized</code> durante a gravação em produção, o sistema <b>não falhou com HTTP 500</b>:
-    ativou o fallback determinístico <i>fail-closed</i>, preservou 100% dos invariantes curriculares, citou <b>9 fontes reais do RAG (<code>[T1]..[T9]</code>)</b>
-    e exigiu conferência docente (HITL) na Etapa 5 antes de liberar a exportação PDF/DOCX.
+  <p>
+    Exemplo de rejeição estruturada capturada em produção ao enviar 21 caracteres para <code>POST /api/v1/materials/text</code>
+    (<code>X-Trace-Id: 798aaf375923</code>):
+  </p>
+  <pre>HTTP 422 Unprocessable Content
+{
+  "detail": {
+    "detail": "O material deve conter no mínimo 50 caracteres para permitir a análise pedagógica. Quantidade atual: 21 caracteres.",
+    "code": "TEXT_TOO_SHORT",
+    "field": "text"
+  }
+}</pre>
+
+  <h2>4.3. Evidência de Tolerância a Falhas em Produção</h2>
+  <div class="tech-note">
+    Durante a gravação ao vivo da demonstração em produção (<code>X-Trace-Id: 73c2798f4f29</code>), a API externa
+    Anthropic retornou erro de autenticação (<code>HTTP 401: Unauthorized</code>). Em vez de interromper o atendimento
+    com <code>HTTP 500</code>, o orquestrador acionou automaticamente o modo de reserva determinístico <i>fail-closed</i>:
+    preservou integralmente os invariantes curriculares (verbo BNCC <code>explicar</code> e termos intocáveis),
+    recuperou e citou nove fontes reais do RAG (<code>[T1]..[T9]</code>), gerou o exercício em checklist numerada e
+    sinalizou revisão docente obrigatória na Etapa 5 antes de liberar a exportação do PDF final.
   </div>
+""")
 
-  <h1>6. Instruções para Execução e Implantação</h1>
+    # SEÇÃO 5
+    sections.append("""
+  <h1 class="new-page">5. Instruções de Execução e Implantação</h1>
+  <p>
+    A aplicação pode ser executada integralmente em ambiente local via Docker Compose (incluindo banco vetorial
+    <code>pgvector</code>, Tesseract OCR e transcrição por voz), em modo desenvolvimento com <code>uv</code> e
+    <code>npm</code>, ou implantada continuamente em nuvem segundo a topologia de produção da ADR-13.
+  </p>
 
-  <h2>6.1. Execução Local Completa via Docker Compose (Recomendado)</h2>
-  <pre>git clone https://github.com/challenge-2-residencia-ia-grupo-3/Iris.git &amp;&amp; cd Iris
+  <h2>5.1. Execução Local Completa via Docker Compose (Recomendado)</h2>
+  <p>Pré-requisito: Docker com plugin Docker Compose v2.</p>
+  <pre>git clone https://github.com/challenge-2-residencia-ia-grupo-3/Iris.git
+cd Iris
 cp .env.example .env
-make up          # Sobe PostgreSQL 16 + pgvector, Backend FastAPI (:8000, OCR + Voz) e Frontend Next.js (:3000)
-make logs        # Acompanha logs operacionais em tempo real
-make down        # Encerra os containers com segurança</pre>
 
-  <h2>6.2. Execução Local de Desenvolvimento (<code>uv</code> + <code>npm</code>)</h2>
-  <pre># Dependências Python travadas (adicione --group rag para busca densa Qwen3 + pgvector)
+# Sobe PostgreSQL 16 + pgvector, Backend FastAPI (:8000, com OCR e Voz) e Frontend Next.js (:3000)
+make up
+make logs    # Acompanha logs operacionais em tempo real
+make down    # Encerra os containers com segurança</pre>
+
+  <h2>5.2. Execução Local de Desenvolvimento (uv + npm)</h2>
+  <p>Pré-requisitos: Python 3.11+, <code>uv</code> e Node.js 20+.</p>
+  <pre># 1. Sincronizar dependências Python travadas (adicione --group rag para Qwen3 + pgvector)
 uv sync --frozen
-PYTHONPATH=backend/src:rag/iris-rag/pacote uv run --frozen uvicorn iris.main:app --app-dir backend/src --port 8000
+
+# 2. Iniciar o backend FastAPI na porta 8000
+PYTHONPATH=backend/src:rag/iris-rag/pacote uv run --frozen uvicorn iris.main:app \
+  --app-dir backend/src --host 127.0.0.1 --port 8000
+
+# 3. Em outro terminal, iniciar o frontend Next.js na porta 3000
 cd frontend &amp;&amp; npm ci &amp;&amp; NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev</pre>
 
-  <h2>6.3. Implantação Contínua em Nuvem (Topologia de Produção — <code>ADR-13</code>)</h2>
-  <table>
+  <h2>5.3. Comandos de Verificação Automatizada</h2>
+  <pre>uv lock --check                                              # Determinismo de pacotes (RNF-11)
+uv run --frozen python scripts/audit_zero_database.py        # Auditoria AST Zero-Database
+uv run --frozen python scripts/smoke_check.py --skip-api     # Smoke-check de rotas e métricas
+PYTHONPATH=backend/src uv run --frozen pytest backend/tests  # Suíte de testes de backend
+cd frontend &amp;&amp; npx tsc --noEmit &amp;&amp; npm test &amp;&amp; npm run build # Tipos, testes WCAG e build Next.js
+uv run --frozen mkdocs build --strict                        # Compilação da documentação</pre>
+
+  <h2 style="page-break-before: always; margin-top: 0;">5.4. Implantação Contínua em Nuvem (Topologia de Produção)</h2>
+  <p>
+    O deploy em produção é disparado automaticamente a cada promoção controlada <code>dev &rarr; main</code>
+    (validada pelo workflow <code>enforce-pr-source.yml</code>). A Tabela 4 detalha a configuração de cada camada
+    (guia operacional completo em <code>docs/deploy_nuvem.md</code>).
+  </p>
+
+  <p class="tbl-cap"><b>Tabela 4</b> &mdash; Configuração dos serviços de produção em nuvem (ADR-13).</p>
+  <table class="booktabs">
     <tr>
-      <th style="width:18%;">Serviço</th>
-      <th style="width:44%;">Configuração de Build / Runtime</th>
-      <th style="width:38%;">Variáveis e Regras Críticas</th>
+      <th style="width: 19%;">Serviço</th>
+      <th style="width: 43%;">Build e Runtime</th>
+      <th style="width: 38%;">Variáveis e Restrições Críticas</th>
     </tr>
     <tr>
-      <td><b>Supabase</b><br/>(<code>sa-east-1</code>)</td>
-      <td>PostgreSQL 17 + <code>vector</code>; carga dos 1.881 chunks + HNSW via <code>banco_pg.py</code>; <b>RLS ativo</b> em todas as 5 tabelas.</td>
-      <td>Usar <b>Session Pooler IPv4 (porta 5432)</b> com <code>?sslmode=require</code> em <code>RAG_PG_DSN</code> e <code>IRIS_APP_PG_DSN</code>.</td>
-    </tr>
-    <tr class="alt">
-      <td><b>Render Free</b><br/>(Backend)</td>
-      <td>Branch <code>main</code>, Python 3 + <code>uv</code> (ou <code>./backend/Dockerfile</code> para OCR/voz); Healthcheck <code>/api/v1/health</code>; <code>chunks.jsonl</code> no build.</td>
-      <td><code>IRIS_ENV=production</code>, <code>IRIS_LLM_PROVIDER=anthropic</code>, <code>IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true</code>, <code>RAG_BANCO=bm25</code>.</td>
+      <td>Supabase Free<br/>(<code>sa-east-1</code>)</td>
+      <td>PostgreSQL 17 com extensão <code>vector</code>; carga de 1.881 chunks e vetores HNSW via <code>banco_pg.py</code>; RLS habilitado em todas as 5 tabelas sem policies públicas.</td>
+      <td>Usar exclusivamente Session Pooler IPv4 (porta 5432) com <code>?sslmode=require</code> em <code>RAG_PG_DSN</code> e <code>IRIS_APP_PG_DSN</code>.</td>
     </tr>
     <tr>
-      <td><b>Vercel Hobby</b><br/>(Frontend)</td>
-      <td>Branch <code>main</code>, <code>Root Directory: frontend</code>, Framework <code>Next.js</code>; previews automáticos por PR.</td>
-      <td><code>NEXT_PUBLIC_API_BASE_URL=https://iris-95ee.onrender.com</code>. Promoção apenas via PR <code>dev &rarr; main</code>.</td>
+      <td>Render Free<br/>(Backend)</td>
+      <td>Branch <code>main</code>, runtime Python 3 + <code>uv</code> (ou <code>./backend/Dockerfile</code> para OCR e voz); pré-geração de <code>chunks.jsonl</code> no build; healthcheck em <code>/api/v1/health</code>.</td>
+      <td><code>IRIS_ENV=production</code>, <code>IRIS_LLM_PROVIDER=anthropic</code>, <code>IRIS_ALLOW_EXTERNAL_ADAPTATION_LLM=true</code>, <code>RAG_BANCO=bm25</code> e CORS restrito ao domínio Vercel.</td>
+    </tr>
+    <tr>
+      <td>Vercel Hobby<br/>(Frontend)</td>
+      <td>Branch <code>main</code>, <code>Root Directory: frontend</code>, framework Next.js; previews isolados gerados automaticamente em Pull Requests para <code>dev</code>.</td>
+      <td><code>NEXT_PUBLIC_API_BASE_URL=https://iris-95ee.onrender.com</code>. Promoção à produção apenas via Pull Request <code>dev &rarr; main</code>.</td>
     </tr>
   </table>
 """)
 
-    page4 = _wrap_page(
-        """
-  <h1>7. Demonstração Ponta a Ponta — Jornada Completa do Usuário (1/4)</h1>
+    # SEÇÃO 6
+    sections.append("""
+  <h1 class="new-page">6. Demonstração Ponta a Ponta da Jornada do Usuário</h1>
   <p>
-    As 8 capturas das páginas 4 a 7 documentam a jornada completa gravada <b>ao vivo na aplicação em produção</b>
-    (<code>https://iris-two-tan.vercel.app</code> &rarr; <code>https://iris-95ee.onrender.com</code> &rarr; Supabase),
-    correspondente ao vídeo HD em <code>docs/entregas/demo_aplicacao_e2e.mp4</code> (<b>1 min 22 s • 1280&times;720</b>).
+    Para evidenciar a integração real de todos os componentes em ambiente publicado, a jornada completa foi executada
+    e gravada ao vivo sobre <code>https://iris-two-tan.vercel.app</code> conectada à API no Render e ao banco no
+    Supabase. A gravação contínua está disponível no arquivo <code>docs/entregas/demo_aplicacao_e2e.mp4</code>
+    (resolução 1280&times;720 HD, duração de 1 min 22 s, codec H.264).
+  </p>
+  <p>
+    O cenário demonstra uma avaliação de Ciências contendo duas questões sobre fotossíntese e respiração celular,
+    acompanhada intencionalmente de três identificadores pessoais (escola, nome de estudante e CPF). As Figuras 2 a 9
+    documentam cada etapa, da validação inicial ao download do arquivo PDF adaptado e à inspeção dos logs sem PII.
   </p>
 """
-        + _shot_card(
-            "Passo 1 • Tela Inicial em Produção (Vercel • Acessibilidade WCAG 2.1 AA)",
+        + _figure_block(
+            2,
+            "Tela inicial em produção na Vercel com controles de acessibilidade",
             "e2e_01_login.png",
-            "<b>Entrada &rarr; Saída:</b> Acesso pela interface publicada com alternância instantânea de <b>Alto Contraste</b> e <b>Tema Escuro</b>, login docente opcional (Supabase) e entrada imediata pelo <b>Modo Convidado 100% em memória</b> (Zero-Database de estudantes).",
-            width=405,
+            "Interface WCAG 2.1 AA oferecendo alternância imediata de Alto Contraste e Tema Escuro, login docente opcional via Supabase e acesso pelo Modo Convidado em memória (Zero-Database).",
+            width=392,
         )
-        + _shot_card(
-            "Passo 2 • Etapa 1 — Ingestão, Validação Preventiva e PII Scrubber (LGPD)",
+        + _figure_block(
+            3,
+            "Etapa 1 — Ingestão textual, validação preventiva e sanitização local de PII",
             "e2e_02_etapa1_pii.png",
-            "<b>Entrada &rarr; Processamento &rarr; Saída:</b> Após bloquear envio curto (&lt; 50 chars), a colagem de avaliação escolar com 3 dados pessoais reais dispara o <code>sanitize_pii()</code> local, substituindo-os por <code>[ESCOLA]</code>, <code>[ESTUDANTE]</code> e <code>[CPF]</code> e decompondo 2 questões numeradas antes da IA.",
-            width=405,
+            "Após o bloqueio preventivo de texto curto (&lt; 50 caracteres), o módulo sanitize_pii() detectou e substituiu automaticamente três dados pessoais ([ESCOLA], [ESTUDANTE] e [CPF]) e decompôs o enunciado em duas questões numeradas antes de qualquer envio à IA.",
+            width=392,
         )
-        + """
-  <div class="callout">
-    <b>Material utilizado na demonstração:</b> avaliação de Ciências com 2 questões sobre fotossíntese e respiração celular contendo identificadores pessoais intencionais (escola, aluno e CPF), demonstrando ingestão real, proteção LGPD e preservação curricular até o PDF final.
-  </div>
-"""
-    )
-
-    page5 = _wrap_page(
-        """
-  <h1>7.1. Jornada do Usuário — Perfil Funcional Cirúrgico e Travas (2/4)</h1>
-  <p>
-    Após a sanitização na Etapa 1, o docente define exatamente quais barreiras funcionais serão adaptadas e calibra a intensidade do andaime cognitivo mantendo as travas curriculares protegidas.
-  </p>
-"""
-        + _shot_card(
-            "Passo 3 • Etapa 2 — Seleção Cirúrgica de Barreiras, Voz (Whisper) e Perfil Portátil",
+        + _figure_block(
+            4,
+            "Etapa 2 — Seleção cirúrgica de barreiras funcionais, voz e Perfil Portátil",
             "e2e_03_etapa2_perfil.png",
-            "<b>Regra de Escopo Cirúrgico:</b> O docente ativa apenas <b>2 barreiras atômicas</b> (<i>Múltiplos comandos na mesma questão</i> e <i>Perda de dados intermediários em etapas</i>), mantendo autonomia nas demais. Também evidencia a entrada multimodal de <b>Observação por Voz</b> (<code>faster-whisper</code>) e o painel de <b>Perfil Portátil</b>.",
-            width=420,
+            "Ativação granular de apenas duas barreiras atômicas (Múltiplos comandos na mesma questão e Perda de dados intermediários em etapas), preservando autonomia nas demais dimensões. A tela integra também a entrada multimodal de Observação por Voz (faster-whisper) e o Perfil Pedagógico Portátil.",
+            width=418,
+            new_page=True,
         )
-        + _shot_card(
-            "Passo 4 • Etapa 3 — Andaime Cognitivo (N1–N3) e Travas Curriculares Inegociáveis",
+        + _figure_block(
+            5,
+            "Etapa 3 — Calibragem do andaime cognitivo (N1–N3) e travas curriculares",
             "e2e_04_etapa3_travas.png",
-            "<b>Calibragem Pedagógica:</b> Seleção do <b>Nível 2 — Moderado</b> (Fragmentação em listas sequenciais &amp; checklists) e exibição automática das <b>Travas Curriculares Inegociáveis</b> extraídas do enunciado, impedindo simplificação excessiva ou <i>efeito muleta</i>.",
-            width=420,
+            "Configuração do Nível 2 (Moderado — Fragmentação e Checklists) com extração automática das Travas Curriculares Inegociáveis, impedindo redução do rigor conceitual ou entrega de respostas.",
+            width=418,
         )
-    )
-
-    page6 = _wrap_page(
-        """
-  <h1>7.2. Jornada do Usuário — Multiagentes, RAG e Revisão HITL (3/4)</h1>
-  <p>
-    Na Etapa 4, o backend executa os 4 agentes em sequência com recuperação de evidências científicas e auditoria de integridade; na Etapa 5, o docente revisa lado a lado e edita livremente antes de homologar.
-  </p>
-"""
-        + _shot_card(
-            "Passo 5 • Etapa 4 — Orquestração Multiagente + RAG (9 Fontes) + Auditor Fail-Closed",
+        + _figure_block(
+            6,
+            "Etapa 4 — Execução multiagente com recuperação RAG e auditoria expansível",
             "e2e_05_etapa4_agentes.png",
-            "<b>Saída + Telemetria Expansível:</b> Exercício adaptado em checklist numerada com verbos em negrito e auditoria transparente por agente: <b>Extrator Curricular (95 ms, verbo BNCC <code>explicar</code>, termos intocáveis preservados)</b>, <b>Estrategista RAG (<code>bm25</code>, 9 fontes científicas <code>[T1]..[T9]</code>)</b> e alerta de conferência <i>fail-closed</i>.",
-            width=420,
+            "Resultado adaptado em lista de verificação numerada com verbos em destaque, acompanhado da telemetria expansível por agente: Extrator Curricular (95 ms, verbo BNCC explicar e termos intocáveis preservados), Estrategista RAG (bm25 com nove fontes científicas citadas [T1]..[T9]) e alerta fail-closed de conferência docente.",
+            width=418,
+            new_page=True,
         )
-        + _shot_card(
-            "Passo 6 • Etapa 5 — Revisão Lado a Lado (Original &times; Adaptada) e Prévia do Aluno",
+        + _figure_block(
+            7,
+            "Etapa 5 — Revisão lado a lado (Human-in-the-Loop) e prévia do estudante",
             "e2e_06_etapa5_revisao.png",
-            "<b>Human-in-the-Loop Obrigatório:</b> Comparativo lado a lado entre o enunciado original e a versão adaptada editável em tempo real, com prévia <i>\"Como o aluno verá\"</i> e trava de homologação que mantém os botões de exportação bloqueados até a aprovação docente questão a questão.",
-            width=420,
+            "Comparação direta entre enunciado original e texto adaptado editável em tempo real, com prévia 'Como o aluno verá' e bloqueio da exportação enquanto o docente não homologar cada questão.",
+            width=418,
         )
-    )
-
-    page7 = _wrap_page(
-        """
-  <h1>7.3. Jornada do Usuário — Homologação, Exportação e Observabilidade (4/4)</h1>
-  <p>
-    Com as duas questões aprovadas e homologadas pelo docente, a aplicação libera a exportação do material final pronto para sala de aula e registra toda a operação sem retenção de PII.
-  </p>
-"""
-        + _shot_card(
-            "Passo 7 • Etapa 5 — Homologação Final, Justificativa DUA II e Exportação PDF/DOCX",
+        + _figure_block(
+            8,
+            "Etapa 5 — Homologação final, justificativa DUA II e exportação PDF/DOCX",
             "e2e_07_etapa5_exportacao.png",
-            "<b>Entrega Final Gerada:</b> Exibição da justificativa pedagógica ancorada no <b>DUA II</b>, status <i>2 de 2 questões aprovadas</i> e desbloqueio da exportação, gerando ao vivo o arquivo <code>atividade-adaptada.pdf</code> (<b>89,8 KB</b>) e opção em <b>DOCX</b>.",
-            width=410,
+            "Justificativa pedagógica ancorada no DUA II, indicação de 2 de 2 questões aprovadas e liberação dos botões de exportação, gerando ao vivo o arquivo atividade-adaptada.pdf (89,8 KB) e opção em DOCX.",
+            width=418,
+            new_page=True,
         )
-        + _shot_card(
-            "Passo 8 • Evidência Consolidada — Healthcheck, Contrato HTTP 422 e Log Zero-PII",
+        + _figure_block(
+            9,
+            "Painel consolidado de observabilidade, contrato HTTP 422 e log Zero-PII",
             "e2e_08_observabilidade.png",
-            "<b>Observabilidade em Produção:</b> Consolidação dos registros da mesma sessão: <code>GET /api/v1/health</code> (<code>total_chunks: 1881</code>, <code>supabase_db_online: true</code>), resposta estruturada <code>HTTP 422 (TEXT_TOO_SHORT)</code> e evento <code>agent_execution</code> em <code>iris.operational</code> (<code>pii_retained_in_log: false</code>).",
-            width=410,
+            "Evidências correlacionadas da mesma sessão em produção: resposta de GET /api/v1/health (total_chunks: 1881, supabase_db_online: true), rejeição estruturada HTTP 422 (TEXT_TOO_SHORT) e registro agent_execution em iris.operational sem retenção de PII (pii_retained_in_log: false).",
+            width=418,
         )
-        + """
-  <div class="callout">
-    <b>Vídeo Demonstrativo HD Completo:</b> gravação contínua de <b>1 min 22 s (1280&times;720 MP4)</b> em <code>docs/entregas/demo_aplicacao_e2e.mp4</code> (anexada na pasta do Teams), exibindo todas as transições ao vivo, erro HTTP 422, sanitização LGPD, execução multiagente com RAG e download do PDF adaptado.
-  </div>
-"""
     )
 
-    page8 = _wrap_page("""
-  <h1>8. Evidência de Integração das Entregas Anteriores</h1>
+    # SEÇÃO 7
+    sections.append("""
+  <h1 class="new-page">7. Evidência de Integração das Entregas Anteriores</h1>
   <p>
-    A aplicação End-to-End consolida e executa de forma integrada todos os entregáveis produzidos nas Semanas 1 a 5 do Challenge 2:
+    A aplicação ponta a ponta não substitui os artefatos das etapas anteriores: cada entrega das Semanas 1 a 5
+    opera como camada ativa dentro do fluxo de produção atual. A Tabela 5 rastreia essa integração.
   </p>
-  <table>
+
+  <p class="tbl-cap"><b>Tabela 5</b> &mdash; Rastreabilidade das entregas anteriores (Semanas 1 a 5) na aplicação E2E.</p>
+  <table class="booktabs">
     <tr>
-      <th style="width:18%;">Marco Anterior</th>
-      <th style="width:32%;">Artefatos Consolidados</th>
-      <th style="width:50%;">Papel Integrado na Aplicação End-to-End</th>
+      <th style="width: 19%;">Marco Anterior</th>
+      <th style="width: 31%;">Artefatos Consolidados</th>
+      <th style="width: 50%;">Atuação Integrada na Aplicação End-to-End</th>
     </tr>
     <tr>
-      <td><b>Semana 1</b><br/>CBL, LGPD &amp; Requisitos</td>
+      <td>Semana 1<br/>CBL, LGPD e Requisitos</td>
       <td><code>docs/cbl.md</code>, <code>requisitos_*.md</code>, <code>tdah_caracteristicas_funcionais.json</code>, <code>security/</code></td>
-      <td>Define o catálogo SSOT exibido na Etapa 2, o gateway local de PII na Etapa 1, o bloqueio clínico (<code>RNF-03</code>) e a auditoria AST Zero-Database no CI.</td>
+      <td>Fornece o catálogo SSOT exibido na Etapa 2, o gateway local de sanitização de PII na Etapa 1, o bloqueio clínico (RNF-03) e a auditoria AST Zero-Database no CI.</td>
     </tr>
-    <tr class="alt">
-      <td><b>Semanas 2 e 3</b><br/>RAG, <code>pgvector</code> &amp; LLM &times; RAG</td>
+    <tr>
+      <td>Semanas 2 e 3<br/>RAG, pgvector e LLM &times; RAG</td>
       <td><code>rag/iris-rag/</code>, <code>public.iris_trechos</code> (Supabase), <code>docs/rag/relatorio.md</code>, <code>semana3/relatorio.md</code></td>
-      <td>Fornece os <b>1.881 chunks científicos</b> (DUA/MEC/TDAH) consultados pelo Agente Estrategista na Etapa 4, gerando diretivas citadas <code>[T1]..[Tn]</code> e justificativas DUA na Etapa 5.</td>
+      <td>Abastece o Agente Estrategista na Etapa 4 com 1.881 chunks científicos (DUA, MEC e TDAH), produzindo diretivas citadas <code>[T1]..[Tn]</code> e justificativas DUA na Etapa 5.</td>
     </tr>
     <tr>
-      <td><b>Semana 4</b><br/>Sistema Multiagentes</td>
+      <td>Semana 4<br/>Sistema Multiagentes</td>
       <td><code>backend/src/iris/agents/</code>, <code>docs/sistema_multiagentes.md</code>, <code>semana4_sistema_multiagentes.pdf</code></td>
-      <td>Executa a orquestração sequencial <b>Extrator &rarr; Estrategista RAG &rarr; Adaptador &harr; Auditor</b> em <code>POST /api/v1/agents/adapt</code> com telemetria expansível por questão.</td>
+      <td>Executa a orquestração sequencial Extrator &rarr; Estrategista RAG &rarr; Adaptador &harr; Auditor em <code>POST /api/v1/agents/adapt</code> com telemetria expansível por questão.</td>
     </tr>
-    <tr class="alt">
-      <td><b>Semana 5</b><br/>Multimodalidade</td>
+    <tr>
+      <td>Semana 5<br/>Multimodalidade</td>
       <td><code>backend/src/iris/parsers/</code>, <code>backend/src/iris/audio/</code>, <code>VoiceObservation.tsx</code></td>
-      <td>Habilita upload de fotos/scans de provas impressas (Tesseract OCR <code>por</code> + análise visual) na Etapa 1 e transcrição de observações docentes por voz (<code>faster-whisper</code>) na Etapa 2.</td>
+      <td>Habilita envio de provas digitalizadas e imagens via Tesseract OCR (por) com análise de poluição visual na Etapa 1 e ditado docente por voz via faster-whisper na Etapa 2.</td>
     </tr>
     <tr>
-      <td><b>Entrega Atual</b><br/>Aplicação E2E &amp; Nuvem</td>
+      <td>Entrega Atual<br/>Aplicação E2E e Nuvem</td>
       <td><code>frontend/</code>, <code>deploy_nuvem.md</code>, <code>aplicacao_e2e.md</code>, <code>semana6_aplicacao_e2e.pdf</code>, <code>demo_aplicacao_e2e.mp4</code></td>
-      <td>Integra toda a jornada docente (Etapas 1–5 + <code>/historico</code> + exportação PDF/DOCX + Perfil Portátil) com deploy contínuo Vercel + Render + Supabase + logs Zero-PII.</td>
+      <td>Conecta todas as camadas na jornada docente de cinco etapas (mais histórico, exportação PDF/DOCX e Perfil Portátil) em deploy contínuo Vercel, Render e Supabase.</td>
     </tr>
   </table>
-
-  <h1>9. Estabilidade, Métricas Finais e Transparência</h1>
-  <table class="kpi-table">
-    <tr>
-      <td><div class="kpi-val">1.678</div><div class="kpi-lbl">Testes Backend (<code>pytest</code>)<br/>+ 333 subtestes aprovados</div></td>
-      <td><div class="kpi-val">339</div><div class="kpi-lbl">Testes Frontend (Vitest)<br/>+ auditoria WCAG <code>axe-core</code></div></td>
-      <td><div class="kpi-val">0</div><div class="kpi-lbl">Violações Zero-Database<br/>(98 arquivos AST auditados)</div></td>
-      <td><div class="kpi-val">1.881</div><div class="kpi-lbl">Chunks Científicos RAG<br/>ativos em produção</div></td>
-    </tr>
-  </table>
-
-  <ul>
-    <li><b>Verificações Determinísticas da Release:</b> <code>uv lock --check</code>, <code>python -m compileall backend/src/iris</code>, <code>scripts/audit_zero_database.py</code>, <code>scripts/smoke_check.py</code>, <code>npx tsc --noEmit</code>, <code>npm run build</code> (12/12 rotas Next.js) e <code>mkdocs build --strict</code> aprovados sem falhas.</li>
-    <li><b>Métricas Pedagógicas e RAG (<code>docs/metricas_finais.md</code>):</b> <code>RNF-04</code> conforme na saída de reserva (<b>TRCC = 1,00</b> em 90 execuções); <code>RNF-05</code> conforme com redução significativa de comprimento de frase (<b>&Delta;ASL = &minus;5,5</b> no Nível 2 e <b>&minus;8,36</b> no Nível 3, IC 95%).</li>
-    <li><b>Limitações Explícitas (Transparência Científica):</b> <code>RNF-06</code> (<i>Context Precision</i> máx. <code>0,326</code> com <code>qwen3+rerank50</code> contra teto <code>0,821</code> do gabarito), <code>RNF-07</code> e <code>RNF-08</code> (latência e <code>31,5k–31,9k</code> tokens em benchmark local <code>llama3.1:8b</code>) permanecem acima das metas originais; no Render Free (512 MB), o RAG opera com <code>BM25</code> (em vez de <code>Qwen3</code> denso); o sistema <b>não diagnostica alunos</b> e exige revisão docente (HITL).</li>
-  </ul>
-
-  <div class="callout">
-    <b>Pacote Final de Entrega (Teams — <code>4_Second Challenge</code>):</b>
-    (1) este relatório técnico consolidado em PDF (<code>docs/entregas/semana6_aplicacao_e2e.pdf</code>);
-    (2) vídeo demonstrativo HD em produção (<code>docs/entregas/demo_aplicacao_e2e.mp4</code>);
-    (3) documentação viva no portal MkDocs (<code>docs/aplicacao_e2e.md</code>) e aplicação ao vivo em <code>https://iris-two-tan.vercel.app</code>.
-  </div>
 """)
 
-    return [page1, page2, page3, page4, page5, page6, page7, page8]
+    # SEÇÃO 8
+    sections.append("""
+  <h1 class="new-page">8. Estabilidade da Release, Métricas Finais e Limitações</h1>
+  <p>
+    A estabilidade da aplicação foi validada por suítes automatizadas de backend, frontend, acessibilidade e
+    integridade de privacidade, além da bateria quantitativa documentada em <code>docs/metricas_finais.md</code>.
+    A Tabela 6 resume os resultados objetivos da verificação da release.
+  </p>
+
+  <p class="tbl-cap"><b>Tabela 6</b> &mdash; Síntese da verificação automatizada da release End-to-End.</p>
+  <table class="booktabs">
+    <tr>
+      <th style="width: 34%;">Verificação / Indicador</th>
+      <th style="width: 24%;">Resultado Medido</th>
+      <th style="width: 42%;">Escopo e Comando de Reprodução</th>
+    </tr>
+    <tr>
+      <td>Suíte de testes de backend</td>
+      <td>1.678 aprovados (+ 333 subtestes)</td>
+      <td>Rotas FastAPI, agentes, RAG, PII, exportação e regras curriculares (<code>pytest backend/tests</code>).</td>
+    </tr>
+    <tr>
+      <td>Suíte de frontend e acessibilidade</td>
+      <td>339 aprovados (0 violações WCAG)</td>
+      <td>Fluxo das 5 etapas, contratos de UI e auditoria <code>axe-core</code> (<code>npm test</code> em <code>frontend/</code>).</td>
+    </tr>
+    <tr>
+      <td>Auditoria estática Zero-Database</td>
+      <td>0 violações (98 arquivos AST)</td>
+      <td>Garantia de ausência de ORM, cookies de sessão ou tabelas de alunos (<code>scripts/audit_zero_database.py</code>).</td>
+    </tr>
+    <tr>
+      <td>Build de produção e documentação</td>
+      <td>12/12 rotas Next.js; 0 erros</td>
+      <td><code>npx tsc --noEmit</code>, <code>npm run build</code>, <code>uv lock --check</code> e <code>mkdocs build --strict</code>.</td>
+    </tr>
+    <tr>
+      <td>Corpus científico RAG ativo</td>
+      <td>1.881 chunks indexados</td>
+      <td>Confirmado via <code>GET /api/v1/health</code> em produção e <code>scripts/smoke_check.py</code>.</td>
+    </tr>
+  </table>
+
+  <h2>8.1. Métricas Quantitativas (RNF-04 a RNF-08)</h2>
+  <p>
+    Na bateria consolidada de requisitos não funcionais (<code>docs/metricas_finais.md</code>), dois indicadores
+    encontram-se plenamente conformes na saída de reserva determinística: <b>RNF-04</b> registrou TRCC igual a
+    <code>1,00</code> em todas as 90 execuções do Golden Benchmark (30 questões &times; 3 níveis), e <b>RNF-05</b>
+    obteve redução estatisticamente significativa do comprimento médio de frase (<code>&Delta;ASL = &minus;5,5</code>
+    palavras/frase no Nível 2 e <code>&minus;8,36</code> no Nível 3, com IC 95% via bootstrap).
+  </p>
+  <p>
+    Por transparência metodológica, três metas permanecem não conformes e registradas como pontos de evolução:
+    em <b>RNF-06</b>, a fidelidade atingiu <code>0,95</code> com Claude Opus e <code>0,905</code> com Haiku, porém
+    a precisão de contexto máxima medida foi <code>0,326</code> (<code>qwen3+rerank50</code>, limitada pelo teto
+    <code>0,821</code> do gabarito atual); em <b>RNF-07</b> e <b>RNF-08</b>, o ciclo completo de cinco questões em
+    modelo local <code>ollama/llama3.1:8b</code> excedeu os limites de latência e consumo de tokens
+    (<code>31,5k–31,9k</code> tokens frente à meta de <code>8.000</code>).
+  </p>
+
+  <h2>8.2. Limitações Explícitas e Pacote de Entrega</h2>
+  <ul>
+    <li>
+      <b>Restrição de memória no plano gratuito (512 MB RAM):</b> a instância gratuita do Render executa busca
+      lexical <code>BM25</code> em memória sem binários nativos de OCR/Whisper; a busca vetorial densa
+      (<code>pgvector + Qwen3 + mminilm</code>) e a ingestão OCR/voz completas ficam disponíveis via Docker Compose
+      (<code>make up</code>) ou em servidor nuvem com 4 GB ou mais de RAM.
+    </li>
+    <li>
+      <b>Escopo ético e pedagógico:</b> a Plataforma Íris não realiza diagnóstico clínico, não emite laudos e não
+      substitui profissionais de saúde ou AEE. Toda adaptação exige revisão e homologação docente obrigatória (HITL).
+    </li>
+    <li>
+      <b>Artefatos entregues no canal <code>4_Second Challenge</code> (Teams):</b> este relatório técnico em PDF
+      (<code>docs/entregas/semana6_aplicacao_e2e.pdf</code>), o vídeo demonstrativo HD em produção
+      (<code>docs/entregas/demo_aplicacao_e2e.mp4</code>) e a documentação sincronizada em
+      <code>docs/aplicacao_e2e.md</code>.
+    </li>
+  </ul>
+""")
+
+    return _wrap_html("\n".join(sections))
 
 
-def _stamp_headers_and_footers_and_metadata(pdf_path: Path) -> int:
+def _render_flow_to_pdf(
+    html: str,
+    css: str,
+    archive: pymupdf.Archive,
+    out_path: Path,
+    start_page_num: int = 1,
+) -> tuple[int, list[tuple[int, str, int]], list[tuple[str, int]]]:
+    """Renderiza HTML contínuo em páginas A4 e registra posições de títulos e figuras."""
+    mediabox = pymupdf.paper_rect("a4")
+    where = pymupdf.Rect(MARGIN_X, MARGIN_TOP, mediabox.width - MARGIN_X, mediabox.height - MARGIN_BOTTOM)
+    story = pymupdf.Story(html=html, user_css=css, archive=archive)
+
+    headings: list[tuple[int, str, int]] = []
+    figures: list[tuple[str, int]] = []
+    seen_headings: set[tuple[int, str]] = set()
+    seen_figures: set[str] = set()
+
+    writer = pymupdf.DocumentWriter(str(out_path))
+    page_offset = 0
+    more = True
+    while more:
+        current_page = start_page_num + page_offset
+
+        def recorder(el: pymupdf.ElementPosition) -> None:
+            if not (el.open_close & 1):
+                return
+            if el.heading in (1, 2) and el.text:
+                key = (el.heading, el.text.strip())
+                if key not in seen_headings:
+                    seen_headings.add(key)
+                    headings.append((el.heading, el.text.strip(), current_page))
+
+        dev = writer.begin_page(mediabox)
+        more, _ = story.place(where)
+        story.element_positions(recorder, {"page": current_page})
+        story.draw(dev, None)
+        writer.end_page()
+        page_offset += 1
+
+    writer.close()
+
+    # Extrair páginas exatas das figuras usando o número da figura e o título exato em FIG_REGISTRY
+    import re
+
+    fig_num_re = re.compile(r"^Figura\s+(\d+)\s+[—–-]")
+    with pymupdf.open(out_path) as doc:
+        for idx, page in enumerate(doc):
+            pg_num = start_page_num + idx
+            for block in page.get_text("blocks"):
+                joined = " ".join(str(block[4]).split())
+                m = fig_num_re.match(joined)
+                if m:
+                    fnum = int(m.group(1))
+                    title_part = FIG_REGISTRY.get(fnum, joined.split(".", 1)[0].strip())
+                    if title_part not in seen_figures:
+                        seen_figures.add(title_part)
+                        figures.append((title_part, pg_num))
+
+    return page_offset, headings, figures
+
+
+def _build_toc_html(
+    headings: list[tuple[int, str, int]],
+    figures: list[tuple[str, int]],
+) -> str:
+    rows: list[str] = []
+    for level, title, pg in headings:
+        cls = "toc-h1" if level == 1 else "toc-h2"
+        rows.append(
+            f'<tr><td class="{cls}">{title}</td><td class="toc-pg">{pg}</td></tr>'
+        )
+
+    fig_rows: list[str] = []
+    for title, pg in figures:
+        fig_rows.append(
+            f'<tr><td class="toc-fig">{title}</td><td class="toc-pg">{pg}</td></tr>'
+        )
+
+    return _wrap_html(f"""
+  <div class="toc-title">Sumário</div>
+  <table class="toc-table">
+    {''.join(rows)}
+  </table>
+
+  <div class="toc-subtitle">Lista de Figuras</div>
+  <table class="toc-table">
+    {''.join(fig_rows)}
+  </table>
+""")
+
+
+def _stamp_chrome_metadata_and_outline(
+    pdf_path: Path,
+    headings: list[tuple[int, str, int]],
+) -> int:
     doc = pymupdf.open(pdf_path)
     doc.set_metadata(
         {
-            "title": "Plataforma Íris — Aplicação Funcional End-to-End (Challenge 2)",
+            "title": "Plataforma Íris — Relatório Técnico da Aplicação Funcional End-to-End",
             "author": "Grupo 3 (Turma 1) — Residência em IA UnB / Lab Livre / Eldorado / Softex / MCTI",
-            "subject": "Documentação Técnica, Arquitetura em Nuvem, Observabilidade e Demonstração E2E",
+            "subject": "Documentação Técnica, Arquitetura em Nuvem, Observabilidade e Demonstração Ponta a Ponta",
             "keywords": "Iris, TDAH, RAG, pgvector, Multiagentes, WCAG, LGPD, Zero-Database, FastAPI, Next.js",
             "creator": "scripts/gerar_pdf_aplicacao_e2e.py (PyMuPDF)",
         }
     )
+
     total = len(doc)
     for idx, page in enumerate(doc, start=1):
         w = page.rect.width
         h = page.rect.height
-        if idx > 1:
-            page.insert_text(
-                pymupdf.Point(42, 24),
-                "Íris — Challenge 2 (Grupo 3) • Aplicação Funcional End-to-End",
-                fontsize=7.6,
-                fontname="helv",
-                color=(0.30, 0.38, 0.39),
-            )
-            page.draw_line(
-                pymupdf.Point(42, 29),
-                pymupdf.Point(w - 42, 29),
-                color=(0.82, 0.86, 0.87),
-                width=0.6,
-            )
+        # Capa (página 1) permanece limpa sem cabeçalho corrente nem rodapé de paginação
+        if idx == 1:
+            continue
+
+        header_left = "Plataforma Íris — Relatório Técnico End-to-End"
+        header_right = "Challenge 2 • Grupo 3"
+        hr_w = pymupdf.get_text_length(header_right, fontname="helv", fontsize=7.5)
+
+        page.insert_text(
+            pymupdf.Point(MARGIN_X, 34),
+            header_left,
+            fontsize=7.5,
+            fontname="helv",
+            color=(0.35, 0.42, 0.44),
+        )
+        page.insert_text(
+            pymupdf.Point(w - MARGIN_X - hr_w, 34),
+            header_right,
+            fontsize=7.5,
+            fontname="helv",
+            color=(0.35, 0.42, 0.44),
+        )
         page.draw_line(
-            pymupdf.Point(42, h - 34),
-            pymupdf.Point(w - 42, h - 34),
+            pymupdf.Point(MARGIN_X, 40),
+            pymupdf.Point(w - MARGIN_X, 40),
             color=(0.82, 0.86, 0.87),
-            width=0.6,
+            width=0.5,
+        )
+
+        page.draw_line(
+            pymupdf.Point(MARGIN_X, h - 40),
+            pymupdf.Point(w - MARGIN_X, h - 40),
+            color=(0.82, 0.86, 0.87),
+            width=0.5,
         )
         page.insert_text(
-            pymupdf.Point(42, h - 22),
-            "RES IA ELD UNB — Grupo 3 • Canal 4_Second Challenge",
-            fontsize=7.6,
+            pymupdf.Point(MARGIN_X, h - 27),
+            "RES IA ELD UNB — Turma 1 • Canal 4_Second Challenge",
+            fontsize=7.5,
             fontname="helv",
-            color=(0.30, 0.38, 0.39),
+            color=(0.35, 0.42, 0.44),
         )
-        pg_label = f"Página {idx} de {total}"
-        pg_w = pymupdf.get_text_length(pg_label, fontname="helv", fontsize=7.6)
+        pg_label = f"{idx} / {total}"
+        pg_w = pymupdf.get_text_length(pg_label, fontname="helv", fontsize=7.5)
         page.insert_text(
-            pymupdf.Point(w - 42 - pg_w, h - 22),
+            pymupdf.Point(w - MARGIN_X - pg_w, h - 27),
             pg_label,
-            fontsize=7.6,
+            fontsize=7.5,
             fontname="helv",
-            color=(0.30, 0.38, 0.39),
+            color=(0.35, 0.42, 0.44),
         )
+
+    # Bookmarks navegáveis (PDF Outline)
+    toc_outline: list[list[int | str]] = [[1, "Capa e Resumo", 1], [1, "Sumário", 2]]
+    for level, title, pg in headings:
+        toc_outline.append([level, title, pg])
+    doc.set_toc(toc_outline)
+
     temp_path = pdf_path.with_suffix(".stamped.pdf")
     doc.save(temp_path, garbage=4, deflate=True)
     doc.close()
@@ -682,31 +1160,53 @@ def _stamp_headers_and_footers_and_metadata(pdf_path: Path) -> int:
 
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    pages = _build_pages()
-    mediabox = pymupdf.paper_rect("a4")
-    where = pymupdf.Rect(42, 38, mediabox.width - 42, mediabox.height - 42)
+    archive, font_css = _build_archive_and_font_css()
+    full_css = f"{font_css}\n{BASE_CSS}"
 
-    merged = pymupdf.open()
+    cover_html = _build_cover_html()
+    body_html = _build_body_html()
+
     with tempfile.TemporaryDirectory() as tmpdir:
-        for idx, html in enumerate(pages, start=1):
-            page_pdf = Path(tmpdir) / f"p{idx}.pdf"
-            archive = pymupdf.Archive(str(FIG_DIR))
-            story = pymupdf.Story(html=html, user_css=CSS, archive=archive)
-            writer = pymupdf.DocumentWriter(str(page_pdf))
-            dev = writer.begin_page(mediabox)
-            more, _ = story.place(where)
-            story.draw(dev, None)
-            writer.end_page()
-            writer.close()
-            if more:
-                raise RuntimeError(f"Conteúdo da página {idx} excedeu a área útil A4.")
-            with pymupdf.open(page_pdf) as pdoc:
-                merged.insert_pdf(pdoc)
-    merged.save(OUT_PDF, garbage=4, deflate=True)
-    merged.close()
+        tmp = Path(tmpdir)
+        cover_pdf = tmp / "cover.pdf"
+        toc_pdf = tmp / "toc.pdf"
+        body_pdf = tmp / "body.pdf"
 
-    total_pages = _stamp_headers_and_footers_and_metadata(OUT_PDF)
-    print(f"PDF gerado com sucesso: {OUT_PDF} ({total_pages} páginas, {OUT_PDF.stat().st_size} bytes)")
+        # 1. Capa (página 1)
+        cover_pages, _, _ = _render_flow_to_pdf(cover_html, full_css, archive, cover_pdf, start_page_num=1)
+        if cover_pages != 1:
+            raise RuntimeError(f"A folha de rosto ocupou {cover_pages} páginas (esperado: 1).")
+
+        # 2. Passagem 1 (dry-run assumindo Sumário de 1 página => corpo inicia na página 3)
+        body_pages, headings, figures = _render_flow_to_pdf(
+            body_html, full_css, archive, body_pdf, start_page_num=3
+        )
+
+        # 3. Renderiza Sumário e verifica se coube em 1 página; se ocupar 2, recalcula páginas
+        toc_html = _build_toc_html(headings, figures)
+        toc_pages, _, _ = _render_flow_to_pdf(toc_html, full_css, archive, toc_pdf, start_page_num=2)
+        if toc_pages != 1:
+            body_start = 1 + toc_pages + 1
+            body_pages, headings, figures = _render_flow_to_pdf(
+                body_html, full_css, archive, body_pdf, start_page_num=body_start
+            )
+            toc_html = _build_toc_html(headings, figures)
+            toc_pages, _, _ = _render_flow_to_pdf(toc_html, full_css, archive, toc_pdf, start_page_num=2)
+
+        # 4. Mescla Capa + Sumário + Corpo
+        merged = pymupdf.open()
+        for part in (cover_pdf, toc_pdf, body_pdf):
+            with pymupdf.open(part) as pdoc:
+                merged.insert_pdf(pdoc)
+        merged.save(OUT_PDF, garbage=4, deflate=True)
+        merged.close()
+
+    total_pages = _stamp_chrome_metadata_and_outline(OUT_PDF, headings)
+    print(
+        f"PDF gerado com sucesso: {OUT_PDF} "
+        f"({total_pages} páginas, {OUT_PDF.stat().st_size} bytes, "
+        f"{len(headings)} seções no sumário, {len(figures)} figuras)"
+    )
     return 0
 
 
