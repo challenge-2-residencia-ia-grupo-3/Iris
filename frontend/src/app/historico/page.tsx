@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Contrast,
   Copy,
   Download,
   ExternalLink,
@@ -12,16 +11,12 @@ import {
   FolderClock,
   Loader2,
   LogIn,
-  Moon,
   Search,
-  Sun,
   Trash2,
 } from "lucide-react";
-import { AccessibilityTriggerButton } from "@/components/AccessibilityTriggerButton";
-import { IrisLogoBanner } from "@/components/IrisLogoBanner";
+import { IrisHeader } from "@/components/IrisHeader";
 import { IrisSidebar } from "@/components/IrisSidebar";
 import { useAuth } from "@/contexts/AuthContext";
-import { useTheme } from "@/contexts/ThemeContext";
 import {
   type ActivityStatus,
   type HistoryActivitySummary,
@@ -34,7 +29,6 @@ import {
 
 export default function HistoricoPage() {
   const router = useRouter();
-  const { darkMode, toggleDarkMode, highContrast, toggleHighContrast } = useTheme();
   const { teacher, isAuthenticated, isLoading: authLoading, deleteMyAccount } = useAuth();
 
   const [items, setItems] = useState<HistoryActivitySummary[]>([]);
@@ -146,54 +140,19 @@ export default function HistoricoPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5EDF0] text-[#0D0221] dark:bg-[#0D0221] dark:text-[#F5EDF0]">
-      <header className="w-full border-b border-white/10 bg-[#0D0221] px-4 py-3.5 text-white sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <IrisLogoBanner compact />
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#FF8A70]">
-              Minhas Atividades • Histórico Docente
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <AccessibilityTriggerButton variant="header" />
-            <button
-              type="button"
-              onClick={toggleHighContrast}
-              aria-pressed={highContrast}
-              aria-label="Alternar modo de alto contraste"
-              title="Alternar modo de alto contraste (WCAG 2.1 AA)"
-              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-semibold border transition-colors ${
-                highContrast
-                  ? "bg-white text-[#0D0221] border-white"
-                  : "bg-white/10 hover:bg-white/20 text-white border-white/15"
-              }`}
-            >
-              <Contrast
-                className={`w-4 h-4 ${highContrast ? "text-[#0D0221]" : "text-[#FF8A70]"}`}
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline leading-none">Alto Contraste</span>
-            </button>
-            <button
-              type="button"
-              onClick={toggleDarkMode}
-              aria-label={darkMode ? "Ativar modo claro" : "Ativar modo escuro"}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20"
-            >
-              {darkMode ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
-            </button>
-            <Link
-              href="/etapa-1"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#C9411F] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#b23618]"
-            >
-              <FilePlus2 className="h-4 w-4" aria-hidden />
-              <span>Nova Adaptação</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <IrisHeader
+        rightAction={
+          <Link
+            href="/etapa-1"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#C9411F] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#b23618] transition-colors"
+          >
+            <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+            <span>Nova Adaptação</span>
+          </Link>
+        }
+      />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-start gap-6 px-4 py-6 sm:px-8 lg:flex-row">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-start gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:flex-row">
         <IrisSidebar
           currentStep={0}
           currentPage="historico"

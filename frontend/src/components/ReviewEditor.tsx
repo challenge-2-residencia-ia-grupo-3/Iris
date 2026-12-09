@@ -129,7 +129,7 @@ export function ReviewEditor({
 
   return (
     <section aria-label="Revisão da atividade adaptada" className="space-y-4">
-      <ul className="space-y-3">
+      <ul className="space-y-4">
         {estado.questoes.map((q, i) => {
           const rotulo = rotulosPorId?.get(q.id);
           const ariaItem = isProse
@@ -147,16 +147,25 @@ export function ReviewEditor({
             <li
               key={q.id}
               aria-label={ariaItem}
-              className="grid grid-cols-1 gap-3 rounded-lg border border-slate-300 p-3 md:grid-cols-2 dark:border-slate-600"
+              className={`grid grid-cols-1 gap-3 sm:gap-4 rounded-2xl border bg-white dark:bg-[#160A30] hc-surface p-4 sm:p-5 shadow-sm md:grid-cols-2 transition-colors ${
+                q.aprovada
+                  ? "border-emerald-600/45 dark:border-emerald-400/40"
+                  : "border-[#335C67]/20 dark:border-white/15"
+              }`}
             >
-              <div className="min-w-0">
-                <h2 className="mb-1 text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">
+              <div className="min-w-0 rounded-xl border border-[#335C67]/15 dark:border-white/15 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner p-3.5 sm:p-4">
+                <h2 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
                   {headingOriginal}
                 </h2>
-                <p className="iris-reading-surface whitespace-pre-wrap break-words text-sm text-slate-800 dark:text-slate-200">{q.original}</p>
+                <p className="iris-reading-surface whitespace-pre-wrap break-words text-sm leading-relaxed text-[#1C152B] dark:text-[#F2EFF8]">
+                  {q.original}
+                </p>
               </div>
-              <div className="min-w-0">
-                <label htmlFor={`adaptado-${q.id}`} className="mb-1 block text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">
+              <div className="min-w-0 flex flex-col">
+                <label
+                  htmlFor={`adaptado-${q.id}`}
+                  className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-[#962910] dark:text-[#FFB4A2]"
+                >
                   {isProse ? "Adaptado (edite à vontade)" : "Adaptada (edite à vontade)"}
                   {q.editada ? (isProse ? " · editado por você" : " · editada por você") : ""}
                 </label>
@@ -165,27 +174,31 @@ export function ReviewEditor({
                   value={q.adaptado}
                   onChange={(ev) => setEstado((e) => editarQuestao(e, q.id, ev.target.value))}
                   rows={Math.max(3, q.adaptado.split("\n").length + 1)}
-                  className="iris-reading-surface w-full rounded-md border border-slate-400 bg-white p-2 text-sm text-slate-900 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100"
+                  className="iris-reading-surface w-full rounded-xl border border-[#335C67]/25 dark:border-white/20 bg-white dark:bg-[#0D0221] hc-inner px-3.5 py-2.5 text-sm leading-relaxed text-[#0D0221] dark:text-white focus:border-[#C9411F] focus:ring-2 focus:ring-[#C9411F]/20 focus:outline-none transition-colors"
                 />
                 <PreviaAdaptada texto={q.adaptado} numero={i + 1} unidade={isProse ? "bloco" : "questão"} />
-                <button
-                  type="button"
-                  onClick={() => setEstado((e) => definirAprovacao(e, q.id, !q.aprovada))}
-                  aria-pressed={q.aprovada}
-                  disabled={!q.adaptado.trim()}
-                  className={`mt-2 inline-flex min-h-[44px] items-center gap-1 rounded-md border px-3 py-1 text-sm ${
-                    q.aprovada ? "border-emerald-700 bg-emerald-50 text-emerald-900" : "border-slate-400 bg-white text-slate-900 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100"
-                  }`}
-                >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden />
-                  {isProse
-                    ? q.aprovada
-                      ? "Bloco aprovado"
-                      : "Aprovar bloco"
-                    : q.aprovada
-                    ? "Questão aprovada"
-                    : "Aprovar questão"}
-                </button>
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setEstado((e) => definirAprovacao(e, q.id, !q.aprovada))}
+                    aria-pressed={q.aprovada}
+                    disabled={!q.adaptado.trim()}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm transition-colors disabled:opacity-55 ${
+                      q.aprovada
+                        ? "border-emerald-700/50 bg-[#E6F4EE] text-[#0F5132] dark:border-emerald-400/40 dark:bg-[#112E24] dark:text-[#A7F3D0] font-bold"
+                        : "border-[#335C67]/30 bg-white text-[#1C152B] hover:bg-[#335C67]/10 dark:border-white/25 dark:bg-[#1E103D] dark:text-white dark:hover:bg-white/10 font-semibold hc-inner"
+                    }`}
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    {isProse
+                      ? q.aprovada
+                        ? "Bloco aprovado"
+                        : "Aprovar bloco"
+                      : q.aprovada
+                      ? "Questão aprovada"
+                      : "Aprovar questão"}
+                  </button>
+                </div>
               </div>
               {extras && <div className="min-w-0 md:col-span-2">{extras(q, i)}</div>}
             </li>
@@ -193,52 +206,68 @@ export function ReviewEditor({
         })}
       </ul>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-300 p-3 dark:border-slate-600">
-        <span className="text-sm" aria-live="polite">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#335C67]/20 dark:border-white/15 bg-white dark:bg-[#160A30] hc-surface p-4 sm:p-5 shadow-sm">
+        <span className="text-xs sm:text-sm font-semibold tabular-nums text-[#1C152B] dark:text-[#F2EFF8]" aria-live="polite">
           {aprovadas} de {total} {isProse ? "blocos aprovados" : "questões aprovadas"} · {salvando ? "salvando…" : pendente ? "alterações por salvar" : "tudo salvo"}
         </span>
-        {!todasAprovadas && total > 1 && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {!todasAprovadas && total > 1 && (
+            <button
+              type="button"
+              onClick={aprovarTodas}
+              disabled={temQuestaoVazia}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#335C67]/30 dark:border-white/25 bg-white dark:bg-[#1E103D] hc-inner px-3.5 py-2 text-xs sm:text-sm font-bold text-[#264953] dark:text-[#CBE6EE] hover:bg-[#335C67]/10 dark:hover:bg-white/10 disabled:opacity-55 transition-colors"
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {isProse ? "Aprovar todos" : "Aprovar todas"}
+            </button>
+          )}
           <button
             type="button"
-            onClick={aprovarTodas}
-            disabled={temQuestaoVazia}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-slate-400 bg-white px-3 py-1.5 text-sm text-slate-900 disabled:opacity-60 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100"
+            onClick={homologarAgora}
+            disabled={!podeHomologar(estado) || !salvo || estado.homologada}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm disabled:opacity-50 transition-colors ${
+              estado.homologada
+                ? "bg-[#156F4E]"
+                : "bg-[#C9411F] hover:bg-[#B23618]"
+            }`}
           >
-            <CheckCircle2 className="h-4 w-4" aria-hidden />
-            {isProse ? "Aprovar todos" : "Aprovar todas"}
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            {estado.homologada ? "Revisão confirmada" : "Confirmar revisão final"}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={homologarAgora}
-          disabled={!podeHomologar(estado) || !salvo || estado.homologada}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900"
-        >
-          <ShieldCheck className="h-4 w-4" aria-hidden />
-          {estado.homologada ? "Revisão confirmada" : "Confirmar revisão final"}
-        </button>
-        {(["pdf", "docx"] as const).map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => exportar(f)}
-            disabled={!liberado || exportando !== null}
-            title={
-              liberado
-                ? undefined
-                : isProse
-                ? "Libera depois que você aprovar todos os blocos e confirmar a revisão final."
-                : "Libera depois que você aprovar todas as questões e confirmar a revisão final."
-            }
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-slate-400 bg-white px-3 py-1.5 text-sm text-slate-900 disabled:opacity-60 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100"
-          >
-            {exportando === f ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : f === "pdf" ? <FileText className="h-4 w-4" aria-hidden /> : <FileType2 className="h-4 w-4" aria-hidden />}
-            Exportar {f.toUpperCase()}
-          </button>
-        ))}
+          {(["pdf", "docx"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => exportar(f)}
+              disabled={!liberado || exportando !== null}
+              title={
+                liberado
+                  ? undefined
+                  : isProse
+                  ? "Libera depois que você aprovar todos os blocos e confirmar a revisão final."
+                  : "Libera depois que você aprovar todas as questões e confirmar a revisão final."
+              }
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-bold transition-colors disabled:opacity-55 ${
+                liberado
+                  ? "border-transparent bg-[#335C67] hover:bg-[#274851] text-white shadow-sm"
+                  : "border-[#335C67]/25 dark:border-white/20 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner text-[#3C354D] dark:text-[#D5CFE3]"
+              }`}
+            >
+              {exportando === f ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : f === "pdf" ? (
+                <FileText className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <FileType2 className="h-4 w-4" aria-hidden="true" />
+              )}
+              Exportar {f.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </div>
       {erro && (
-        <p role="alert" className="text-sm text-red-800 dark:text-red-300">
+        <p role="alert" className="text-sm font-semibold text-red-800 dark:text-red-300">
           {erro}
         </p>
       )}

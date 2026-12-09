@@ -34,6 +34,7 @@ import {
   Square,
   Trophy,
   Mic,
+  X,
 } from "lucide-react";
 import { IrisHeader, STEP_TITLES } from "./IrisHeader";
 import { IrisSidebar, Step2SubStep } from "./IrisSidebar";
@@ -488,33 +489,32 @@ export function Step2FunctionalProfile({
         {feedbackBanner && (
           <div
             role={feedbackBanner.type === "error" || feedbackBanner.type === "warning" ? "alert" : "status"}
-            className={`pointer-events-auto rounded-2xl p-4 border border-l-4 flex items-start justify-between gap-3 shadow-[0_12px_32px_-8px_rgba(13,2,33,0.28)] backdrop-blur-md transition-all animate-in fade-in slide-in-from-top-2 duration-200 ${
+            className={`pointer-events-auto rounded-2xl p-3.5 sm:p-4 border hc-surface flex items-start justify-between gap-3 shadow-lg transition-all animate-in fade-in slide-in-from-top-2 duration-200 ${
               feedbackBanner.type === "error"
-                ? "bg-white/95 dark:bg-[#160A30]/95 border-red-200 dark:border-red-800/60 border-l-red-600 text-red-950 dark:text-red-100"
+                ? "bg-[#FEF2F2] dark:bg-[#2E1118] border-[#DC2626]/40 dark:border-[#FCA5A5]/40 text-[#991B1B] dark:text-[#FCA5A5]"
                 : feedbackBanner.type === "warning"
-                ? "bg-white/95 dark:bg-[#160A30]/95 border-amber-200 dark:border-amber-800/60 border-l-amber-500 text-amber-950 dark:text-amber-100"
+                ? "bg-[#FFF1DC] dark:bg-[#4A2A08] border-[#B45309]/40 dark:border-[#FFE2B8]/40 text-[#5C2A00] dark:text-[#FFE2B8]"
                 : feedbackBanner.type === "success"
-                ? "bg-white/95 dark:bg-[#160A30]/95 border-emerald-200 dark:border-emerald-800/60 border-l-emerald-600 text-emerald-950 dark:text-emerald-100"
-                : "bg-white/95 dark:bg-[#160A30]/95 border-[#335C67]/25 dark:border-white/15 border-l-[#E35336] text-[#0D0221] dark:text-white"
+                ? "bg-[#E6F4EE] dark:bg-[#112E24] border-[#0F5132]/30 dark:border-[#A7F3D0]/30 text-[#0F5132] dark:text-[#A7F3D0]"
+                : "bg-white dark:bg-[#160A30] border-[#335C67]/30 dark:border-white/20 text-[#0D0221] dark:text-[#F5EDF0]"
             }`}
           >
-            <div className="flex items-start gap-3 min-w-0">
+            <div className="flex items-start gap-2.5 min-w-0">
               <div className="flex-shrink-0 mt-0.5">
-                {feedbackBanner.type === "error" || feedbackBanner.type === "warning" ? (
-                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" aria-hidden="true" />
+                {feedbackBanner.type === "error" ? (
+                  <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#FCA5A5]" aria-hidden="true" />
+                ) : feedbackBanner.type === "warning" ? (
+                  <AlertCircle className="w-4 h-4 text-[#B45309] dark:text-[#FFE2B8]" aria-hidden="true" />
+                ) : feedbackBanner.type === "success" ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#0F5132] dark:text-[#A7F3D0]" aria-hidden="true" />
                 ) : (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <Info className="w-4 h-4 text-[#335C67] dark:text-[#9FD0DE]" aria-hidden="true" />
                 )}
               </div>
               <div className="text-xs sm:text-sm min-w-0">
                 <p className="font-bold leading-snug">{feedbackBanner.title}</p>
                 {feedbackBanner.message && (
-                  <p className="text-xs opacity-85 mt-1 leading-relaxed">{feedbackBanner.message}</p>
-                )}
-                {feedbackBanner.code && (
-                  <span className="mt-1 inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-black/10 dark:bg-white/10">
-                    {feedbackBanner.code}
-                  </span>
+                  <p className="text-xs mt-1 leading-relaxed">{feedbackBanner.message}</p>
                 )}
               </div>
             </div>
@@ -523,16 +523,16 @@ export function Step2FunctionalProfile({
               type="button"
               onClick={() => setFeedbackBanner(null)}
               aria-label="Fechar aviso"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold opacity-75 hover:opacity-100 flex-shrink-0 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-opacity"
+              className="min-h-[44px] min-w-[44px] -mr-1.5 -mt-1.5 inline-flex items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
             >
-              ✕
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
       </div>
 
       {/* Estrutura Principal com Sidebar Lateral + Conteúdo */}
-      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 flex flex-col lg:flex-row gap-6">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
         {/* Sidebar Lateral Modular (reaproveitada entre as etapas) */}
         <IrisSidebar
           currentStep={2}
@@ -552,296 +552,317 @@ export function Step2FunctionalProfile({
 
         {/* Conteúdo Principal */}
         <main id="conteudo-principal" className="flex-1 min-w-0 flex flex-col gap-5">
-          {/* Faixa compacta com material da Etapa 1 (exibida apenas no Passo A) */}
-          {effectiveMaterialPreview && currentSubStep === "a" && (
-            <div className="bg-white/85 dark:bg-[#160A30]/90 border border-[#335C67]/20 dark:border-white/15 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 min-w-0 max-w-xl">
-                {step1ProseBadge && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F0F2] text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0] flex-shrink-0">
-                    {step1ProseBadge}
-                  </span>
-                )}
-                <span className="truncate text-[#0D0221]/75 dark:text-white/75">
-                  <strong>Material:</strong> {effectiveMaterialPreview.slice(0, 110)}
-                  {effectiveMaterialPreview.length > 110 ? "..." : ""}
-                </span>
-                {onBackToStep1 && (
-                  <button
-                    type="button"
-                    onClick={onBackToStep1}
-                    className="min-h-[44px] inline-flex items-center px-2 font-bold text-[#335C67] dark:text-[#9fd0de] underline flex-shrink-0"
-                  >
-                    Revisar Material
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
           {/* ======================================================================== */}
           {/* PASSO A: PERFIL FUNCIONAL (Dimensão Funcional + Características Atômicas) */}
           {/* ======================================================================== */}
           {currentSubStep === "a" && (
             <section
               aria-label="Passo A: Perfil funcional e seleção cirúrgica de características"
-              className="bg-white dark:bg-[#160A30] border border-[#335C67]/25 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5"
+              className="bg-white dark:bg-[#160A30] hc-surface border border-[#335C67]/20 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5"
             >
+              {/* Faixa compacta integrada com material da Etapa 1 */}
+              {effectiveMaterialPreview && (
+                <div className="rounded-xl bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/15 dark:border-white/15 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {step1ProseBadge && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F0F2] text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0] flex-shrink-0">
+                        {step1ProseBadge}
+                      </span>
+                    )}
+                    <span className="truncate text-[#3C354D] dark:text-[#D5CFE3]">
+                      <strong className="text-[#0D0221] dark:text-[#F5EDF0]">Material:</strong>{" "}
+                      {effectiveMaterialPreview.slice(0, 110)}
+                      {effectiveMaterialPreview.length > 110 ? "..." : ""}
+                    </span>
+                  </div>
+                  {onBackToStep1 && (
+                    <button
+                      type="button"
+                      onClick={onBackToStep1}
+                      className="min-h-[44px] inline-flex items-center px-2 font-bold text-[#335C67] dark:text-[#9FD0DE] hover:underline flex-shrink-0"
+                    >
+                      Revisar Material
+                    </button>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#335C67]/15 dark:border-white/10 pb-4">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B53319] dark:text-[#FF8A70]">
                     <span>{STEP_TITLES[2]}</span>
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#0D0221] dark:text-white">
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#0D0221] dark:text-[#F5EDF0]">
                     Quais barreiras funcionais você observa no estudante?
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#0D0221]/75 dark:text-white/75 max-w-3xl">
+                  <p className="text-xs sm:text-sm text-[#3C354D] dark:text-[#D5CFE3] max-w-3xl">
                     Selecione <strong>apenas</strong> as características em que há dificuldade.
                   </p>
                 </div>
 
-              <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={handleClearSelection}
-                  disabled={selectedIds.length === 0}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10 hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Limpar</span>
-                </button>
-              </div>
-            </div>
-
-            <VoiceObservation jaSelecionadas={selectedIds} onConfirm={handleApplyVoiceSuggestions} />
-
-            {/* Barra de busca rápida */}
-            <div className="relative w-full">
-              <Search
-                className="w-4 h-4 text-[#0D0221]/45 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <label htmlFor={searchInputId} className="sr-only">
-                Buscar característica ou manifestação em sala de aula
-              </label>
-              <input
-                id={searchInputId}
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar ex.: múltiplos comandos, memória, atenção..."
-                className="w-full min-h-[44px] pl-9 pr-3 py-2.5 rounded-xl text-xs sm:text-sm bg-[#F5EDF0]/70 dark:bg-[#0D0221] border border-[#335C67]/25 dark:border-white/15 text-[#0D0221] dark:text-white focus:border-[#E35336]"
-              />
-            </div>
-
-            {/* Lista enxuta de características atômicas (inspirada na Imagem 1, com expansão sob demanda) */}
-            {isLoadingCatalog ? (
-              <div className="rounded-2xl p-10 flex flex-col items-center justify-center gap-3 border border-[#335C67]/20">
-                <Loader2 className="w-7 h-7 animate-spin text-[#E35336]" aria-hidden="true" />
-                <p className="text-sm font-semibold">
-                  Carregando catálogo oficial de características funcionais...
-                </p>
-              </div>
-            ) : filteredCharacteristics.length === 0 ? (
-              <div className="rounded-2xl p-8 text-center space-y-2 border border-[#335C67]/20">
-                <p className="text-sm font-bold">Nenhuma característica encontrada para a busca.</p>
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="min-h-[44px] inline-flex items-center px-3 text-xs font-bold text-[#B53319] dark:text-[#FF9E88] underline"
-                >
-                  Limpar busca e mostrar todas as {totalCount} características
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
-                {filteredCharacteristics.map((item: CharacteristicItem) => {
-                  const isSelected = selectedSet.has(item.id_caracteristica);
-                  const isExpanded = Boolean(expandedDetails[item.id_caracteristica]);
-                  const refDoc = item.referencias_bibliograficas?.[0];
-
-                  return (
-                    <div
-                      key={item.id_caracteristica}
-                      className={`group rounded-2xl p-3 sm:p-4 border-2 transition-all flex flex-col justify-between gap-3 text-left ${
-                        isSelected
-                          ? "bg-[#E35336]/[0.04] dark:bg-[#1E0E40] border-[#E35336] shadow-sm"
-                          : "bg-[#F5EDF0]/40 dark:bg-[#160A30]/80 border-[#335C67]/20 dark:border-white/10 hover:border-[#335C67]/50"
-                      }`}
-                    >
-                      <div className="space-y-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div
-                            role="checkbox"
-                            aria-checked={isSelected}
-                            tabIndex={0}
-                            onClick={() => handleToggleCharacteristic(item.id_caracteristica)}
-                            onKeyDown={(e) => {
-                              if (e.key === " " || e.key === "Enter") {
-                                e.preventDefault();
-                                handleToggleCharacteristic(item.id_caracteristica);
-                              }
-                            }}
-                            className="flex-1 min-w-0 min-h-[44px] flex items-start gap-3 p-1 rounded-xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
-                          >
-                            <div
-                              className={`mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                                isSelected
-                                  ? "bg-[#C9411F] text-white"
-                                  : "bg-white dark:bg-white/10 border border-[#335C67]/25 text-[#335C67] dark:text-white/60"
-                              }`}
-                            >
-                              {isSelected ? (
-                                <CheckSquare className="w-4 h-4" aria-hidden="true" />
-                              ) : (
-                                <Square className="w-4 h-4" aria-hidden="true" />
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <h2 className="text-sm font-extrabold text-[#0D0221] dark:text-white leading-snug">
-                                {item.nome}
-                              </h2>
-                              {isSelected && voiceSuggestedIds.includes(item.id_caracteristica) && (
-                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#E6F0F2] px-2 py-0.5 text-[11px] font-bold text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0]">
-                                  <Mic className="w-3 h-3" aria-hidden="true" />
-                                  Sugerida por voz
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            aria-expanded={isExpanded}
-                            aria-label={
-                              isExpanded
-                                ? `Ocultar explicação de ${item.nome}`
-                                : `Ver explicação e exemplos de ${item.nome}`
-                            }
-                            title={isExpanded ? "Ocultar explicação" : "Ver explicação e exemplos"}
-                            onClick={(e) => handleToggleDetails(item.id_caracteristica, e)}
-                            className="flex-shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#335C67] dark:text-[#9fd0de] hover:bg-[#335C67]/10 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
-                          >
-                            {isExpanded ? (
-                              <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                            ) : (
-                              <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                            )}
-                          </button>
-                        </div>
-
-                        {isExpanded && (
-                          <div className="rounded-xl bg-white dark:bg-black/30 p-3.5 border border-[#335C67]/15 dark:border-white/10 space-y-3">
-                            <div className="space-y-1">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
-                                Descrição observável:
-                              </p>
-                              <p className="text-xs text-[#0D0221]/85 dark:text-white/85 leading-relaxed">
-                                {item.descricao_observavel}
-                              </p>
-                            </div>
-
-                            <div className="space-y-1 pt-2 border-t border-[#335C67]/10 dark:border-white/10">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
-                                Como se manifesta em sala de aula:
-                              </p>
-                              <ul className="space-y-1 text-xs text-[#0D0221]/80 dark:text-white/75 list-disc list-inside">
-                                {item.exemplos_manifestacao_sala.map((exemplo, idx) => (
-                                  <li key={idx} className="leading-snug">
-                                    {exemplo}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-
-                            <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                              <span className="px-2 py-0.5 rounded bg-[#0D0221]/5 dark:bg-white/10 font-semibold">
-                                {PRINCIPIO_DUA_LABELS[item.principio_dua_primario] ||
-                                  item.principio_dua_primario}
-                              </span>
-                              {refDoc?.ponto_verificacao_dua && (
-                                <span className="inline-flex items-center gap-1 opacity-75">
-                                  <BookOpen className="w-3 h-3" aria-hidden="true" />
-                                  {refDoc.ponto_verificacao_dua}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <PortableProfilePanel
-              selectedIds={selectedIds}
-              validIds={catalog.caracteristicas.map((c) => c.id_caracteristica)}
-              nomesCaracteristicas={Object.fromEntries(
-                catalog.caracteristicas.map((c) => [c.id_caracteristica, c.nome])
-              )}
-              onApplyProfile={handleApplyLocalProfile}
-            />
-
-            {/* Rodapé do Passo (a) */}
-            <div className="pt-4 border-t border-[#335C67]/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                {selectedCount === 0 ? (
-                  <div
-                    role="alert"
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-950 dark:text-amber-200 text-xs font-bold"
+                <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                  <span
+                    className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold ${
+                      selectedCount > 0
+                        ? "bg-[#335C67] text-white dark:bg-[#9FD0DE] dark:text-[#0D0221]"
+                        : "bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15 text-[#3C354D] dark:text-[#D5CFE3]"
+                    }`}
                   >
-                    <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
-                    <span>
-                      {attemptedEmptySubmit
-                        ? "Selecione ao menos 1 característica para avançar."
-                        : "Selecione ao menos 1 característica."}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="flex items-start gap-2 text-xs text-[#0D0221]/75 dark:text-white/75">
-                    <Info className="w-4 h-4 text-[#335C67] dark:text-[#9fd0de] flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <div className="flex flex-col leading-snug">
-                      <span>
-                        <strong>{selectedCount}</strong> {selectedCount === 1 ? "característica marcada" : "características marcadas"} para adaptação
-                      </span>
-                      <span>Você poderá revisar tudo no resumo final.</span>
-                    </div>
-                  </div>
+                    {selectedCount} {selectedCount === 1 ? "selecionada" : "selecionadas"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearSelection}
+                    disabled={selectedIds.length === 0}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-[#335C67]/25 dark:border-white/20 bg-white dark:bg-[#160A30] hc-inner text-[#0D0221] dark:text-[#F5EDF0] hover:border-[#DC2626]/50 hover:text-[#991B1B] dark:hover:text-[#FCA5A5] disabled:opacity-45 disabled:pointer-events-none transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Limpar</span>
+                  </button>
+                </div>
+              </div>
+
+              <VoiceObservation jaSelecionadas={selectedIds} onConfirm={handleApplyVoiceSuggestions} />
+
+              {/* Barra de busca rápida */}
+              <div className="relative w-full">
+                <Search
+                  className="w-4 h-4 text-[#575266] dark:text-[#A9A1BD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <label htmlFor={searchInputId} className="sr-only">
+                  Buscar característica ou manifestação em sala de aula
+                </label>
+                <input
+                  id={searchInputId}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar ex.: múltiplos comandos, memória, atenção..."
+                  className={`w-full min-h-[44px] pl-10 ${searchQuery ? "pr-12" : "pr-3.5"} py-2.5 rounded-xl text-xs sm:text-sm bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/25 dark:border-white/20 text-[#0D0221] dark:text-[#F5EDF0] placeholder:text-[#575266] dark:placeholder:text-[#A9A1BD] focus:outline-none focus:border-[#C9411F] focus-visible:ring-2 focus-visible:ring-[#E35336] transition-colors`}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Limpar busca"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#3C354D] dark:text-[#D5CFE3] hover:text-[#0D0221] dark:hover:text-white absolute right-0 top-1/2 -translate-y-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  disabled={selectedCount === 0}
-                  onClick={() => navigateToSubStep("b")}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 disabled:opacity-45 disabled:cursor-not-allowed text-[#0D0221] dark:text-white transition-colors"
-                >
-                  Adicionar Interesses (Opcional)
-                </button>
-                <button
-                  type="button"
-                  disabled={selectedCount === 0 || isSubmitting}
-                  onClick={handleConfirmAndAdvance}
-                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-colors"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                      <span>Validando...</span>
-                    </>
+              {/* Lista enxuta de características atômicas (com expansão sob demanda) */}
+              {isLoadingCatalog ? (
+                <div className="rounded-2xl p-10 flex flex-col items-center justify-center gap-3 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15">
+                  <Loader2 className="w-7 h-7 animate-spin text-[#C9411F] dark:text-[#FF8A70]" aria-hidden="true" />
+                  <p className="text-sm font-semibold">
+                    Carregando catálogo oficial de características funcionais...
+                  </p>
+                </div>
+              ) : filteredCharacteristics.length === 0 ? (
+                <div className="rounded-2xl p-8 text-center space-y-2 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15">
+                  <p className="text-sm font-bold">Nenhuma característica encontrada para a busca.</p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="min-h-[44px] inline-flex items-center px-3 text-xs font-bold text-[#B53319] dark:text-[#FF9E88] underline"
+                  >
+                    Limpar busca e mostrar todas as {totalCount} características
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                  {filteredCharacteristics.map((item: CharacteristicItem) => {
+                    const isSelected = selectedSet.has(item.id_caracteristica);
+                    const isExpanded = Boolean(expandedDetails[item.id_caracteristica]);
+                    const refDoc = item.referencias_bibliograficas?.[0];
+
+                    return (
+                      <div
+                        key={item.id_caracteristica}
+                        className={`group rounded-2xl p-3 sm:p-3.5 transition-colors flex flex-col justify-between gap-2.5 text-left ${
+                          isSelected
+                            ? "bg-[#FDF1EE] dark:bg-[#2D1426] hc-active-nav border-2 border-[#C9411F] dark:border-[#FF8A70] shadow-sm"
+                            : "bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15 hover:border-[#335C67]/50 dark:hover:border-white/35"
+                        }`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div
+                              role="checkbox"
+                              aria-checked={isSelected}
+                              tabIndex={0}
+                              onClick={() => handleToggleCharacteristic(item.id_caracteristica)}
+                              onKeyDown={(e) => {
+                                if (e.key === " " || e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleToggleCharacteristic(item.id_caracteristica);
+                                }
+                              }}
+                              className="flex-1 min-w-0 min-h-[44px] flex items-start gap-3 p-1 rounded-xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
+                            >
+                              <div
+                                className={`mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
+                                  isSelected
+                                    ? "bg-[#C9411F] text-white"
+                                    : "bg-white dark:bg-[#160A30] border border-[#335C67]/35 dark:border-white/30 text-[#335C67] dark:text-[#9FD0DE]"
+                                }`}
+                              >
+                                {isSelected ? (
+                                  <CheckSquare className="w-4 h-4" aria-hidden="true" />
+                                ) : (
+                                  <Square className="w-4 h-4" aria-hidden="true" />
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <h2 className="text-sm font-extrabold text-[#0D0221] dark:text-[#F5EDF0] leading-snug">
+                                  {item.nome}
+                                </h2>
+                                {isSelected && voiceSuggestedIds.includes(item.id_caracteristica) && (
+                                  <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#E6F0F2] px-2 py-0.5 text-[11px] font-bold text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0]">
+                                    <Mic className="w-3 h-3" aria-hidden="true" />
+                                    Sugerida por voz
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-label={
+                                isExpanded
+                                  ? `Ocultar explicação de ${item.nome}`
+                                  : `Ver explicação e exemplos de ${item.nome}`
+                              }
+                              title={isExpanded ? "Ocultar explicação" : "Ver explicação e exemplos"}
+                              onClick={(e) => handleToggleDetails(item.id_caracteristica, e)}
+                              className="flex-shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#335C67] dark:text-[#9FD0DE] hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
+                            >
+                              {isExpanded ? (
+                                <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                              )}
+                            </button>
+                          </div>
+
+                          {isExpanded && (
+                            <div className="rounded-xl bg-white dark:bg-[#160A30] hc-surface p-3.5 border border-[#335C67]/15 dark:border-white/15 space-y-3">
+                              <div className="space-y-1">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+                                  Descrição observável:
+                                </p>
+                                <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3] leading-relaxed">
+                                  {item.descricao_observavel}
+                                </p>
+                              </div>
+
+                              <div className="space-y-1 pt-2 border-t border-[#335C67]/15 dark:border-white/10">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+                                  Como se manifesta em sala de aula:
+                                </p>
+                                <ul className="space-y-1 text-xs text-[#3C354D] dark:text-[#D5CFE3] list-disc list-inside">
+                                  {item.exemplos_manifestacao_sala.map((exemplo, idx) => (
+                                    <li key={idx} className="leading-snug">
+                                      {exemplo}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                                <span className="px-2 py-0.5 rounded-md bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/15 dark:border-white/10 font-semibold text-[#0D0221] dark:text-[#F5EDF0]">
+                                  {PRINCIPIO_DUA_LABELS[item.principio_dua_primario] ||
+                                    item.principio_dua_primario}
+                                </span>
+                                {refDoc?.ponto_verificacao_dua && (
+                                  <span className="inline-flex items-center gap-1 text-[#3C354D] dark:text-[#D5CFE3]">
+                                    <BookOpen className="w-3 h-3" aria-hidden="true" />
+                                    {refDoc.ponto_verificacao_dua}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <PortableProfilePanel
+                selectedIds={selectedIds}
+                validIds={catalog.caracteristicas.map((c) => c.id_caracteristica)}
+                nomesCaracteristicas={Object.fromEntries(
+                  catalog.caracteristicas.map((c) => [c.id_caracteristica, c.nome])
+                )}
+                onApplyProfile={handleApplyLocalProfile}
+              />
+
+              {/* Rodapé do Passo (a) */}
+              <div className="pt-4 border-t border-[#335C67]/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  {selectedCount === 0 ? (
+                    attemptedEmptySubmit ? (
+                      <div
+                        role="alert"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFF1DC] dark:bg-[#4A2A08] border border-[#B45309]/40 dark:border-[#FFE2B8]/30 text-[#5C2A00] dark:text-[#FFE2B8] text-xs font-bold"
+                      >
+                        <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                        <span>Selecione ao menos 1 característica para avançar.</span>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 text-xs font-medium text-[#3C354D] dark:text-[#D5CFE3]">
+                        <Info className="w-4 h-4 text-[#335C67] dark:text-[#9FD0DE] flex-shrink-0" aria-hidden="true" />
+                        <span>Selecione ao menos 1 característica para continuar.</span>
+                      </div>
+                    )
                   ) : (
-                    <>
-                      <span>Confirmar e Ir para Etapa 3</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </>
+                    <div className="inline-flex items-center gap-2 text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+                      <CheckCircle2 className="w-4 h-4 text-[#C9411F] dark:text-[#FF8A70] flex-shrink-0" aria-hidden="true" />
+                      <span>
+                        <strong className="text-[#0D0221] dark:text-[#F5EDF0]">{selectedCount}</strong>{" "}
+                        {selectedCount === 1 ? "característica marcada" : "características marcadas"} para adaptação
+                      </span>
+                    </div>
                   )}
-                </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={selectedCount === 0}
+                    onClick={() => navigateToSubStep("b")}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold border border-[#335C67]/30 dark:border-white/20 bg-white dark:bg-[#160A30] hc-inner hover:bg-[#F7F5F7] dark:hover:bg-[#231445] disabled:opacity-45 disabled:cursor-not-allowed text-[#0D0221] dark:text-[#F5EDF0] transition-colors"
+                  >
+                    Adicionar Interesses (Opcional)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedCount === 0 || isSubmitting}
+                    onClick={handleConfirmAndAdvance}
+                    className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C9411F] hover:bg-[#B23618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-colors"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        <span>Validando...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Confirmar e Ir para Etapa 3</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )}
 
         {/* ======================================================================== */}
         {/* PASSO B: INTERESSES TEMÁTICOS, CANAIS E POTENCIALIDADES (Opcional — DUA) */}
@@ -1068,13 +1089,13 @@ export function Step2FunctionalProfile({
         {currentSubStep === "c" && (
           <section
             aria-label="Passo C: Resumo do escopo cirúrgico e avanço para Etapa 3"
-            className="flex-1 flex flex-col gap-5 bg-white dark:bg-[#160A30] border-2 border-[#335C67]/30 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-md"
+            className="flex-1 flex flex-col gap-5 bg-white dark:bg-[#160A30] hc-surface border border-[#335C67]/20 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-sm"
           >
             <div className="space-y-1.5 border-b border-[#335C67]/15 dark:border-white/10 pb-4">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B53319] dark:text-[#FF8A70]">
                 <span>{STEP_TITLES[2]}</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0D0221] dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0D0221] dark:text-[#F5EDF0]">
                 Resumo do perfil funcional
               </h1>
             </div>
@@ -1082,23 +1103,23 @@ export function Step2FunctionalProfile({
             {/* 3 Cards de Resumo */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Card 1: Adaptar */}
-              <div className="rounded-2xl p-4 bg-[#E35336]/10 dark:bg-[#E35336]/20 border border-[#E35336]/35 space-y-2.5">
+              <div className="rounded-2xl p-4 bg-[#FDF1EE] dark:bg-[#2D1426] hc-inner border border-[#C9411F]/30 dark:border-[#FF8A70]/35 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#A93118] dark:text-[#FF9E88]" aria-hidden="true" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#A93118] dark:text-[#FF9E88]">
+                    <CheckCircle2 className="w-4 h-4 text-[#962910] dark:text-[#FFD2C7]" aria-hidden="true" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#962910] dark:text-[#FFD2C7]">
                       Adaptar
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateToSubStep("a")}
-                    className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-[#A93118] dark:text-[#FF9E88] hover:underline"
+                    className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-[#962910] dark:text-[#FFD2C7] hover:underline"
                   >
                     Editar
                   </button>
                 </div>
-                <p className="text-lg font-extrabold text-[#0D0221] dark:text-white">
+                <p className="text-lg font-extrabold text-[#0D0221] dark:text-[#F5EDF0]">
                   {selectedCount} {selectedCount === 1 ? "característica" : "características"}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1107,16 +1128,16 @@ export function Step2FunctionalProfile({
                     return (
                       <span
                         key={id}
-                        className="inline-flex min-h-[44px] items-center gap-1 pl-3 pr-1 rounded-md text-[11px] font-semibold bg-white dark:bg-[#0D0221] border border-[#E35336]/30"
+                        className="inline-flex min-h-[44px] max-w-full items-center gap-1 pl-3 pr-1 rounded-xl text-xs font-semibold bg-white dark:bg-[#160A30] hc-surface border border-[#C9411F]/25 dark:border-[#FF8A70]/35 text-[#0D0221] dark:text-[#F5EDF0]"
                       >
                         <span className="truncate max-w-[180px]">{item?.nome || id}</span>
                         <button
                           type="button"
                           onClick={() => handleToggleCharacteristic(id)}
                           aria-label={`Remover característica ${item?.nome || id}`}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-bold text-[#B53319] dark:text-[#FF9E88] hover:underline"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#962910] dark:text-[#FFD2C7] hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
                         >
-                          ×
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </span>
                     );
@@ -1125,46 +1146,46 @@ export function Step2FunctionalProfile({
               </div>
 
               {/* Card 2: Manter */}
-              <div className="rounded-2xl p-4 bg-[#335C67]/10 dark:bg-white/5 border border-[#335C67]/25 dark:border-white/15 space-y-2">
-                <div className="flex items-center gap-2">
-                  <Lock className="w-5 h-5 text-[#335C67] dark:text-[#9fd0de]" aria-hidden="true" />
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
+              <div className="rounded-2xl p-4 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15 space-y-2">
+                <div className="flex items-center gap-2 min-h-[44px]">
+                  <Lock className="w-4 h-4 text-[#335C67] dark:text-[#9FD0DE]" aria-hidden="true" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
                     Manter
                   </span>
                 </div>
-                <p className="text-lg font-extrabold text-[#0D0221] dark:text-white">
+                <p className="text-lg font-extrabold text-[#0D0221] dark:text-[#F5EDF0]">
                   {blockedCount} {blockedCount === 1 ? "característica" : "características"}
                 </p>
-                <p className="text-xs text-[#0D0221]/75 dark:text-white/75 leading-relaxed">
-                  Demais habilidades preservadas com <strong>100% do formato original</strong>.
+                <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3] leading-relaxed">
+                  Demais habilidades preservadas no formato original.
                 </p>
               </div>
 
               {/* Card 3: Engajamento (Princípio I DUA) */}
-              <div className="rounded-2xl p-4 bg-[#F5EDF0] dark:bg-white/5 border border-[#335C67]/25 dark:border-white/15 space-y-2">
+              <div className="rounded-2xl p-4 bg-[#E6F0F2] dark:bg-[#162C36] hc-inner border border-[#335C67]/25 dark:border-[#9FD0DE]/30 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-[#E35336]" aria-hidden="true" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9fd0de]">
+                    <Sparkles className="w-4 h-4 text-[#1F4650] dark:text-[#CDE8F0]" aria-hidden="true" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#1F4650] dark:text-[#CDE8F0]">
                       Engajamento
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateToSubStep("b")}
-                    className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-[#335C67] dark:text-[#9fd0de] hover:underline"
+                    className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-[#1F4650] dark:text-[#CDE8F0] hover:underline"
                   >
                     Editar
                   </button>
                 </div>
-                <p className="text-lg font-extrabold text-[#0D0221] dark:text-white">
+                <p className="text-lg font-extrabold text-[#0D0221] dark:text-[#F5EDF0]">
                   {engagementAnchorCount === 0
                     ? "Opcional (em branco)"
                     : `${engagementAnchorCount} ${engagementAnchorCount === 1 ? "registro" : "registros"}`}
                 </p>
-                <p className="text-xs text-[#0D0221]/75 dark:text-white/75 leading-relaxed">
+                <p className="text-xs text-[#1F4650] dark:text-[#CDE8F0] leading-relaxed">
                   {engagementAnchorCount === 0
-                    ? "Nenhuma âncora informada. O avanço segue normalmente."
+                    ? "Nenhuma âncora informada."
                     : `${totalInterestsCount === 1 ? "1 interesse" : `${totalInterestsCount} interesses`}, ${
                         selectedChannels.length === 1 ? "1 canal" : `${selectedChannels.length} canais`
                       }${potencialidades.trim() ? " + potencialidades descritas" : ""}.`}
@@ -1173,10 +1194,10 @@ export function Step2FunctionalProfile({
             </div>
 
             {/* Banner Informativo de Garantia Curricular */}
-            <div className="rounded-xl p-3.5 bg-[#335C67]/10 dark:bg-[#335C67]/25 border border-[#335C67]/30 flex items-center gap-3 text-xs text-[#0D0221] dark:text-white">
-              <Info className="w-4 h-4 text-[#335C67] dark:text-[#9fd0de] flex-shrink-0" aria-hidden="true" />
+            <div className="rounded-xl p-3.5 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15 flex items-center gap-3 text-xs text-[#0D0221] dark:text-[#F5EDF0]">
+              <Info className="w-4 h-4 text-[#335C67] dark:text-[#9FD0DE] flex-shrink-0" aria-hidden="true" />
               <span>
-                O conteúdo será adaptado apenas para as características selecionadas, preservando o restante da atividade. Os interesses do Princípio I do DUA não substituem a Trava Curricular.
+                Apenas as características marcadas serão adaptadas; o conteúdo curricular permanece preservado.
               </span>
             </div>
 
@@ -1184,10 +1205,10 @@ export function Step2FunctionalProfile({
             {selectedCount === 0 && (
               <div
                 role="alert"
-                className="rounded-xl p-3 bg-amber-500/15 border border-amber-500/40 text-amber-950 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-bold"
+                className="rounded-xl p-3.5 bg-[#FFF1DC] dark:bg-[#4A2A08] border border-[#B45309]/40 dark:border-[#FFE2B8]/30 text-[#5C2A00] dark:text-[#FFE2B8] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-bold"
               >
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   <span>
                     Avanço bloqueado: selecione ao menos 1 característica funcional para prosseguir.
                   </span>
@@ -1195,7 +1216,7 @@ export function Step2FunctionalProfile({
                 <button
                   type="button"
                   onClick={() => navigateToSubStep("a")}
-                  className="min-h-[44px] px-3 py-2 rounded-lg bg-[#9A4E00] hover:bg-[#7d3f00] text-white text-xs font-bold transition-colors flex-shrink-0 self-start sm:self-auto"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#9A4E00] hover:bg-[#7d3f00] text-white text-xs font-bold transition-colors flex-shrink-0 self-start sm:self-auto"
                 >
                   Voltar ao Passo A
                 </button>
@@ -1208,7 +1229,7 @@ export function Step2FunctionalProfile({
                 <button
                   type="button"
                   onClick={() => navigateToSubStep(selectedCount === 0 ? "a" : "b")}
-                  className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F5EDF0] dark:bg-white/10 hover:bg-[#335C67]/20 text-[#0D0221] dark:text-white transition-colors"
+                  className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border border-[#335C67]/30 dark:border-white/20 bg-white dark:bg-[#160A30] hc-inner hover:bg-[#F7F5F7] dark:hover:bg-[#231445] text-[#0D0221] dark:text-[#F5EDF0] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Voltar</span>
@@ -1219,7 +1240,7 @@ export function Step2FunctionalProfile({
                 type="button"
                 disabled={selectedCount === 0 || isSubmitting}
                 onClick={handleConfirmAndAdvance}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-[#C9411F] hover:bg-[#b03618] disabled:opacity-45 disabled:cursor-not-allowed shadow-[0_8px_20px_-4px_rgba(201,65,31,0.45)] transition-colors"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#C9411F] hover:bg-[#B23618] disabled:opacity-45 disabled:cursor-not-allowed shadow-sm transition-colors"
               >
                 {isSubmitting ? (
                   <>

@@ -4,6 +4,8 @@ import React from "react";
 
 interface IrisLogoBannerProps {
   compact?: boolean;
+  /** Remove borda e fundo próprios quando inserido sobre um cabeçalho já escuro. */
+  unboxed?: boolean;
 }
 
 /**
@@ -11,19 +13,26 @@ interface IrisLogoBannerProps {
  * Fiel ao card do protótipo no Figma (fundo escuro Midnight Violet #0D0221,
  * borda branca/suave, olho estilizado em gradiente azul-petróleo e terracota com estrela central).
  */
-export function IrisLogoBanner({ compact = false }: IrisLogoBannerProps) {
+export function IrisLogoBanner({ compact = false, unboxed = false }: IrisLogoBannerProps) {
   if (compact) {
     return (
-      <div className="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl bg-[#0D0221] border border-white/20 text-white shadow-sm">
+      <div
+        className={
+          unboxed
+            ? "inline-flex items-center gap-2.5 px-1.5 py-1 text-white"
+            : "inline-flex items-center gap-3 px-3.5 py-2 rounded-xl bg-[#0D0221] border border-white/20 text-white shadow-sm"
+        }
+      >
         <img
           src="/logo.jpg"
-          alt="Símbolo da Íris"
-          className="w-8 h-8 rounded-lg object-cover"
+          alt=""
+          aria-hidden="true"
+          className="w-8 h-8 rounded-lg object-cover flex-shrink-0"
         />
         <div className="flex items-center gap-2.5">
-          <span className="text-lg font-bold tracking-tight text-white">Íris</span>
-          <span className="h-4 w-px bg-white/25" aria-hidden="true" />
-          <span className="text-[11px] leading-tight text-white/80 font-normal">
+          <span className="text-lg font-bold tracking-tight text-white leading-none">Íris</span>
+          <span className="hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
+          <span className="hidden sm:inline text-[11px] leading-tight text-[#D8D3E4] font-normal">
             Aprender
             <br />
             de novas formas.

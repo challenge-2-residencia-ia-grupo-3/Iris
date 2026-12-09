@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IrisSidebar } from "../src/components/IrisSidebar";
 import { JustificativaCard } from "../src/components/JustificativaCard";
 import { ReviewEditor } from "../src/components/ReviewEditor";
-import { Step5Review } from "../src/components/Step5Review";
+import { formatarResumoRevisao, Step5Review } from "../src/components/Step5Review";
 import { ThemeProvider } from "../src/contexts/ThemeContext";
 import catalogoRaw from "../../rag/catalogs/tdah_caracteristicas_funcionais.json";
 import type { CharacteristicItem } from "../src/services/catalogsApi";
@@ -334,5 +334,16 @@ describe("Etapa 5: navegação", () => {
     expect(btnTec.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText(/TRCC 100%/)).toBeTruthy();
     expect(await violacoes(container)).toEqual([]);
+  });
+
+  it("formatarResumoRevisao resume de forma compacta todos os ramos de contagem para blocos e questões", () => {
+    expect(formatarResumoRevisao([3], 5, true)).toBe("Bloco 3 precisa de revisão.");
+    expect(formatarResumoRevisao([2], 5, false)).toBe("Questão 2 precisa de revisão.");
+    expect(formatarResumoRevisao([1, 4, 7], 10, true)).toBe("3 blocos precisam de revisão (1, 4, 7).");
+    expect(formatarResumoRevisao([1, 2], 5, false)).toBe("2 questões precisam de revisão (1, 2).");
+    expect(formatarResumoRevisao([1, 2, 3, 4, 5, 6], 10, true)).toBe("6 de 10 blocos precisam de revisão (1, 2, 3 e +3).");
+    expect(formatarResumoRevisao([1, 2, 3, 4, 5], 8, false)).toBe("5 de 8 questões precisam de revisão (1, 2, 3 e +2).");
+    expect(formatarResumoRevisao([1, 2, 3, 4], 4, true)).toBe("Todos os 4 blocos precisam de revisão.");
+    expect(formatarResumoRevisao([1, 2, 3], 3, false)).toBe("Todas as 3 questões precisam de revisão.");
   });
 });

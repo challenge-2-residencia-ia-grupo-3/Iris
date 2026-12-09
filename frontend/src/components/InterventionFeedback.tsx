@@ -82,19 +82,21 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
   };
 
   const campo =
-    "w-full min-h-[44px] rounded-lg border border-[#335C67]/40 dark:border-white/25 bg-white dark:bg-[#160A30] px-3 py-2 text-sm text-[#0D0221] dark:text-[#F5EDF0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]";
+    "w-full min-h-[44px] rounded-xl border border-[#335C67]/30 dark:border-white/20 bg-white dark:bg-[#0D0221] hc-inner px-3 py-2 text-sm text-[#0D0221] dark:text-[#F5EDF0] placeholder:text-[#575266] dark:placeholder:text-[#A9A1BD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]";
 
   return (
-    <section aria-labelledby={`${uid}-titulo`} className="rounded-lg border border-[#335C67]/25 dark:border-white/15 p-3 space-y-3">
+    <section
+      aria-labelledby={`${uid}-titulo`}
+      className="rounded-xl border border-[#335C67]/20 dark:border-white/15 bg-white dark:bg-[#160A30] hc-surface p-3.5 space-y-3"
+    >
       <div className="flex items-center gap-2">
-        <ClipboardCheck className="w-4 h-4 text-[#E35336]" aria-hidden="true" />
-        <h3 id={`${uid}-titulo`} className="text-sm font-extrabold">
+        <ClipboardCheck className="w-4 h-4 text-[#C9411F] dark:text-[#FF8A70]" aria-hidden="true" />
+        <h3 id={`${uid}-titulo`} className="text-sm font-extrabold text-[#0D0221] dark:text-[#F5EDF0]">
           Eficácia das intervenções
         </h3>
       </div>
-      <p className="text-xs text-[#0D0221]/75 dark:text-white/75">
-        Registre se uma estratégia funcionou para o aluno. Descreva só o que foi feito e o que você observou; não inclua
-        nome, laudo, diagnóstico ou medicação.
+      <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+        Registre se uma estratégia funcionou para o aluno. Descreva só o que foi feito e observado; não inclua nome, laudo ou medicação.
       </p>
 
       <form onSubmit={enviar} className="space-y-3" noValidate>
@@ -141,10 +143,10 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
               return (
                 <label
                   key={ef}
-                  className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border text-sm font-bold cursor-pointer focus-within:ring-2 focus-within:ring-[#E35336] ${
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border text-sm font-bold cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-[#E35336] ${
                     marcado
-                      ? "border-[#E35336] bg-[#E35336]/10"
-                      : "border-[#335C67]/40 dark:border-white/25 bg-white dark:bg-[#160A30]"
+                      ? "border-[#C9411F] dark:border-[#FF8A70] bg-[#FDF1EE] dark:bg-[#2D1426] hc-active-nav"
+                      : "border-[#335C67]/30 dark:border-white/20 bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner"
                   }`}
                 >
                   <input
@@ -153,7 +155,7 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
                     value={ef}
                     checked={marcado}
                     onChange={() => mudar("eficacia", ef)}
-                    className="accent-[#E35336]"
+                    className="accent-[#C9411F]"
                   />
                   {ROTULO_EFICACIA[ef]}
                 </label>
@@ -176,7 +178,7 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
             aria-describedby={`${uid}-cont`}
             className={campo}
           />
-          <p id={`${uid}-cont`} className="mt-1 text-[11px] text-[#0D0221]/70 dark:text-white/70">
+          <p id={`${uid}-cont`} className="mt-1 text-[11px] text-[#3C354D] dark:text-[#D5CFE3]">
             {dados.observacao.length}/{MAX_OBSERVACAO} caracteres
           </p>
         </div>
@@ -184,7 +186,7 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
         <button
           type="submit"
           disabled={enviando}
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl text-sm font-bold bg-[#335C67] hover:bg-[#274851] text-white disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl text-sm font-bold bg-[#335C67] hover:bg-[#274851] text-white shadow-sm disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
           {enviando ? (
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -197,23 +199,29 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
 
       <div aria-live="polite" className="space-y-1">
         {erro && (
-          <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-300">
+          <p
+            role="alert"
+            className="rounded-lg bg-[#FEF2F2] dark:bg-[#2E1118] px-3 py-2 text-xs font-bold text-[#991B1B] dark:text-[#FCA5A5]"
+          >
             {erro}
           </p>
         )}
         {aviso && (
-          <p role="status" className="text-xs font-bold text-[#14532D] dark:text-[#C8F0D4]">
+          <p
+            role="status"
+            className="rounded-lg bg-[#E6F4EE] dark:bg-[#112E24] px-3 py-2 text-xs font-bold text-[#0F5132] dark:text-[#A7F3D0]"
+          >
             {aviso}
           </p>
         )}
       </div>
 
       <div>
-        <h4 className="text-xs font-extrabold text-[#335C67] dark:text-[#9fd0de]">
+        <h4 className="text-xs font-extrabold text-[#335C67] dark:text-[#9FD0DE]">
           Histórico ({historico.length})
         </h4>
         {historico.length === 0 ? (
-          <p className="text-xs text-[#0D0221]/70 dark:text-white/70 mt-1">Nenhuma intervenção registrada ainda.</p>
+          <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3] mt-1">Nenhuma intervenção registrada ainda.</p>
         ) : (
           <>
             <ul className="mt-1 space-y-1 text-xs" aria-label="Resumo por característica">
@@ -228,7 +236,7 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
               {recentesPrimeiro.map((r, i) => (
                 <li
                   key={`${r.registrado_em}-${i}`}
-                  className="rounded-lg bg-[#F5EDF0]/70 dark:bg-black/25 p-2.5 text-xs space-y-1"
+                  className="rounded-xl bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/15 dark:border-white/15 p-2.5 text-xs space-y-1"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{r.estrategia}</span>
@@ -236,7 +244,7 @@ export function InterventionFeedback({ perfil, nomes = {}, onPerfilAtualizado }:
                       Eficácia {ROTULO_EFICACIA[r.eficacia].toLowerCase()}
                     </span>
                   </div>
-                  <p className="text-[#0D0221]/75 dark:text-white/75">
+                  <p className="text-[#3C354D] dark:text-[#D5CFE3]">
                     {nome(r.id_caracteristica)} • {new Date(r.registrado_em).toLocaleDateString("pt-BR")}
                   </p>
                   {r.observacao && <p>{r.observacao}</p>}

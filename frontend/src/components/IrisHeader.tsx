@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { ArrowLeft, Contrast, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { Contrast, Moon, Sun, User, UserCheck } from "lucide-react";
 import { AccessibilityTriggerButton } from "./AccessibilityTriggerButton";
 import { IrisLogoBanner } from "./IrisLogoBanner";
 import { IrisMacroStep } from "./IrisSidebar";
@@ -17,31 +18,29 @@ export const STEP_TITLES: Record<IrisMacroStep, string> = {
 };
 
 interface IrisHeaderProps {
-  currentStep: IrisMacroStep;
+  /** Mantida opcional para compatibilidade com as etapas; o indicador de etapa vive na sidebar e no <main>. */
+  currentStep?: IrisMacroStep;
   teacherEmail?: string;
   darkMode?: boolean;
   onToggleDarkMode?: () => void;
   highContrast?: boolean;
   onToggleHighContrast?: () => void;
-  backButton?: {
-    label: string;
-    onClick: () => void;
-  };
+  /** Ação opcional posicionada à direita dos controles globais (ex.: Nova Adaptação em /historico). */
+  rightAction?: React.ReactNode;
 }
 
 /**
- * Barra superior institucional padronizada da Plataforma Íris para todas as etapas (1 a 5).
- * Inclui o banner compacto da marca, identificador da etapa atual, e-mail docente,
- * botão de Alto Contraste (RNF-09) e alternador de Modo Claro / Escuro.
+ * Barra superior institucional global da Plataforma Íris.
+ * Exibe marca clicável, selo de sessão (Modo Convidado ou conta docente autenticada),
+ * Central de Acessibilidade, botão de Alto Contraste (RNF-09) e alternador de Modo Claro / Escuro em WCAG 2.1 AA.
  */
 export function IrisHeader({
-  currentStep,
   teacherEmail,
   darkMode,
   onToggleDarkMode,
   highContrast,
   onToggleHighContrast,
-  backButton,
+  rightAction,
 }: IrisHeaderProps) {
   const { teacher, isAuthenticated } = useAuth();
   const {
@@ -52,7 +51,9 @@ export function IrisHeader({
   } = useTheme();
 
   const docenteLabel =
-    isAuthenticated && teacher ? teacher.email : teacherEmail ?? "Modo Convidado";
+    isAuthenticated && teacher
+      ? teacher.email
+      : teacherEmail?.trim() || "Modo Convidado";
   const docenteTitle =
     isAuthenticated && teacher ? teacher.nome_exibicao : undefined;
 
@@ -62,22 +63,33 @@ export function IrisHeader({
   const handleToggleHighContrast = onToggleHighContrast ?? contextToggleHighContrast;
 
   return (
-    <header className="w-full bg-[#0D0221] text-white border-b border-white/10 px-4 sm:px-8 py-3.5">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <IrisLogoBanner compact />
-          <div className="hidden md:block h-7 w-px bg-white/15" aria-hidden="true" />
-          <div className="hidden md:block">
-            <p className="text-xs font-semibold text-[#FF8A70] uppercase tracking-wider">
-              {STEP_TITLES[currentStep]}
-            </p>
-            <p className="text-xs text-white/75">
-              Docente: <span className="font-mono text-white" title={docenteTitle}>{docenteLabel}</span>
-            </p>
+    <header className="w-full bg-[#0D0221] text-white border-b border-white/10 hc-header">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <Link
+            href="/"
+            aria-label="Íris — Voltar ao início"
+            className="inline-flex min-h-[44px] items-center rounded-xl px-1 -ml-1 hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A70]"
+          >
+            <IrisLogoBanner compact unboxed />
+          </Link>
+
+          <div className="hidden sm:block h-6 w-px bg-white/15 flex-shrink-0" aria-hidden="true" />
+
+          <div
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#1C1135] hc-inner border border-white/15 px-3 py-1.5 text-xs font-medium text-[#E5E0F0] max-w-[240px]"
+            title={docenteTitle}
+          >
+            {isAuthenticated && teacher ? (
+              <UserCheck className="w-3.5 h-3.5 text-[#9FD0DE] flex-shrink-0" aria-hidden="true" />
+            ) : (
+              <User className="w-3.5 h-3.5 text-[#9FD0DE] flex-shrink-0" aria-hidden="true" />
+            )}
+            <span className="truncate">{docenteLabel}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           <AccessibilityTriggerButton variant="header" />
 
           <button
@@ -89,7 +101,7 @@ export function IrisHeader({
             className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-semibold border transition-colors ${
               isHighContrast
                 ? "bg-white text-[#0D0221] border-white"
-                : "bg-white/10 hover:bg-white/20 text-white border-white/15"
+                : "bg-[#1C1135] hover:bg-[#291A4B] text-white border-white/15"
             }`}
           >
             <Contrast
@@ -102,26 +114,19 @@ export function IrisHeader({
           <button
             type="button"
             onClick={handleToggleDarkMode}
+            aria-pressed={isDarkMode}
             aria-label={isDarkMode ? "Ativar modo claro" : "Ativar modo escuro"}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
-            title={isDarkMode ? "Modo claro" : "Modo escuro"}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-[#1C1135] hover:bg-[#291A4B] hc-inner text-white border border-white/15 transition-colors"
+            title={isDarkMode ? "Ativar modo claro" : "Ativar modo escuro"}
           >
             {isDarkMode ? (
               <Sun className="w-4 h-4 text-[#FF8A70]" aria-hidden="true" />
             ) : (
-              <Moon className="w-4 h-4" aria-hidden="true" />
+              <Moon className="w-4 h-4 text-[#E5E0F0]" aria-hidden="true" />
             )}
           </button>
 
-          {backButton && (
-            <button
-              type="button"
-              onClick={backButton.onClick}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#335C67] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2A4D56] transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backButton.label}
-            </button>
-          )}
+          {rightAction}
         </div>
       </div>
     </header>

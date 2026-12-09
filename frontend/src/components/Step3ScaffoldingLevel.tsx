@@ -742,26 +742,26 @@ export function Step3ScaffoldingLevel({
             {/* Seção 3: Definição de Travas Curriculares Inegociáveis e Alerta Preventivo Anti-Muleta (História 1.3.2 — RF-08, RF-09) */}
             <div
               aria-labelledby="titulo-trava-curricular"
-              className="pt-6 border-t border-[#335C67]/12 dark:border-white/10 space-y-5"
+              className="rounded-2xl bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/20 dark:border-white/15 p-4 sm:p-5 space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id="titulo-trava-curricular"
-                      className="text-base sm:text-lg font-bold text-[#0D0221] dark:text-white flex items-center gap-2"
+                      className="text-base sm:text-lg font-extrabold text-[#0D0221] dark:text-[#F5EDF0] flex items-center gap-2"
                     >
-                      <Lock className="w-4 h-4 text-[#E35336]" aria-hidden="true" />
+                      <Lock className="w-4 h-4 text-[#C9411F] dark:text-[#FF8A70]" aria-hidden="true" />
                       <span>Travas Curriculares Inegociáveis</span>
                     </h2>
                     {extractedFromStep1 && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E6F4EE] text-[#0F5132] dark:bg-[#112E24] dark:text-[#A7F3D0]">
                         Extraído automaticamente do material
                       </span>
                     )}
                   </div>
-                  <p className="text-xs sm:text-sm text-[#0D0221]/65 dark:text-white/65">
-                    Termos e objetivos do material que devem ser preservados na adaptação.
+                  <p className="text-xs sm:text-sm text-[#3C354D] dark:text-[#D5CFE3]">
+                    Conceitos e objetivo que a adaptação deve preservar integralmente.
                   </p>
                 </div>
 
@@ -769,7 +769,7 @@ export function Step3ScaffoldingLevel({
                   <button
                     type="button"
                     onClick={handleReextractFromStep1}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#335C67] dark:text-[#9fd0de] hover:bg-[#335C67]/10 transition-colors self-start flex-shrink-0"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-[#335C67]/25 dark:border-white/20 bg-white dark:bg-[#160A30] hc-surface text-[#335C67] dark:text-[#9FD0DE] hover:bg-[#EDF2F4] dark:hover:bg-[#231445] transition-colors self-start flex-shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Reextrair do material</span>
@@ -777,13 +777,12 @@ export function Step3ScaffoldingLevel({
                 )}
               </div>
 
-              {/* Campos minimalistas sem caixa dupla */}
               <div className="space-y-4">
                 {/* Campo 1: Conceitos e termos obrigatórios */}
                 <div className="space-y-2.5">
                   <label
                     htmlFor="input-conceito-trava"
-                    className="block text-xs sm:text-sm font-semibold text-[#0D0221] dark:text-white"
+                    className="block text-xs sm:text-sm font-bold text-[#0D0221] dark:text-[#F5EDF0]"
                   >
                     Conceitos e termos obrigatórios
                   </label>
@@ -791,19 +790,19 @@ export function Step3ScaffoldingLevel({
                   {conceitosObrigatorios.length > 0 ? (
                     <div
                       aria-label="Conceitos marcados como obrigatórios"
-                      className="flex flex-wrap gap-1.5"
+                      className="flex flex-wrap gap-2"
                     >
                       {conceitosObrigatorios.map((termo) => (
                         <span
                           key={termo}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 pl-3 pr-1 rounded-full text-xs font-medium bg-[#F5EDF0]/90 dark:bg-white/10 text-[#0D0221] dark:text-white border border-[#335C67]/15 dark:border-white/15"
+                          className="inline-flex min-h-[44px] max-w-full items-center gap-1 pl-3.5 pr-1 rounded-xl text-xs font-semibold bg-white dark:bg-[#160A30] hc-surface text-[#0D0221] dark:text-[#F5EDF0] border border-[#335C67]/20 dark:border-white/15"
                         >
-                          <span>{termo}</span>
+                          <span className="break-words">{termo}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveConceito(termo)}
                             aria-label={`Remover conceito ${termo}`}
-                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#0D0221]/65 dark:text-white/70 hover:text-red-700 dark:hover:text-red-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#3C354D] dark:text-[#D5CFE3] hover:text-[#991B1B] dark:hover:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#2E1118] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336]"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -811,7 +810,7 @@ export function Step3ScaffoldingLevel({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#0D0221]/70 dark:text-white/75">
+                    <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3]">
                       Nenhum termo adicionado.
                     </p>
                   )}
@@ -829,14 +828,14 @@ export function Step3ScaffoldingLevel({
                         }
                       }}
                       placeholder="Adicionar conceito (pressione Enter)..."
-                      className="flex-1 min-h-[44px] rounded-lg bg-[#FAFAFC] dark:bg-[#0D0221]/80 border border-[#335C67]/20 dark:border-white/15 px-3.5 py-2 text-xs sm:text-sm text-[#0D0221] dark:text-white placeholder:text-[#0D0221]/55 dark:placeholder:text-white/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus:border-[#E35336] transition-colors"
+                      className="flex-1 min-h-[44px] rounded-xl bg-white dark:bg-[#0D0221] hc-surface border border-[#335C67]/25 dark:border-white/20 px-3.5 py-2 text-xs sm:text-sm text-[#0D0221] dark:text-[#F5EDF0] placeholder:text-[#575266] dark:placeholder:text-[#A9A1BD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus:border-[#C9411F] transition-colors"
                     />
                     <button
                       type="button"
                       onClick={handleAddConceito}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#335C67] hover:bg-[#26464f] text-white transition-colors flex-shrink-0"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#335C67] hover:bg-[#274851] text-white shadow-sm transition-colors flex-shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Plus className="w-4 h-4" aria-hidden="true" />
                       <span>Adicionar</span>
                     </button>
                   </div>
@@ -846,7 +845,7 @@ export function Step3ScaffoldingLevel({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="input-objetivo-avaliativo"
-                    className="block text-xs sm:text-sm font-semibold text-[#0D0221] dark:text-white"
+                    className="block text-xs sm:text-sm font-bold text-[#0D0221] dark:text-[#F5EDF0]"
                   >
                     Objetivo avaliativo ou habilidade da BNCC
                   </label>
@@ -856,27 +855,30 @@ export function Step3ScaffoldingLevel({
                     value={objetivoAvaliativo}
                     onChange={(e) => setObjetivoAvaliativo(e.target.value)}
                     placeholder="Ex.: Avaliar interpretação de texto e inferência (EF67LP08)..."
-                    className="w-full min-h-[44px] rounded-lg bg-[#FAFAFC] dark:bg-[#0D0221]/80 border border-[#335C67]/20 dark:border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-[#0D0221] dark:text-white placeholder:text-[#0D0221]/55 dark:placeholder:text-white/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus:border-[#E35336] transition-colors resize-none"
+                    className="w-full min-h-[44px] rounded-xl bg-white dark:bg-[#0D0221] hc-surface border border-[#335C67]/25 dark:border-white/20 px-3.5 py-2.5 text-xs sm:text-sm text-[#0D0221] dark:text-[#F5EDF0] placeholder:text-[#575266] dark:placeholder:text-[#A9A1BD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus:border-[#C9411F] transition-colors resize-none"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[11px] text-[#0D0221]/70 dark:text-white/75">
-                    Preservação mínima do conteúdo:{" "}
-                    <strong className="font-semibold text-[#0D0221] dark:text-white">
-                      {Math.round(
-                        (calibrationResult?.invariantes_auditor?.trcc_minimo_exigido || 0.95) * 100
-                      )}
-                      %
-                    </strong>
+                <div className="pt-2 border-t border-[#335C67]/15 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+                    <ShieldCheck className="w-4 h-4 text-[#335C67] dark:text-[#9FD0DE] flex-shrink-0" aria-hidden="true" />
+                    <span>
+                      Preservação mínima do conteúdo:{" "}
+                      <strong className="font-bold text-[#0D0221] dark:text-[#F5EDF0]">
+                        {Math.round(
+                          (calibrationResult?.invariantes_auditor?.trcc_minimo_exigido || 0.95) * 100
+                        )}
+                        %
+                      </strong>
+                    </span>
                   </span>
 
                   <button
                     type="button"
                     onClick={handleValidateLocksExplicitly}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#335C67] dark:text-[#9fd0de] hover:bg-[#335C67]/10 border border-[#335C67]/20 dark:border-white/15 transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-[#335C67]/30 dark:border-white/20 bg-white dark:bg-[#160A30] hc-surface text-[#0D0221] dark:text-[#F5EDF0] hover:bg-[#EDF2F4] dark:hover:bg-[#231445] transition-colors"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#E35336]" aria-hidden="true" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#C9411F] dark:text-[#FF8A70]" aria-hidden="true" />
                     <span>Validar Trava Curricular</span>
                   </button>
                 </div>
@@ -888,19 +890,15 @@ export function Step3ScaffoldingLevel({
                   role="alert"
                   aria-live="assertive"
                   data-testid="alerta-preventivo-antimuleta"
-                  className={`p-4 sm:p-5 rounded-xl border border-l-4 space-y-3 ${
+                  className={`p-4 sm:p-5 rounded-xl border border-l-4 hc-surface space-y-3 ${
                     calibrationResult.alerta_preventivo_antimuleta.severidade === "critical"
-                      ? "bg-red-500/10 dark:bg-red-950/35 border-red-500/40 border-l-red-600 text-red-950 dark:text-red-100"
-                      : "bg-amber-500/12 dark:bg-amber-950/35 border-amber-500/40 border-l-amber-500 text-amber-950 dark:text-amber-100"
+                      ? "bg-[#FEF2F2] dark:bg-[#2E1118] border-[#DC2626]/40 dark:border-[#FCA5A5]/40 border-l-[#B91C1C] text-[#991B1B] dark:text-[#FCA5A5]"
+                      : "bg-[#FFF1DC] dark:bg-[#4A2A08] border-[#B45309]/40 dark:border-[#FFE2B8]/30 border-l-[#B45309] text-[#5C2A00] dark:text-[#FFE2B8]"
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     <AlertTriangle
-                      className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                        calibrationResult.alerta_preventivo_antimuleta.severidade === "critical"
-                          ? "text-red-600 dark:text-red-400"
-                          : "text-amber-600 dark:text-amber-400"
-                      }`}
+                      className="w-5 h-5 flex-shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <div className="flex-1 space-y-1.5">
@@ -931,7 +929,7 @@ export function Step3ScaffoldingLevel({
                                 .nivel_sugerido as ScaffoldingLevel
                             )
                           }
-                          className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#335C67] text-white hover:bg-[#26464f] transition-colors"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#335C67] text-white hover:bg-[#274851] shadow-sm transition-colors"
                         >
                           <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>

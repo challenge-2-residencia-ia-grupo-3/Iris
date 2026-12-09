@@ -139,6 +139,45 @@ describe("Navegação lateral e página /historico (WCAG 2.1 AA)", () => {
     expect(results.violations).toEqual([]);
   });
 
+  it("IrisSidebar exibe stepper de progresso, Etapa 1 concluída, sub-etapas A/B/C e passa no axe sem violações", async () => {
+    const onSelectSubStep = vi.fn();
+    const { container } = render(
+      <IrisSidebar
+        currentStep={2}
+        enabledSteps={[1, 2, 3]}
+        step2SubSteps={{
+          currentSubStep: "a",
+          onSelectSubStep,
+          selectedCharacteristicsCount: 2,
+        }}
+      />
+    );
+
+    const progress = screen.getByRole("progressbar", { name: /Progresso nas etapas de adaptação/i });
+    expect(progress.getAttribute("aria-valuenow")).toBe("2");
+    expect(progress.getAttribute("aria-valuemax")).toBe("5");
+
+    expect(screen.getByRole("button", { name: /1\. Identificar Material \(concluída\)/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Interesses temáticos/i })).toBeTruthy();
+
+    const activeSub = screen.getByRole("button", { name: /Perfil funcional/i });
+    expect(activeSub.getAttribute("aria-current")).toBe("step");
+
+    const interactiveItems = Array.from(
+      container.querySelectorAll("nav a, nav button, nav [aria-current='page'], nav [aria-disabled='true']")
+    );
+    expect(interactiveItems.length).toBeGreaterThanOrEqual(9);
+    for (const el of interactiveItems) {
+      expect(el.className, el.textContent ?? "").toContain("min-h-[44px]");
+    }
+
+    const results = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
+    expect(results.violations).toEqual([]);
+  });
+
   it("HistoricoPage exibe estado convidado e lista atividades quando autenticado", async () => {
     vi.stubGlobal(
       "fetch",
