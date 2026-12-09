@@ -278,7 +278,6 @@ export function Step4AgentAdaptation({
         <IrisSidebar
           currentStep={4}
           enabledSteps={[1, 2, 3, 4, 5]}
-          onNavigateHome={() => router.push("/")}
           onNavigateStep={(s) => router.push(`/etapa-${s}`)}
         />
 

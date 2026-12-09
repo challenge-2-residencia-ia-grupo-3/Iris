@@ -199,7 +199,7 @@ describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação 
         email: "docente@escola.edu.br",
         senha: "123",
       });
-      expect(mockPush).toHaveBeenCalledWith("/etapa-1");
+      expect(mockPush).toHaveBeenCalledWith("/inicio");
     });
   });
 
@@ -223,7 +223,7 @@ describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação 
         email: "docente@escola.edu.br",
         senha: senhaComEspacos,
       });
-      expect(mockPush).toHaveBeenCalledWith("/etapa-1");
+      expect(mockPush).toHaveBeenCalledWith("/inicio");
     });
   });
 
@@ -243,7 +243,7 @@ describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação 
         email: "docente@escola.sp.gov.br",
         senha: "senhaValida",
       });
-      expect(mockPush).toHaveBeenCalledWith("/etapa-1");
+      expect(mockPush).toHaveBeenCalledWith("/inicio");
     });
   });
 
@@ -308,7 +308,7 @@ describe("Tela de Login — Íris (Posicionamento, Validações, Autenticação 
 
     resolveLogin(SAMPLE_SESSION);
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/etapa-1");
+      expect(mockPush).toHaveBeenCalledWith("/inicio");
     });
   });
 

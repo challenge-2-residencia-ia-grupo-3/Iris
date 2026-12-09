@@ -446,7 +446,6 @@ export function Step3ScaffoldingLevel({
         <IrisSidebar
           currentStep={3}
           enabledSteps={[1, 2, 3, 4]}
-          onNavigateHome={() => router.push("/")}
         />
 
         {/* Painel Central */}

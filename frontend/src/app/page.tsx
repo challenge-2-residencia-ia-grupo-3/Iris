@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   FolderClock,
+  Home,
   Info,
   Loader2,
   Lock,
@@ -35,10 +36,9 @@ interface FormErrors {
 }
 
 /**
- * Tela de Login / Autenticação da Plataforma Íris
- * - Abertura cinematográfica da marca Íris (Preloader, PR #143): revelação suave da interface.
- * - Lado Esquerdo: Identidade visual com fundo roxo profundo, composição orbital e destaque em coral.
- * - Lado Direito: Autenticação local (e-mail/senha), Google OAuth 2.0 (PKCE), Modo Convidado stateless e alternância acessível de tema e alto contraste.
+ * Tela de Login / Autenticação da Plataforma Íris (/)
+ * - Porta de entrada exclusiva do sistema.
+ * - Após autenticação bem-sucedida, direciona o docente para a Home interna (/inicio).
  */
 export default function HomePage() {
   const router = useRouter();
@@ -100,7 +100,7 @@ export default function HomePage() {
       } else {
         await login(trimmedEmail, password);
       }
-      router.push("/etapa-1");
+      router.push("/inicio");
     } catch (err) {
       if (err instanceof AuthApiError) {
         setErrors({ general: err.message });
@@ -114,7 +114,7 @@ export default function HomePage() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.assign(buildGoogleOAuthStartUrl("/historico"));
+    window.location.assign(buildGoogleOAuthStartUrl("/inicio"));
   };
 
   const handleSwitchMode = (nextMode: AuthMode) => {
@@ -399,15 +399,22 @@ export default function HomePage() {
 
                 <div className="space-y-3">
                   <Link
-                    href="/etapa-1"
+                    href="/inicio"
                     className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#D13B1E] hover:bg-[#B73318] active:bg-[#9E2B14] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
+                  >
+                    <Home className="w-4 h-4" aria-hidden="true" />
+                    <span>Ir para Início</span>
+                  </Link>
+                  <Link
+                    href="/etapa-1"
+                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#335C67] hover:bg-[#274851] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#335C67] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
                   >
                     <span>Nova Adaptação (Etapa 1)</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/historico"
-                    className="w-full min-h-[44px] py-3 px-5 rounded-lg bg-[#335C67] hover:bg-[#274851] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#335C67] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0221]"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-[#335C67]/30 dark:border-white/20 text-xs font-bold text-[#16062C] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E]"
                   >
                     <FolderClock className="w-4 h-4" aria-hidden="true" />
                     <span>Minhas Atividades</span>

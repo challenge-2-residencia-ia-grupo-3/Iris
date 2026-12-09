@@ -31,9 +31,9 @@ export interface IrisSidebarStep2Config {
 
 interface IrisSidebarProps {
   currentStep: IrisMacroStep | 0;
-  /** Destaca a rota de histórico fora das etapas 1..5. */
-  currentPage?: "steps" | "historico";
-  /** Callback opcional para voltar à tela inicial (/). Se omitido, navega via Next.js Link ("/"). */
+  /** Destaca a rota de início ou histórico fora das etapas 1..5. */
+  currentPage?: "inicio" | "steps" | "historico";
+  /** Callback opcional para voltar à tela inicial (/inicio autenticado ou / convidado). */
   onNavigateHome?: () => void;
   /** Callback opcional ao clicar em uma etapa disponível (1..5). Se omitido, usa router.push(href). */
   onNavigateStep?: (step: IrisMacroStep) => void;
@@ -71,6 +71,7 @@ export function IrisSidebar({
 }: IrisSidebarProps) {
   const router = useRouter();
   const { teacher, isAuthenticated, logout } = useAuth();
+  const homeHref = isAuthenticated ? "/inicio" : "/";
 
   const handleStepClick = (step: IrisMacroStep, href: string) => {
     if (onNavigateStep) {
@@ -94,17 +95,33 @@ export function IrisSidebar({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0D0221]/80 dark:text-white/80 hover:bg-[#335C67]/10 transition-colors text-left"
+              aria-current={currentPage === "inicio" ? "page" : undefined}
+              className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-colors text-left ${
+                currentPage === "inicio"
+                  ? "font-extrabold bg-[#C9411F] text-white shadow-sm"
+                  : "font-semibold text-[#0D0221]/80 dark:text-white/80 hover:bg-[#335C67]/10"
+              }`}
             >
-              <Home className="w-4 h-4 text-[#335C67] dark:text-[#9fd0de]" aria-hidden="true" />
+              <Home
+                className={`w-4 h-4 ${currentPage === "inicio" ? "text-white" : "text-[#335C67] dark:text-[#9fd0de]"}`}
+                aria-hidden="true"
+              />
               <span>Início</span>
             </button>
           ) : (
             <Link
-              href="/"
-              className="min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0D0221]/80 dark:text-white/80 hover:bg-[#335C67]/10 transition-colors"
+              href={homeHref}
+              aria-current={currentPage === "inicio" ? "page" : undefined}
+              className={`min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-colors ${
+                currentPage === "inicio"
+                  ? "font-extrabold bg-[#C9411F] text-white shadow-sm"
+                  : "font-semibold text-[#0D0221]/80 dark:text-white/80 hover:bg-[#335C67]/10"
+              }`}
             >
-              <Home className="w-4 h-4 text-[#335C67] dark:text-[#9fd0de]" aria-hidden="true" />
+              <Home
+                className={`w-4 h-4 ${currentPage === "inicio" ? "text-white" : "text-[#335C67] dark:text-[#9fd0de]"}`}
+                aria-hidden="true"
+              />
               <span>Início</span>
             </Link>
           )}

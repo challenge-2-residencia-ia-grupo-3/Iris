@@ -159,7 +159,7 @@ async function main() {
     await runAxeWithContrast(page, "login", { strictContrast: true });
     console.log("[2/7] Tela de login & preloader em reduced-motion OK.");
 
-    // 3. Autenticação real (se branch incluir /api/v1/auth com Postgres) ou Modo Convidado
+    // 3. Autenticação real -> Home interna (/inicio) -> Etapa 1, ou Modo Convidado
     if (authEnabled) {
       await page.getByRole("button", { name: "Criar conta" }).click();
       await page.getByLabel("Nome de exibição").fill("Profa. E2E Real");
@@ -167,6 +167,14 @@ async function main() {
       await page.getByLabel(/^Senha/i).fill("SenhaE2EReal#2026");
       await page.locator('form button[type="submit"]').click();
 
+      await page.waitForURL("**/inicio", { timeout: 15_000 });
+      await page.getByRole("heading", { name: /Olá, Profa\. E2E Real/i }).waitFor({
+        state: "visible",
+        timeout: 10_000,
+      });
+      await runAxeWithContrast(page, "inicio", { strictContrast: true });
+
+      await page.getByRole("link", { name: /Começar uma adaptação/i }).click();
       await page.waitForURL("**/etapa-1", { timeout: 15_000 });
 
       const storageCheck = await page.evaluate(() => ({
