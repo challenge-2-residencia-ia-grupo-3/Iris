@@ -58,34 +58,37 @@ export function JustificativaCard({
   const isBloco = unidade === "bloco";
 
   return (
-    <div className="rounded-lg border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
+    <div className="rounded-xl border border-[#335C67]/20 bg-[#FAF8FA] dark:border-white/15 dark:bg-[#120726] hc-inner">
       <h3 className="m-0">
         <button
           type="button"
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-controls={idPainel}
-          className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-900 dark:text-slate-100"
+          className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0D0221] dark:text-white hover:bg-[#335C67]/8 dark:hover:bg-white/5 transition-colors"
         >
           <span className="min-w-0">
             Por que mudou · {unidade} {numero}
-            <span className="block break-words text-xs font-normal text-slate-700 dark:text-slate-300">
+            <span className="block break-words text-xs font-medium text-[#3C354D] dark:text-[#D5CFE3] mt-0.5">
               {cartao.caracteristicaNome}
               {cartao.principioDua ? ` · ${cartao.principioDua}` : ""}
             </span>
           </span>
-          <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${aberto ? "rotate-180" : ""}`} aria-hidden />
+          <ChevronDown
+            className={`h-5 w-5 shrink-0 text-[#335C67] dark:text-[#9FD0DE] transition-transform ${aberto ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
         </button>
       </h3>
 
       {indicadores.length > 0 && (
         <ul
           aria-label={`Andaimes aplicados ${isBloco ? "no bloco" : "na questão"} ${numero}`}
-          className="flex flex-wrap gap-2 px-3 pb-2"
+          className="flex flex-wrap gap-2 px-3.5 pb-3"
         >
           {indicadores.map((ind) => (
             <li key={ind.id} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${CLASSE_INDICADOR}`}>
-              <ListChecks className="h-3.5 w-3.5" aria-hidden />
+              <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
               {ind.rotulo}
               {ind.quantidade > 1 ? ` (${ind.quantidade})` : ""}
             </li>
@@ -98,23 +101,23 @@ export function JustificativaCard({
         role="region"
         aria-label={`Justificativa pedagógica ${isBloco ? "do bloco" : "da questão"} ${numero}`}
         hidden={!aberto}
-        className="iris-reading-surface space-y-3 border-t border-slate-300 px-3 py-3 text-sm text-slate-900 dark:border-slate-600 dark:text-slate-100"
+        className="iris-reading-surface space-y-3.5 border-t border-[#335C67]/15 dark:border-white/10 px-3.5 py-3.5 text-sm text-[#1C152B] dark:text-[#F2EFF8]"
       >
         {!cartao.caracteristicaEncontrada && (
-          <p role="note" className={`rounded-md px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
+          <p role="note" className={`rounded-xl px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
             Esta característica não está no catálogo funcional carregado. Confira a adaptação com mais atenção: não há diretriz do DUA/MEC para citar.
           </p>
         )}
         {cartao.semMudanca && (
-          <p role="note" className={`rounded-md px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
+          <p role="note" className={`rounded-xl px-3 py-2 text-xs font-semibold ${CLASSE_AVISO}`}>
             Nenhuma adaptação foi aplicada {isBloco ? "neste bloco" : "nesta questão"}: o texto da direita é o original.
           </p>
         )}
 
         {apresentacao && (apresentacao.conceitosChave.length > 0 || apresentacao.operacaoCognitiva || apresentacao.verboAvaliado) && (
           <div>
-            <h4 className="flex items-center gap-1 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
-              <BookMarked className="h-4 w-4" aria-hidden /> Conceitos-chave extraídos do exercício
+            <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+              <BookMarked className="h-3.5 w-3.5" aria-hidden="true" /> Conceitos-chave extraídos do exercício
             </h4>
             {apresentacao.conceitosChave.length > 0 && (
               <ul aria-label={`Conceitos-chave da questão ${numero}`} className="mt-1.5 flex flex-wrap gap-1.5">
@@ -129,15 +132,15 @@ export function JustificativaCard({
               </ul>
             )}
             {(apresentacao.operacaoCognitiva || apresentacao.verboAvaliado) && (
-              <p className="mt-1.5 text-xs text-slate-800 dark:text-slate-200">
-                <span className="font-semibold">O que a questão avalia: </span>
+              <p className="mt-1.5 text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+                <span className="font-bold text-[#1C152B] dark:text-white">O que a questão avalia: </span>
                 {apresentacao.operacaoCognitiva || apresentacao.verboAvaliado}
                 {apresentacao.habilidadeBncc ? ` (BNCC: ${apresentacao.habilidadeBncc})` : ""}
               </p>
             )}
             {apresentacao.cuidadoPedagogico && (
-              <p className={`mt-1.5 rounded-md px-2.5 py-1.5 text-xs ${CLASSE_AVISO}`}>
-                <span className="font-semibold">Cuidado pedagógico: </span>
+              <p className={`mt-1.5 rounded-xl px-3 py-2 text-xs ${CLASSE_AVISO}`}>
+                <span className="font-bold">Cuidado pedagógico: </span>
                 {apresentacao.cuidadoPedagogico}
               </p>
             )}
@@ -146,12 +149,12 @@ export function JustificativaCard({
 
         {cartao.caracteristicaEncontrada && (
           <div>
-            <h4 className="flex items-center gap-1 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
-              <Target className="h-4 w-4" aria-hidden /> Característica funcional tratada
+            <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+              <Target className="h-3.5 w-3.5" aria-hidden="true" /> Característica funcional tratada
             </h4>
-            <p className="mt-1 font-semibold">{cartao.caracteristicaNome}</p>
-            <p className="text-slate-800 dark:text-slate-200">{cartao.descricaoObservavel}</p>
-            <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
+            <p className="mt-1 font-bold text-[#0D0221] dark:text-white">{cartao.caracteristicaNome}</p>
+            <p className="text-[#3C354D] dark:text-[#D5CFE3]">{cartao.descricaoObservavel}</p>
+            <p className="mt-1 text-xs font-semibold text-[#335C67] dark:text-[#9FD0DE]">
               {cartao.principioDua} · {cartao.rotuloNivel}
             </p>
           </div>
@@ -159,7 +162,7 @@ export function JustificativaCard({
 
         {apresentacao && apresentacao.estrategiasAplicadas.length > 0 && (
           <div>
-            <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
               Estratégias pedagógicas aplicadas
             </h4>
             <ul className="mt-1 list-disc space-y-1 pl-5">
@@ -175,7 +178,7 @@ export function JustificativaCard({
 
         {cartao.justificativas.length > 0 && (
           <div>
-            <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">O que foi feito</h4>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">O que foi feito</h4>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {cartao.justificativas.map((j, i) => (
                 <li key={i}>{j}</li>
@@ -186,7 +189,7 @@ export function JustificativaCard({
 
         {cartao.recomendacaoDocente && (
           <div data-testid="recomendacao-docente">
-            <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
               Para o docente (não vai para a prova)
             </h4>
             <p className="mt-1">{cartao.recomendacaoDocente}</p>
@@ -195,15 +198,15 @@ export function JustificativaCard({
 
         {cartao.objetivoAndaime && (
           <div>
-            <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">Objetivo do andaime</h4>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">Objetivo do andaime</h4>
             <p className="mt-1">{cartao.objetivoAndaime}</p>
           </div>
         )}
 
         {(cartao.referencias.length > 0 || (apresentacao && apresentacao.referenciasPedagogicas.length > 0)) && (
           <div>
-            <h4 className="flex items-center gap-1 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
-              <BookOpen className="h-4 w-4" aria-hidden /> Fundamentação (DUA / MEC)
+            <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Fundamentação (DUA / MEC)
             </h4>
             <ul className="mt-1 space-y-2">
               {cartao.referencias.map((r) => (
@@ -223,18 +226,18 @@ export function JustificativaCard({
 
         {apresentacao && (
           <div>
-            <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
               Conferência de integridade
             </h4>
             <p
-              className={`mt-1 flex items-start gap-2 rounded-md px-3 py-2 text-xs font-semibold ${
+              className={`mt-1.5 flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
                 apresentacao.integridade.aprovada ? CLASSE_INDICADOR : CLASSE_AVISO
               }`}
             >
               {apresentacao.integridade.aprovada ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               ) : (
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               )}
               <span>
                 {apresentacao.integridade.titulo}. {apresentacao.integridade.resumo}
@@ -245,7 +248,9 @@ export function JustificativaCard({
 
         {indicadores.length > 0 && (
           <div>
-            <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">Andaimes aplicados neste texto</h4>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+              Andaimes aplicados neste texto
+            </h4>
             <ul className="mt-1 space-y-1">
               {indicadores.map((ind) => (
                 <li key={ind.id}>
@@ -257,11 +262,13 @@ export function JustificativaCard({
         )}
 
         <div>
-          <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">O que mudou no texto</h4>
-          <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
-            Trecho <ins className="font-bold underline decoration-2 underline-offset-2">sublinhado e em negrito</ins> = acrescentado ou reescrito.
+          <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+            O que mudou no texto
+          </h4>
+          <p className="mt-1 text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+            Trecho <ins className="font-bold underline decoration-2 underline-offset-2 text-[#0D0221] dark:text-white">sublinhado e em negrito</ins> = acrescentado ou reescrito.
           </p>
-          <p className="mt-1 whitespace-pre-wrap break-words rounded-md border border-slate-300 p-2 dark:border-slate-600">
+          <p className="mt-1.5 whitespace-pre-wrap break-words rounded-xl border border-[#335C67]/20 bg-white dark:border-white/15 dark:bg-[#160A30] hc-surface p-3 text-sm leading-relaxed">
             {trechos.map((t, i) =>
               t.novo ? (
                 <ins key={i} className="font-bold underline decoration-2 underline-offset-2">
@@ -274,33 +281,33 @@ export function JustificativaCard({
               )
             )}
           </p>
-          <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
+          <p className="mt-1 text-xs text-[#3C354D] dark:text-[#D5CFE3]">
             {novos === 0 ? "Nenhum trecho novo." : `${novos} trecho(s) novo(s) em relação ao original.`}
           </p>
         </div>
 
         {traceTecnico && (
-          <div className="rounded-md border border-slate-300 dark:border-slate-600">
+          <div className="rounded-xl border border-[#335C67]/20 bg-white dark:border-white/15 dark:bg-[#160A30] hc-surface">
             <button
               type="button"
               onClick={() => setDetalhesTecnicosAbertos((v) => !v)}
               aria-expanded={detalhesTecnicosAbertos}
               aria-controls={idTecnico}
-              className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-xs font-bold text-[#264953] dark:text-[#9FD0DE] hover:bg-[#335C67]/8 dark:hover:bg-white/5 transition-colors"
             >
               <span className="inline-flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Detalhes técnicos da IA · questão {numero}</span>
               </span>
               <ChevronDown
                 className={`h-4 w-4 shrink-0 transition-transform ${detalhesTecnicosAbertos ? "rotate-180" : ""}`}
-                aria-hidden
+                aria-hidden="true"
               />
             </button>
             <div
               id={idTecnico}
               hidden={!detalhesTecnicosAbertos}
-              className="space-y-1.5 border-t border-slate-300 px-3 py-2.5 text-xs text-slate-800 dark:border-slate-600 dark:text-slate-200"
+              className="space-y-1.5 border-t border-[#335C67]/15 dark:border-white/10 px-3.5 py-2.5 text-xs text-[#1C152B] dark:text-[#F2EFF8]"
             >
               <p>
                 <span className="font-semibold">Ciclo multiagentes: </span>

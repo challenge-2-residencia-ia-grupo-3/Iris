@@ -87,6 +87,12 @@ describe("Auditoria WCAG 2.1 AA nas Etapas 1, 2, 4 e /historico (Issue #149 / RN
 
     expect(await runAxeNoViolations(container)).toEqual([]);
 
+    const header = container.querySelector("header");
+    expect(header?.textContent).toContain("Modo Convidado");
+    expect(header?.textContent).not.toContain("marina.alves@escola.edu.br");
+    expect(header?.textContent).not.toContain("ETAPA 1 DE 5");
+    expect(header?.textContent).not.toContain("Etapa 1 de 5");
+
     const btnAltoContraste = screen.getByRole("button", { name: /Alternar modo de alto contraste/i });
     expect(btnAltoContraste.className).toContain("min-h-[44px]");
     expect(btnAltoContraste.className).toContain("min-w-[44px]");
@@ -126,6 +132,12 @@ describe("Auditoria WCAG 2.1 AA nas Etapas 1, 2, 4 e /historico (Issue #149 / RN
     fireEvent.click(btnModoEscuro);
     expect(document.documentElement.classList.contains("high-contrast")).toBe(true);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    // Ao clicar em "Ativar modo claro" durante Alto Contraste, mantém Alto Contraste ativo no tema claro
+    const btnClaro = screen.getByRole("button", { name: /Ativar modo claro/i });
+    fireEvent.click(btnClaro);
+    expect(document.documentElement.classList.contains("high-contrast")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 
   it("Etapa 4 passa no axe-core sem violações WCAG 2.1 AA", async () => {

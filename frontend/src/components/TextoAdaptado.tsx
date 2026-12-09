@@ -51,11 +51,13 @@ export function PreviaAdaptada({ texto, numero, unidade = "questão" }: PreviaPr
       role="group"
       aria-label={`Como o aluno verá ${artigo} ${numero}`}
       data-testid={`previa-adaptada-${numero}`}
-      className="mt-2 rounded-md border border-dashed border-slate-400 bg-slate-50 p-2 text-sm text-slate-900 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100"
+      className="mt-2.5 rounded-xl border border-dashed border-[#335C67]/35 bg-[#F7F5F7] p-3.5 text-sm leading-relaxed text-[#1C152B] dark:border-white/25 dark:bg-[#1E103D] dark:text-[#F2EFF8] hc-inner"
     >
-      <p className="mb-1 text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Como o aluno verá</p>
+      <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#335C67] dark:text-[#9FD0DE]">
+        Como o aluno verá
+      </p>
       {texto.trim() === "" ? (
-        <p className="text-slate-700 dark:text-slate-300">A versão adaptada está vazia.</p>
+        <p className="text-[#3C354D] dark:text-[#D5CFE3]">A versão adaptada está vazia.</p>
       ) : (
         <div className="iris-reading-surface space-y-1 break-words">
           {linhas.map((linha, i) =>

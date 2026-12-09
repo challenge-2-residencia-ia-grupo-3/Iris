@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowLeft,
   BookmarkCheck,
   CheckCircle2,
   FolderClock,
@@ -38,6 +39,24 @@ interface Props {
   teacherEmail?: string;
   /** Atividade carregada do histórico (?historyId=...) para edição/atualização. */
   historyItem?: HistoryActivityDetail | null;
+}
+
+export function formatarResumoRevisao(numeros: number[], total: number, isProse: boolean): string {
+  if (numeros.length === 0) return "";
+  const plural = isProse ? "blocos" : "questões";
+  const singular = isProse ? "Bloco" : "Questão";
+  if (numeros.length === total && total > 1) {
+    return isProse
+      ? `Todos os ${total} blocos precisam de revisão.`
+      : `Todas as ${total} questões precisam de revisão.`;
+  }
+  if (numeros.length === 1) {
+    return `${singular} ${numeros[0]} precisa de revisão.`;
+  }
+  if (numeros.length <= 4) {
+    return `${numeros.length} ${plural} precisam de revisão (${numeros.join(", ")}).`;
+  }
+  return `${numeros.length} de ${total} ${plural} precisam de revisão (${numeros.slice(0, 3).join(", ")} e +${numeros.length - 3}).`;
 }
 
 /**
@@ -213,91 +232,114 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5EDF0] text-[#0D0221] dark:bg-[#0D0221] dark:text-[#F5EDF0]">
-      <IrisHeader
-        currentStep={5}
-        teacherEmail={teacherEmail}
-        backButton={{ label: "Etapa 4", onClick: () => router.push("/etapa-4") }}
-      />
+      <IrisHeader currentStep={5} teacherEmail={teacherEmail} />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-start gap-6 px-4 py-6 sm:px-8 lg:flex-row">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-start gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:flex-row">
         <IrisSidebar currentStep={5} enabledSteps={[1, 2, 3, 4, 5]} onNavigateStep={(s) => router.push(`/etapa-${s}`)} />
 
         <main id="conteudo-principal" className="min-w-0 flex-1 space-y-5">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B53319] dark:text-[#FF8A70]">
-              <span>{STEP_TITLES[5]}</span>
-              {isProse && (
-                <span className="rounded-full bg-[#E6F0F2] px-2.5 py-0.5 text-[11px] font-bold normal-case tracking-normal text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0]">
-                  Texto corrido
-                </span>
-              )}
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold">
-              {isProse
-                ? "Revise a adaptação do texto corrido, bloco por bloco"
-                : "Revise a adaptação, questão por questão"}
-            </h1>
-          </div>
-          <p className="text-sm text-[#0D0221]/80 dark:text-[#F5EDF0]/85">
-            À esquerda, o material original. À direita, a versão sugerida pela IA: você pode editar qualquer palavra. Abra “Por que mudou” para ver os
-            conceitos-chave preservados, a característica funcional tratada e a diretriz do DUA/MEC que fundamenta a mudança. A exportação só é liberada
-            depois que você aprovar {isProse ? "todos os blocos" : "todas as questões"} e confirmar a revisão final.
-          </p>
-
-          {demo && (
-            <p role="note" className="flex items-start gap-2 rounded-lg bg-[#FFF1DC] px-3 py-2 text-sm font-semibold text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              Exemplo ilustrativo: não é uma adaptação gerada pelo pipeline.
-            </p>
-          )}
-
-          {reprovadasAuditor.length > 0 && (
-            <div
-              role="alert"
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-600/40 border-l-4 border-l-amber-600 bg-[#FFF1DC] px-4 py-3 text-xs sm:text-sm text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]"
-            >
-              <div className="flex items-start gap-2.5">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="font-bold">
-                    Atenção: {reprovadasAuditor.length}{" "}
-                    {isProse
-                      ? reprovadasAuditor.length === 1
-                        ? "bloco precisa da sua revisão atenta antes de aprovar"
-                        : "blocos precisam da sua revisão atenta antes de aprovar"
-                      : reprovadasAuditor.length === 1
-                      ? "questão precisa da sua revisão atenta antes de aprovar"
-                      : "questões precisam da sua revisão atenta antes de aprovar"}{" "}
-                    ({reprovadasAuditor.map((r) => `${isProse ? "Bloco" : "Questão"} ${r.numero}`).join(", ")}).
-                  </p>
-                  <p className="mt-0.5 text-xs opacity-90">
-                    Confira os pontos destacados abaixo de cada {isProse ? "bloco" : "questão"} e ajuste o texto como preferir antes de aprovar.
-                  </p>
+          <section
+            aria-labelledby="titulo-etapa-5"
+            className="rounded-2xl bg-white dark:bg-[#160A30] hc-surface border border-[#335C67]/20 dark:border-white/15 p-5 sm:p-6 shadow-sm space-y-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#335C67]/15 dark:border-white/10 pb-4">
+              <div className="space-y-1.5 min-w-0">
+                <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B53319] dark:text-[#FF8A70]">
+                  <span>{STEP_TITLES[5]}</span>
+                  {isProse && (
+                    <span className="rounded-full bg-[#E6F0F2] px-2.5 py-0.5 text-[11px] font-bold normal-case tracking-normal text-[#1F4650] dark:bg-[#1E3A44] dark:text-[#CDE8F0]">
+                      Texto corrido
+                    </span>
+                  )}
                 </div>
+                <h1
+                  id="titulo-etapa-5"
+                  className="text-xl sm:text-2xl font-black text-[#0D0221] dark:text-white tracking-tight"
+                >
+                  {isProse
+                    ? "Revise a adaptação do texto corrido, bloco por bloco"
+                    : "Revise a adaptação, questão por questão"}
+                </h1>
+                <p className="text-sm text-[#3C354D] dark:text-[#D5CFE3]">
+                  Compare, edite se quiser e aprove {isProse ? "todos os blocos" : "todas as questões"} para exportar.
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => router.push("/etapa-4")}
-                className="self-start sm:self-center shrink-0 min-h-[44px] rounded-lg border border-[#5C2A00]/30 dark:border-[#FFE2B8]/30 px-3 py-1.5 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#335C67]/30 bg-white dark:bg-[#1E103D] hc-inner px-3.5 py-2 text-xs font-bold text-[#1C152B] dark:text-white hover:bg-[#335C67]/10 dark:hover:bg-white/10 transition-colors flex-shrink-0"
               >
-                Ver detalhes na Etapa 4
+                <ArrowLeft className="h-4 w-4 text-[#335C67] dark:text-[#9FD0DE]" aria-hidden="true" />
+                <span>Voltar para Etapa 4</span>
               </button>
             </div>
-          )}
+
+            {demo && (
+              <p role="note" className="flex items-start gap-2 rounded-xl border border-[#B45309]/30 bg-[#FFF1DC] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Exemplo ilustrativo (não gerado pela IA).</span>
+              </p>
+            )}
+
+            {reprovadasAuditor.length > 0 && (
+              <div
+                role="alert"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#B45309]/35 bg-[#FFF1DC] px-4 py-3 text-xs sm:text-sm text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]"
+              >
+                <div className="flex items-start gap-2.5">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold">
+                      {formatarResumoRevisao(
+                        reprovadasAuditor.map((r) => r.numero),
+                        entrada?.questoes.length ?? reprovadasAuditor.length,
+                        isProse
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-xs">
+                      Confira os avisos em cada item antes de aprovar.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => router.push("/etapa-4")}
+                  className="self-start sm:self-center shrink-0 min-h-[44px] rounded-xl border border-[#5C2A00]/35 dark:border-[#FFE2B8]/35 bg-[#FFF8EC] hover:bg-white dark:bg-[#3A2006] dark:hover:bg-[#522D0A] px-3.5 py-2 text-xs font-bold transition-colors"
+                >
+                  Ver detalhes
+                </button>
+              </div>
+            )}
+          </section>
 
           {!entrada || entrada.questoes.length === 0 ? (
-            <div role="status" className="rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
-              Ainda não há uma atividade adaptada para revisar. Conclua a adaptação (Etapa 4) e volte aqui.
+            <div
+              role="status"
+              className="rounded-2xl border border-[#335C67]/20 dark:border-white/15 bg-white dark:bg-[#160A30] hc-surface p-5 text-sm text-[#1C152B] dark:text-[#F2EFF8] shadow-sm"
+            >
+              Nenhuma adaptação pronta. Conclua a Etapa 4 primeiro.
             </div>
           ) : erro ? (
-            <div role="alert" className="space-y-2 rounded-xl border border-red-700 bg-white p-4 text-sm text-red-900 dark:bg-slate-900 dark:text-red-200">
-              <p>{erro}</p>
-              <button type="button" onClick={() => setTentativa((n) => n + 1)} className="min-h-[44px] rounded-lg bg-[#0D0221] px-4 py-2 font-semibold text-white dark:bg-white dark:text-[#0D0221]">
+            <div
+              role="alert"
+              className="space-y-3 rounded-2xl border border-red-700/40 bg-white dark:bg-[#160A30] hc-surface p-5 text-sm text-red-900 dark:text-red-200 shadow-sm"
+            >
+              <p className="font-semibold">{erro}</p>
+              <button
+                type="button"
+                onClick={() => setTentativa((n) => n + 1)}
+                className="min-h-[44px] rounded-xl bg-[#C9411F] hover:bg-[#B23618] px-4 py-2 text-xs font-bold text-white transition-colors"
+              >
                 Tentar de novo
               </button>
             </div>
           ) : carregando || !sessao ? (
-            <p role="status" className="text-sm">Abrindo a revisão…</p>
+            <div
+              role="status"
+              className="rounded-2xl border border-[#335C67]/20 dark:border-white/15 bg-white dark:bg-[#160A30] hc-surface p-5 text-sm font-medium text-[#1C152B] dark:text-[#F2EFF8] shadow-sm"
+            >
+              Abrindo a revisão…
+            </div>
           ) : (
             <>
               <ReviewEditor
@@ -315,19 +357,15 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                   const reprovada = Boolean(apresentacao && !apresentacao.integridade.aprovada);
                   const pontosAtencao = apresentacao?.integridade.pontosAtencao ?? [];
                   return (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {reprovada && (
                         <div
                           role="note"
-                          className="flex items-start gap-2 rounded-lg border border-amber-600/35 bg-[#FFF1DC] px-3 py-2 text-xs text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]"
+                          className="flex items-start gap-2.5 rounded-xl border border-[#B45309]/35 bg-[#FFF1DC] px-3.5 py-2.5 text-xs text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]"
                         >
                           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                           <div className="space-y-1">
-                            <span className="font-bold block">
-                              {isProse
-                                ? "Este bloco precisa da sua atenção antes de aprovar"
-                                : "Esta questão precisa da sua atenção antes de aprovar"}
-                            </span>
+                            <span className="font-bold block">Revisão recomendada</span>
                             {pontosAtencao.length > 0 && (
                               <ul className="list-disc pl-4 space-y-0.5">
                                 {pontosAtencao.map((ponto, idx) => (
@@ -355,35 +393,35 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
 
               <section
                 aria-label="Salvar no histórico da conta docente"
-                className="rounded-2xl border border-[#335C67]/25 bg-white dark:bg-[#160A30] p-5 space-y-4 shadow-sm"
+                className="rounded-2xl border border-[#335C67]/20 dark:border-white/15 bg-white dark:bg-[#160A30] hc-surface p-5 sm:p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-extrabold flex items-center gap-2">
-                      <BookmarkCheck className="w-5 h-5 text-[#335C67] dark:text-[#9fd0de]" aria-hidden />
+                    <h2 className="text-base font-extrabold text-[#0D0221] dark:text-white flex items-center gap-2">
+                      <BookmarkCheck className="w-5 h-5 text-[#335C67] dark:text-[#9FD0DE]" aria-hidden="true" />
                       <span>{savedHistoryId ? "Atualizar no Meu Histórico" : "Salvar no Meu Histórico"}</span>
                     </h2>
-                    <p className="text-xs opacity-75">
-                      A verificação automática de privacidade confere o material antes de salvar para garantir que não haja dados pessoais de alunos nem termos clínicos.
+                    <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3] mt-0.5">
+                      Privacidade verificada automaticamente (sem dados de alunos).
                     </p>
                   </div>
                   {savedHistoryId && (
                     <Link
                       href="/historico"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#335C67]/30 px-3 py-1.5 text-xs font-bold text-[#335C67] dark:text-[#9fd0de]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#335C67]/30 dark:border-white/25 bg-white dark:bg-[#1E103D] hc-inner px-3.5 py-2 text-xs font-bold text-[#264953] dark:text-[#9FD0DE] hover:bg-[#335C67]/10 dark:hover:bg-white/10 transition-colors"
                     >
-                      <FolderClock className="w-3.5 h-3.5" aria-hidden />
+                      <FolderClock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Ver em Minhas Atividades</span>
                     </Link>
                   )}
                 </div>
 
                 {!isAuthenticated ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F5EDF0]/70 dark:bg-black/25 p-3.5 text-xs">
-                    <span>Entre com sua conta (e-mail ou Google) para guardar esta atividade no seu histórico.</span>
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F7F5F7] dark:bg-[#1E103D] hc-inner border border-[#335C67]/15 dark:border-white/15 p-3.5 text-xs sm:text-sm text-[#1C152B] dark:text-[#F2EFF8]">
+                    <span>Entre na sua conta para salvar no histórico.</span>
                     <Link
                       href="/"
-                      className="inline-flex min-h-[44px] items-center rounded-xl bg-[#C9411F] px-4 py-2 font-bold text-white"
+                      className="inline-flex min-h-[44px] items-center rounded-xl bg-[#C9411F] hover:bg-[#B23618] px-4 py-2 text-xs font-bold text-white transition-colors"
                     >
                       Entrar / Criar conta
                     </Link>
@@ -392,7 +430,7 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div>
-                        <label htmlFor="hist-titulo" className="block text-xs font-bold mb-1">
+                        <label htmlFor="hist-titulo" className="block text-xs font-bold text-[#1C152B] dark:text-[#F2EFF8] mb-1">
                           Título da atividade
                         </label>
                         <input
@@ -401,11 +439,11 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                           maxLength={120}
                           value={tituloHistorico}
                           onChange={(e) => setTituloHistorico(e.target.value)}
-                          className="w-full min-h-[44px] rounded-xl border border-black/15 dark:border-white/15 bg-[#F5EDF0]/40 dark:bg-[#0D0221] px-3 text-sm"
+                          className="w-full min-h-[44px] rounded-xl border border-[#335C67]/25 dark:border-white/20 bg-white dark:bg-[#0D0221] hc-inner px-3 text-sm text-[#0D0221] dark:text-white focus:border-[#C9411F] focus:ring-2 focus:ring-[#C9411F]/20 focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label htmlFor="hist-disciplina" className="block text-xs font-bold mb-1">
+                        <label htmlFor="hist-disciplina" className="block text-xs font-bold text-[#1C152B] dark:text-[#F2EFF8] mb-1">
                           Disciplina (opcional)
                         </label>
                         <input
@@ -415,11 +453,11 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                           placeholder="Ex.: Ciências"
                           value={disciplinaHistorico}
                           onChange={(e) => setDisciplinaHistorico(e.target.value)}
-                          className="w-full min-h-[44px] rounded-xl border border-black/15 dark:border-white/15 bg-[#F5EDF0]/40 dark:bg-[#0D0221] px-3 text-sm"
+                          className="w-full min-h-[44px] rounded-xl border border-[#335C67]/25 dark:border-white/20 bg-white dark:bg-[#0D0221] hc-inner px-3 text-sm text-[#0D0221] dark:text-white placeholder:text-[#575266] dark:placeholder:text-[#A9A1BD] focus:border-[#C9411F] focus:ring-2 focus:ring-[#C9411F]/20 focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label htmlFor="hist-ano" className="block text-xs font-bold mb-1">
+                        <label htmlFor="hist-ano" className="block text-xs font-bold text-[#1C152B] dark:text-[#F2EFF8] mb-1">
                           Ano escolar (opcional)
                         </label>
                         <input
@@ -429,15 +467,15 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                           placeholder="Ex.: 7º ano"
                           value={anoHistorico}
                           onChange={(e) => setAnoHistorico(e.target.value)}
-                          className="w-full min-h-[44px] rounded-xl border border-black/15 dark:border-white/15 bg-[#F5EDF0]/40 dark:bg-[#0D0221] px-3 text-sm"
+                          className="w-full min-h-[44px] rounded-xl border border-[#335C67]/25 dark:border-white/20 bg-white dark:bg-[#0D0221] hc-inner px-3 text-sm text-[#0D0221] dark:text-white placeholder:text-[#575266] dark:placeholder:text-[#A9A1BD] focus:border-[#C9411F] focus:ring-2 focus:ring-[#C9411F]/20 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     {historicoErro && (
-                      <div role="alert" className="rounded-xl border border-red-700/40 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-900 dark:text-red-200 space-y-2">
+                      <div role="alert" className="rounded-xl border border-red-700/40 bg-red-50 dark:bg-red-950/40 p-3.5 text-xs text-red-900 dark:text-red-200 space-y-2">
                         <p className="flex items-center gap-1.5 font-semibold">
-                          <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden />
+                          <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
                           <span>{historicoErro}</span>
                         </p>
                         {precisaSanitizarPii && (
@@ -445,7 +483,7 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                             type="button"
                             disabled={salvandoHistorico}
                             onClick={() => salvarNoHistorico(true)}
-                            className="min-h-[44px] rounded-lg bg-[#C9411F] px-3 py-1.5 font-bold text-white"
+                            className="min-h-[44px] rounded-xl bg-[#C9411F] hover:bg-[#B23618] px-3.5 py-2 font-bold text-white transition-colors"
                           >
                             Sanitizar dados pessoais e salvar
                           </button>
@@ -455,7 +493,7 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
 
                     {historicoMsg && (
                       <p role="status" className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                        <CheckCircle2 className="w-4 h-4" aria-hidden />
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                         <span>{historicoMsg}</span>
                       </p>
                     )}
@@ -464,12 +502,12 @@ export function Step5Review({ entrada, demo = false, teacherEmail, historyItem =
                       type="button"
                       disabled={salvandoHistorico}
                       onClick={() => salvarNoHistorico(false)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#335C67] hover:bg-[#274851] disabled:opacity-60 px-4 py-2 text-xs font-bold text-white"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#335C67] hover:bg-[#274851] disabled:opacity-60 px-4 py-2 text-xs font-bold text-white transition-colors"
                     >
                       {salvandoHistorico ? (
-                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                       ) : (
-                        <BookmarkCheck className="w-4 h-4" aria-hidden />
+                        <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
                       )}
                       <span>{savedHistoryId ? "Atualizar no Meu Histórico" : "Salvar no Meu Histórico"}</span>
                     </button>

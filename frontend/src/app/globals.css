@@ -155,11 +155,30 @@ html.high-contrast:not(.dark) aside {
   border-width: 2px !important;
 }
 
+html.high-contrast:not(.dark) .hc-inner {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+html.high-contrast:not(.dark) .hc-active-nav {
+  background-color: #f2f2f2 !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
 html.high-contrast:not(.dark) header,
+html.high-contrast:not(.dark) .hc-header,
 html.high-contrast:not(.dark) aside[aria-label="Apresentação da plataforma Íris"] {
   background-color: #000000 !important;
   color: #ffffff !important;
   border-color: #ffffff !important;
+}
+
+html.high-contrast:not(.dark) header .hc-inner {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
 }
 
 html.high-contrast:not(.dark) a {
@@ -186,6 +205,24 @@ html.dark.high-contrast .dark\:bg-\[\#160A30\],
 html.dark.high-contrast aside {
   background-color: #0a0a0a !important;
   border-color: rgba(255, 255, 255, 0.72) !important;
+  color: #ffffff !important;
+}
+
+html.dark.high-contrast .hc-inner {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+}
+
+html.dark.high-contrast .hc-active-nav {
+  background-color: #1f1f1f !important;
+  border: 1px solid #ff8a70 !important;
+  color: #ffffff !important;
+}
+
+html.dark.high-contrast .hc-header {
+  background-color: #000000 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.55) !important;
   color: #ffffff !important;
 }
 
@@ -281,6 +318,7 @@ html[data-color-vision] .bg-\[\#E35336\] {
 
 html[data-color-vision] .hover\:bg-\[\#A93118\]:hover,
 html[data-color-vision] .hover\:bg-\[\#B73318\]:hover,
+html[data-color-vision] .hover\:bg-\[\#B23618\]:hover,
 html[data-color-vision] .hover\:bg-\[\#b23618\]:hover {
   background-color: var(--iris-accent-hover) !important;
 }

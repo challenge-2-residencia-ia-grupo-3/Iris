@@ -23,10 +23,10 @@ interface Props {
 
 type Fase = "ocioso" | "gravando" | "enviando" | "resultado";
 
-const BTN = "inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors disabled:opacity-60 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus-visible:ring-offset-2";
-const BTN_PRIMARIO = `${BTN} bg-[#0D0221] text-white hover:bg-[#2a1850] dark:bg-white dark:text-[#0D0221] dark:hover:bg-white/90`;
-const BTN_SECUNDARIO = `${BTN} border border-[#335C67]/50 bg-white text-[#0D0221] hover:bg-[#F5EDF0] dark:border-white/30 dark:bg-white/10 dark:text-white dark:hover:bg-white/20`;
-const BTN_GRAVAR = `${BTN} bg-[#B91C1C] text-white hover:bg-[#991B1B]`;
+const BTN = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-colors disabled:opacity-60 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E35336] focus-visible:ring-offset-2";
+const BTN_PRIMARIO = `${BTN} bg-[#C9411F] text-white hover:bg-[#B23618] shadow-sm`;
+const BTN_SECUNDARIO = `${BTN} border border-[#335C67]/30 bg-white text-[#0D0221] hover:bg-[#F5EDF0] dark:border-white/20 dark:bg-[#160A30] dark:text-[#F5EDF0] dark:hover:bg-[#231445] hc-surface`;
+const BTN_GRAVAR = `${BTN} bg-[#335C67] text-white hover:bg-[#274851] shadow-sm`;
 
 /**
  * Observação por voz na Etapa 2 (História 1.2.3): o professor grava (até 60 s) ou envia um áudio, vê a transcrição
@@ -202,42 +202,46 @@ export function VoiceObservation({ jaSelecionadas, onConfirm }: Props) {
   return (
     <section
       aria-labelledby={`${idArquivo}-titulo`}
-      className="space-y-3 rounded-2xl border border-[#335C67]/30 bg-[#F5EDF0]/50 p-4 text-[#0D0221] dark:border-white/15 dark:bg-[#160A30]/80 dark:text-white"
+      className="space-y-3 rounded-xl border border-[#335C67]/20 bg-[#F7F5F7] p-3.5 sm:p-4 text-[#0D0221] dark:border-white/15 dark:bg-[#1E103D] dark:text-[#F5EDF0] hc-inner"
     >
-      <div className="space-y-1">
-        <h2 id={`${idArquivo}-titulo`} className="flex items-center gap-2 text-sm font-extrabold">
-          <Mic className="h-4 w-4" aria-hidden="true" /> Observação por voz
-        </h2>
-        <p className="text-xs text-[#0D0221]/80 dark:text-white/80">
-          Conte em até {MAX_SEGUNDOS} segundos a dificuldade que você observa no aluno. A Íris transcreve e sugere as características; você confirma ou
-          desmarca. O áudio não é guardado. Evite citar o nome do aluno.
-        </p>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <h2 id={`${idArquivo}-titulo`} className="flex items-center gap-2 text-sm font-extrabold">
+            <Mic className="h-4 w-4 text-[#335C67] dark:text-[#9FD0DE] shrink-0" aria-hidden="true" />
+            <span>Observação por voz</span>
+          </h2>
+          <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+            Descreva a dificuldade em até {MAX_SEGUNDOS} s para sugerir características. O áudio não é salvo; evite citar nomes.
+          </p>
+        </div>
+
+        {fase === "ocioso" && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {podeGravar ? (
+              <button type="button" onClick={iniciarGravacao} className={BTN_GRAVAR}>
+                <Mic className="h-4 w-4" aria-hidden="true" /> Gravar observação
+              </button>
+            ) : (
+              <p className="text-xs text-[#3C354D] dark:text-[#D5CFE3]">
+                Este navegador não grava áudio. Envie um arquivo de áudio.
+              </p>
+            )}
+            <label htmlFor={idArquivo} className={`${BTN_SECUNDARIO} cursor-pointer`}>
+              <Upload className="h-4 w-4" aria-hidden="true" /> Enviar áudio gravado
+            </label>
+            <input id={idArquivo} type="file" accept="audio/*,.wav,.webm,.ogg,.m4a,.mp4" onChange={aoEscolherArquivo} className="sr-only" />
+          </div>
+        )}
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
         {aviso}
       </p>
 
-      {fase === "ocioso" && (
-        <div className="flex flex-wrap items-center gap-3">
-          {podeGravar ? (
-            <button type="button" onClick={iniciarGravacao} className={BTN_GRAVAR}>
-              <Mic className="h-4 w-4" aria-hidden="true" /> Gravar observação
-            </button>
-          ) : (
-            <p className="text-xs text-[#0D0221]/80 dark:text-white/80">Este navegador não grava áudio. Envie um arquivo de áudio.</p>
-          )}
-          <label htmlFor={idArquivo} className={`${BTN_SECUNDARIO} cursor-pointer`}>
-            <Upload className="h-4 w-4" aria-hidden="true" /> Enviar áudio gravado
-          </label>
-          <input id={idArquivo} type="file" accept="audio/*,.wav,.webm,.ogg,.m4a,.mp4" onChange={aoEscolherArquivo} className="sr-only" />
-        </div>
-      )}
-
       {fase === "gravando" && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <span className="inline-flex items-center gap-2 text-sm font-bold" role="timer" aria-label="Tempo gravado">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#B91C1C]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 animate-pulse motion-reduce:animate-none rounded-full bg-[#B91C1C]" aria-hidden="true" />
             {formatarTempo(segundos)} / {formatarTempo(MAX_SEGUNDOS)}
           </span>
           <button type="button" onClick={pararEEnviar} className={BTN_PRIMARIO}>
@@ -251,31 +255,31 @@ export function VoiceObservation({ jaSelecionadas, onConfirm }: Props) {
 
       {fase === "enviando" && (
         <p role="status" className="flex items-center gap-2 text-sm font-semibold">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Transcrevendo e buscando as características…
+          <Loader2 className="h-4 w-4 animate-spin text-[#C9411F] dark:text-[#FF8A70]" aria-hidden="true" /> Transcrevendo e buscando as características…
         </p>
       )}
 
       {erro && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#FFF1DC] px-3 py-2 text-sm font-semibold text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]">
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#FFF1DC] border border-[#B45309]/30 px-3 py-2 text-sm font-semibold text-[#5C2A00] dark:bg-[#4A2A08] dark:border-[#FFE2B8]/30 dark:text-[#FFE2B8]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {erro}
         </p>
       )}
 
       {fase === "resultado" && resultado && (
-        <div className="space-y-4">
+        <div className="space-y-4 pt-1 border-t border-[#335C67]/15 dark:border-white/10">
           <h3 ref={tituloResultado} tabIndex={-1} className="text-sm font-extrabold focus:outline-none">
             O que a Íris entendeu
           </h3>
 
           {resultado.avisos.map((a) => (
-            <p key={a.code} role="note" className="rounded-xl bg-[#FFF1DC] px-3 py-2 text-xs font-semibold text-[#5C2A00] dark:bg-[#4A2A08] dark:text-[#FFE2B8]">
+            <p key={a.code} role="note" className="rounded-xl bg-[#FFF1DC] border border-[#B45309]/30 px-3 py-2 text-xs font-semibold text-[#5C2A00] dark:bg-[#4A2A08] dark:border-[#FFE2B8]/30 dark:text-[#FFE2B8]">
               {a.detail}
             </p>
           ))}
 
-          <div className="space-y-1">
-            <label htmlFor={idTexto} className="text-xs font-bold uppercase tracking-wide">
+          <div className="space-y-1.5">
+            <label htmlFor={idTexto} className="text-xs font-bold uppercase tracking-wide text-[#335C67] dark:text-[#9FD0DE]">
               Transcrição (corrija se precisar)
             </label>
             <textarea
@@ -283,14 +287,14 @@ export function VoiceObservation({ jaSelecionadas, onConfirm }: Props) {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               rows={4}
-              className="w-full rounded-xl border border-[#335C67]/50 bg-white p-2.5 text-sm text-[#0D0221] dark:border-white/30 dark:bg-[#0D0221] dark:text-white"
+              className="w-full rounded-xl border border-[#335C67]/30 bg-white p-2.5 text-sm text-[#0D0221] placeholder:text-[#575266] dark:border-white/20 dark:bg-[#0D0221] dark:text-[#F5EDF0] dark:placeholder:text-[#A9A1BD] hc-surface"
             />
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" onClick={atualizarSugestoes} disabled={atualizando || !texto.trim()} className={BTN_SECUNDARIO}>
                 {atualizando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Atualizar sugestões
               </button>
               {resultado.pii_substituicoes > 0 && (
-                <span className="text-xs text-[#0D0221]/80 dark:text-white/80">
+                <span className="text-xs text-[#3C354D] dark:text-[#D5CFE3]">
                   {resultado.pii_substituicoes} dado(s) pessoal(is) foram trocados por marcadores.
                 </span>
               )}
@@ -304,28 +308,33 @@ export function VoiceObservation({ jaSelecionadas, onConfirm }: Props) {
             </p>
           ) : (
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold uppercase tracking-wide">Características sugeridas (desmarque o que não se aplica)</legend>
+              <legend className="text-xs font-bold uppercase tracking-wide text-[#335C67] dark:text-[#9FD0DE]">
+                Características sugeridas (desmarque o que não se aplica)
+              </legend>
               <ul className="space-y-2">
                 {resultado.sugestoes.map((s) => {
                   const id = `${idArquivo}-${s.id_caracteristica}`;
                   return (
-                    <li key={s.id_caracteristica} className="rounded-xl border border-[#335C67]/30 bg-white p-3 dark:border-white/20 dark:bg-[#0D0221]/60">
+                    <li
+                      key={s.id_caracteristica}
+                      className="rounded-xl border border-[#335C67]/20 bg-white p-3 dark:border-white/15 dark:bg-[#160A30] hc-surface"
+                    >
                       <div className="flex items-start gap-3">
                         <input
                           id={id}
                           type="checkbox"
                           checked={marcadas.includes(s.id_caracteristica)}
                           onChange={() => alternar(s.id_caracteristica)}
-                          className="mt-1 h-5 w-5 shrink-0 accent-[#B3401E]"
+                          className="mt-1 h-5 w-5 shrink-0 accent-[#C9411F]"
                         />
                         <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
                           <span className="block text-sm font-bold">{s.nome}</span>
-                          <span className="block text-xs text-[#0D0221]/80 dark:text-white/80">
+                          <span className="block text-xs text-[#3C354D] dark:text-[#D5CFE3]">
                             Confiança {s.confianca === "alta" ? "alta" : "média"}
                             {jaSelecionadas.includes(s.id_caracteristica) ? " · já está selecionada" : ""}
                           </span>
                           {s.evidencias.length > 0 && (
-                            <span className="mt-1 block break-words text-xs italic">
+                            <span className="mt-1 block break-words text-xs italic text-[#3C354D] dark:text-[#D5CFE3]">
                               Você disse: {s.evidencias.map((e) => `“${e}”`).join(", ")}
                             </span>
                           )}

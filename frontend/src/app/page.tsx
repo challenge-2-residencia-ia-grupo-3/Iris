@@ -696,7 +696,12 @@ export default function HomePage() {
 
                   <button
                     type="button"
-                    onClick={() => router.push("/etapa-1")}
+                    onClick={async () => {
+                      if (isAuthenticated) {
+                        await logout();
+                      }
+                      router.push("/etapa-1");
+                    }}
                     className="w-full min-h-[44px] py-2 px-4 rounded-lg border border-transparent hover:border-[#4E2BC8]/20 hover:bg-[#4E2BC8]/[0.06] dark:hover:border-white/15 dark:hover:bg-white/[0.06] text-xs sm:text-[13px] font-semibold text-[#4E2BC8] dark:text-[#A894FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] transition-colors cursor-pointer"
                   >
                     Continuar sem conta (Modo Convidado — 100% em memória)
