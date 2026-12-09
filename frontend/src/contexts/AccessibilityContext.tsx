@@ -150,6 +150,7 @@ function readMediaMatch(query: string): boolean {
 
 export interface AccessibilityContextValue {
   preferences: AccessibilityPreferences;
+  hydrated: boolean;
   effectiveDarkMode: boolean;
   effectiveReducedMotion: boolean;
   osDarkMode: boolean;
@@ -171,6 +172,7 @@ export interface AccessibilityContextValue {
 
 const FALLBACK_CONTEXT: AccessibilityContextValue = {
   preferences: { ...DEFAULT_ACCESSIBILITY_PREFS },
+  hydrated: true,
   effectiveDarkMode: false,
   effectiveReducedMotion: false,
   osDarkMode: false,
@@ -403,6 +405,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const value = useMemo<AccessibilityContextValue>(
     () => ({
       preferences,
+      hydrated,
       effectiveDarkMode,
       effectiveReducedMotion,
       osDarkMode,
@@ -419,6 +422,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     }),
     [
       preferences,
+      hydrated,
       effectiveDarkMode,
       effectiveReducedMotion,
       osDarkMode,

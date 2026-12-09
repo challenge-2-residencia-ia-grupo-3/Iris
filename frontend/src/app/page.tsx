@@ -322,12 +322,12 @@ export default function HomePage() {
               title="Alternar modo de alto contraste (WCAG 2.1 AA)"
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] cursor-pointer ${
                 highContrast
-                  ? "bg-white text-[#0D0221] border-white"
+                  ? "bg-[#0D0221] text-white border-[#0D0221] dark:bg-white dark:text-[#0D0221] dark:border-white"
                   : "bg-white/90 dark:bg-[#0D0221]/90 text-[#0D0221] dark:text-white border-black/15 dark:border-white/20 hover:border-[#D13B1E]"
               }`}
             >
               <Contrast
-                className={`w-4 h-4 ${highContrast ? "text-[#0D0221]" : "text-[#B53319] dark:text-[#FF8A70]"}`}
+                className={`w-4 h-4 ${highContrast ? "text-white dark:text-[#0D0221]" : "text-[#B53319] dark:text-[#FF8A70]"}`}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline leading-none">Alto Contraste</span>

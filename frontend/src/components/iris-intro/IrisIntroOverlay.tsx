@@ -17,7 +17,7 @@ export interface IrisIntroOverlayProps {
  * assim que a timeline GSAP é concluída.
  */
 export function IrisIntroOverlay({ onExitStart, onFinished }: IrisIntroOverlayProps) {
-  const { preferences, effectiveReducedMotion } = useAccessibility();
+  const { preferences, hydrated, effectiveReducedMotion } = useAccessibility();
   const [isExiting, setIsExiting] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const exitStartedRef = useRef(false);
@@ -53,8 +53,9 @@ export function IrisIntroOverlay({ onExitStart, onFinished }: IrisIntroOverlayPr
     timersRef.current.push(tHold);
   }, []);
 
-  // Detecta prefers-reduced-motion e preferência manual de movimento reduzido
+  // Detecta prefers-reduced-motion e preferência manual de movimento reduzido após hidratação
   useEffect(() => {
+    if (!hydrated) return;
     const systemReduced =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -66,7 +67,7 @@ export function IrisIntroOverlay({ onExitStart, onFinished }: IrisIntroOverlayPr
       setPrefersReduced(true);
       triggerSmoothExit(650, 350);
     }
-  }, [effectiveReducedMotion, preferences.reducedMotion, triggerSmoothExit]);
+  }, [hydrated, effectiveReducedMotion, preferences.reducedMotion, triggerSmoothExit]);
 
   // Disparado exatamente pelo onComplete real da timeline GSAP (t = 5.2s)
   const handleIntroComplete = useCallback(() => {

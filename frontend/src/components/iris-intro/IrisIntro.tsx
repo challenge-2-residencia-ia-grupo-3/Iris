@@ -72,7 +72,7 @@ export function IrisIntro({
       onTimelineReady?.(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isReduced]);
+  }, [isReduced, reducedMotion]);
 
   return (
     <section

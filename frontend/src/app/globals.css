@@ -67,22 +67,16 @@ body {
   border-color: var(--iris-status-danger-border);
 }
 
-html.dark .iris-badge-success {
-  color: #a7f3d0;
-  background-color: #064e3b;
-  border-color: #34d399;
-}
-
-html.dark .iris-badge-warning {
-  color: #fde68a;
-  background-color: #451a03;
-  border-color: #f59e0b;
-}
-
-html.dark .iris-badge-danger {
-  color: #fecaca;
-  background-color: #450a0a;
-  border-color: #f87171;
+html.dark {
+  --iris-status-success: #a7f3d0;
+  --iris-status-success-bg: #064e3b;
+  --iris-status-success-border: #34d399;
+  --iris-status-warning: #fde68a;
+  --iris-status-warning-bg: #451a03;
+  --iris-status-warning-border: #f59e0b;
+  --iris-status-danger: #fecaca;
+  --iris-status-danger-bg: #450a0a;
+  --iris-status-danger-border: #f87171;
 }
 
 /* Foco visível com duplo contraste e margem de rolagem (WCAG 2.1/2.2 AA — Focus Not Obscured) */
@@ -143,8 +137,6 @@ html.a11y-enhanced-cues textarea {
 html.high-contrast:not(.dark) {
   --iris-focus-ring: #000000;
   --iris-focus-halo: #ffdd00;
-  --iris-accent: #9e1f08;
-  --iris-accent-hover: #7a1605;
 }
 
 html.high-contrast:not(.dark) body,
@@ -243,6 +235,42 @@ html[data-color-vision="tritanopia"] {
   --iris-status-danger: #701a75;
   --iris-status-danger-bg: #fae8ff;
   --iris-status-danger-border: #a21caf;
+}
+
+html.dark[data-color-vision="protanopia"] {
+  --iris-status-success: #bae6fd;
+  --iris-status-success-bg: #082f49;
+  --iris-status-success-border: #38bdf8;
+  --iris-status-warning: #fef08a;
+  --iris-status-warning-bg: #422006;
+  --iris-status-warning-border: #eab308;
+  --iris-status-danger: #fed7aa;
+  --iris-status-danger-bg: #431407;
+  --iris-status-danger-border: #fb923c;
+}
+
+html.dark[data-color-vision="deuteranopia"] {
+  --iris-status-success: #bae6fd;
+  --iris-status-success-bg: #0c4a6e;
+  --iris-status-success-border: #38bdf8;
+  --iris-status-warning: #fef08a;
+  --iris-status-warning-bg: #422006;
+  --iris-status-warning-border: #facc15;
+  --iris-status-danger: #fed7aa;
+  --iris-status-danger-bg: #431407;
+  --iris-status-danger-border: #fb923c;
+}
+
+html.dark[data-color-vision="tritanopia"] {
+  --iris-status-success: #99f6e4;
+  --iris-status-success-bg: #042f2e;
+  --iris-status-success-border: #2dd4bf;
+  --iris-status-warning: #fecdd3;
+  --iris-status-warning-bg: #4c0519;
+  --iris-status-warning-border: #fb7185;
+  --iris-status-danger: #f5d0fe;
+  --iris-status-danger-bg: #4a044e;
+  --iris-status-danger-border: #e879f9;
 }
 
 html[data-color-vision] .bg-\[\#C9411F\],

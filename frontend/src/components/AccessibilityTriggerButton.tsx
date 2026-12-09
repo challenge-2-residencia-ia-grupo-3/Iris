@@ -19,7 +19,9 @@ export function AccessibilityTriggerButton({
   variant = "header",
   className = "",
 }: AccessibilityTriggerButtonProps) {
-  const { isOpen, openCenter, activeCustomizationsCount } = useAccessibility();
+  const { preferences, isOpen, openCenter, activeCustomizationsCount } = useAccessibility();
+
+  const ariaControls = isOpen ? "iris-accessibility-center" : undefined;
 
   const ariaLabel =
     activeCustomizationsCount > 0
@@ -33,7 +35,7 @@ export function AccessibilityTriggerButton({
         onClick={(e) => openCenter(e.currentTarget)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-controls="iris-accessibility-center"
+        aria-controls={ariaControls}
         aria-label={ariaLabel}
         className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#0D0221] dark:text-white bg-[#335C67]/10 dark:bg-white/10 hover:bg-[#335C67]/20 dark:hover:bg-white/20 border border-[#335C67]/25 dark:border-white/20 transition-colors text-left ${className}`}
       >
@@ -60,10 +62,14 @@ export function AccessibilityTriggerButton({
         onClick={(e) => openCenter(e.currentTarget)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-controls="iris-accessibility-center"
+        aria-controls={ariaControls}
         aria-label={ariaLabel}
         title="Abrir Central de Acessibilidade (temas, daltonismo, dislexia, baixa visão e movimento)"
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-full text-xs font-semibold border transition-colors bg-white/95 dark:bg-[#0D0221]/95 text-[#0D0221] dark:text-white border-black/15 dark:border-white/20 hover:border-[#C9411F] cursor-pointer ${className}`}
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-full text-xs font-semibold border transition-colors bg-white/95 dark:bg-[#0D0221]/95 text-[#0D0221] dark:text-white cursor-pointer ${
+          preferences.highContrast
+            ? "border-2 border-[#0D0221] dark:border-white"
+            : "border-black/15 dark:border-white/20 hover:border-[#C9411F]"
+        } ${className}`}
       >
         <Accessibility className="w-4 h-4 text-[#B53319] dark:text-[#FF8A70]" aria-hidden="true" />
         <span className="hidden sm:inline leading-none">Acessibilidade</span>

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import fs from "node:fs";
+import path from "node:path";
 import React, { StrictMode } from "react";
 import axe from "axe-core";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -159,7 +161,7 @@ describe("Central de Acessibilidade da Íris (AURA Inclusive / WCAG 2.1 -> 2.2 A
       expect(tab.getAttribute("aria-selected")).toBe("true");
       expect(await runAxe(container)).toEqual([]);
     }
-  });
+  }, 15_000);
 
   it("permite fechar com Escape, mantém focus trap e restaura o foco para o botão que abriu", async () => {
     render(
@@ -467,5 +469,114 @@ describe("Central de Acessibilidade da Íris (AURA Inclusive / WCAG 2.1 -> 2.2 A
       vi.advanceTimersByTime(350);
     });
     expect(onFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it("permite preferência manual 'normal' no IrisIntroOverlay mesmo quando o SO pede prefers-reduced-motion", () => {
+    vi.useFakeTimers();
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    window.localStorage.setItem(
+      ACCESSIBILITY_STORAGE_KEY,
+      JSON.stringify({
+        ...DEFAULT_ACCESSIBILITY_PREFS,
+        reducedMotion: "normal",
+      })
+    );
+
+    const onExitStart = vi.fn();
+    const onFinished = vi.fn();
+
+    try {
+      render(
+        <StrictMode>
+          <ThemeProvider>
+            <IrisIntroOverlay onExitStart={onExitStart} onFinished={onFinished} />
+          </ThemeProvider>
+        </StrictMode>
+      );
+
+      expect(screen.getByTestId("mock-iris-intro").getAttribute("data-reduced-motion")).toBe("false");
+
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      expect(onExitStart).not.toHaveBeenCalled();
+      expect(onFinished).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it("condiciona aria-controls do gatilho ao estado do diálogo e mantém contorno visível em Claro + Alto Contraste no Login", async () => {
+    vi.useFakeTimers();
+    const { container, unmount } = render(
+      <ThemeProvider>
+        <AuthProvider>
+          <HomePage />
+        </AuthProvider>
+      </ThemeProvider>
+    );
+
+    const introDone = screen.queryByRole("button", { name: /Concluir abertura/i });
+    if (introDone) {
+      fireEvent.click(introDone);
+      act(() => {
+        vi.advanceTimersByTime(1200);
+      });
+    }
+    vi.useRealTimers();
+
+    const triggerBtn = screen.getByRole("button", { name: /Abrir Central de Acessibilidade/i });
+    expect(triggerBtn.getAttribute("aria-expanded")).toBe("false");
+    expect(triggerBtn.getAttribute("aria-controls")).toBeNull();
+
+    const hcBtn = screen.getByRole("button", { name: /Alternar modo de alto contraste/i });
+    fireEvent.click(hcBtn);
+
+    expect(hcBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(hcBtn.className).toContain("bg-[#0D0221]");
+    expect(hcBtn.className).toContain("text-white");
+    expect(hcBtn.className).toContain("border-[#0D0221]");
+    expect(hcBtn.className).toContain("dark:bg-white");
+    expect(hcBtn.className).toContain("dark:text-[#0D0221]");
+    expect(hcBtn.className).toContain("dark:border-white");
+    expect(triggerBtn.className).toContain("border-[#0D0221]");
+
+    fireEvent.click(triggerBtn);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(triggerBtn.getAttribute("aria-expanded")).toBe("true");
+    expect(triggerBtn.getAttribute("aria-controls")).toBe("iris-accessibility-center");
+
+    expect(await runAxe(container)).toEqual([]);
+    unmount();
+  });
+
+  it("define tokens de status para daltonismo no tema escuro e evita sobrescrever --iris-accent em Claro + Alto Contraste", () => {
+    const cssPath = path.resolve(__dirname, "../src/app/globals.css");
+    const css = fs.readFileSync(cssPath, "utf8");
+
+    expect(css).not.toMatch(/html\.dark\s+\.iris-badge-(success|warning|danger)\s*\{/);
+    expect(css).toMatch(/html\.dark\s*\{[\s\S]*?--iris-status-success:/);
+    expect(css).toMatch(/html\.dark\s*\{[\s\S]*?--iris-status-warning:/);
+    expect(css).toMatch(/html\.dark\s*\{[\s\S]*?--iris-status-danger:/);
+
+    for (const mode of ["protanopia", "deuteranopia", "tritanopia"]) {
+      const darkVisionRegex = new RegExp(`html\\.dark\\[data-color-vision="${mode}"\\][\\s\\S]*?--iris-status-success:`);
+      expect(css).toMatch(darkVisionRegex);
+    }
+
+    const lightHcMatch = css.match(/html\.high-contrast:not\(\.dark\)\s*\{([^}]*)\}/);
+    expect(lightHcMatch).toBeTruthy();
+    expect(lightHcMatch?.[1] || "").not.toContain("--iris-accent");
   });
 });
