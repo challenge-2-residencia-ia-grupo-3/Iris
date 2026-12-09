@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -9,6 +9,31 @@
   --iris-terracotta: #e35336;
   --iris-midnight: #0d0221;
   --iris-blush: #f5edf0;
+
+  --iris-accent: #c9411f;
+  --iris-accent-hover: #a93118;
+  --iris-focus-ring: #e35336;
+  --iris-focus-halo: #ffffff;
+
+  --iris-status-success: #047857;
+  --iris-status-success-bg: #ecfdf5;
+  --iris-status-success-border: #047857;
+  --iris-status-warning: #92400e;
+  --iris-status-warning-bg: #fffbeb;
+  --iris-status-warning-border: #b45309;
+  --iris-status-danger: #991b1b;
+  --iris-status-danger-bg: #fef2f2;
+  --iris-status-danger-border: #b91c1c;
+
+  --a11y-root-font-size: 100%;
+  --a11y-letter-spacing: 0em;
+  --a11y-word-spacing: 0em;
+  --a11y-line-height: 1.5;
+  --a11y-reading-max-width: none;
+}
+
+html {
+  font-size: var(--a11y-root-font-size, 100%);
 }
 
 html,
@@ -17,31 +42,265 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Foco visível de alto contraste para navegação por teclado (WCAG 2.1 AA) */
-*:focus-visible {
-  outline: 3px solid #e35336;
-  outline-offset: 2px;
+body {
+  letter-spacing: var(--a11y-letter-spacing, 0em);
+  word-spacing: var(--a11y-word-spacing, 0em);
+  line-height: var(--a11y-line-height, 1.5);
 }
 
-/* Modo de Alto Contraste para docentes com fotossensibilidade e baixa visão (RNF-09):
-   Opera sobre a base escura (.dark) com fundo preto puro (#000000), cards #0a0a0a
-   e bordas finas de 1px, mantendo todos os títulos brancos visíveis. */
-html.high-contrast body,
-html.high-contrast .dark\:bg-\[\#0D0221\],
-html.high-contrast .dark\:bg-\[\#14072E\],
-html.high-contrast .dark\:bg-\[\#150429\],
-html.high-contrast .bg-\[\#150429\] {
+/* Badges semânticas da pré-visualização e componentes acessíveis */
+.iris-badge-success {
+  color: var(--iris-status-success);
+  background-color: var(--iris-status-success-bg);
+  border-color: var(--iris-status-success-border);
+}
+
+.iris-badge-warning {
+  color: var(--iris-status-warning);
+  background-color: var(--iris-status-warning-bg);
+  border-color: var(--iris-status-warning-border);
+}
+
+.iris-badge-danger {
+  color: var(--iris-status-danger);
+  background-color: var(--iris-status-danger-bg);
+  border-color: var(--iris-status-danger-border);
+}
+
+html.dark {
+  --iris-status-success: #a7f3d0;
+  --iris-status-success-bg: #064e3b;
+  --iris-status-success-border: #34d399;
+  --iris-status-warning: #fde68a;
+  --iris-status-warning-bg: #451a03;
+  --iris-status-warning-border: #f59e0b;
+  --iris-status-danger: #fecaca;
+  --iris-status-danger-bg: #450a0a;
+  --iris-status-danger-border: #f87171;
+}
+
+/* Foco visível com duplo contraste e margem de rolagem (WCAG 2.1/2.2 AA — Focus Not Obscured) */
+*:focus-visible {
+  outline: 3px solid var(--iris-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--iris-focus-halo);
+}
+
+a,
+button,
+input,
+select,
+textarea,
+[tabindex],
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Camada de leitura acessível aplicada a materiais originais, adaptados e justificativas */
+.iris-reading-surface {
+  letter-spacing: var(--a11y-letter-spacing, 0em);
+  word-spacing: var(--a11y-word-spacing, 0em);
+  line-height: var(--a11y-line-height, 1.5);
+  max-width: var(--a11y-reading-max-width, none);
+}
+
+html[data-reading-width="comfortable"] .iris-reading-surface p + p,
+html[data-reading-width="comfortable"] .iris-reading-surface li + li {
+  margin-top: 0.65em;
+}
+
+/* Fonte opcional amigável à dislexia (Atkinson Hyperlegible / Lexend) */
+html.a11y-dyslexia,
+html.a11y-dyslexia body,
+html.a11y-dyslexia .iris-reading-surface {
+  font-family: "Atkinson Hyperlegible", "Lexend", Verdana, Tahoma, sans-serif !important;
+}
+
+/* Reforço visual de baixa visão: sublinhado de links e bordas mais nítidas */
+html.a11y-enhanced-cues a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+html.a11y-enhanced-cues button,
+html.a11y-enhanced-cues input,
+html.a11y-enhanced-cues select,
+html.a11y-enhanced-cues textarea {
+  border-width: 2px !important;
+}
+
+/* ==========================================================================
+   Modo de Alto Contraste INDEPENDENTE dos temas claro e escuro (WCAG 2.1/2.2 AA)
+   ========================================================================== */
+
+/* Claro + Alto Contraste */
+html.high-contrast:not(.dark) {
+  --iris-focus-ring: #000000;
+  --iris-focus-halo: #ffdd00;
+}
+
+html.high-contrast:not(.dark) body,
+html.high-contrast:not(.dark) main,
+html.high-contrast:not(.dark) .bg-\[\#F5EDF0\],
+html.high-contrast:not(.dark) .bg-\[\#FDF6F6\] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.high-contrast:not(.dark) .hc-surface,
+html.high-contrast:not(.dark) aside {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+  border-width: 2px !important;
+}
+
+html.high-contrast:not(.dark) header,
+html.high-contrast:not(.dark) aside[aria-label="Apresentação da plataforma Íris"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html.high-contrast:not(.dark) a {
+  text-decoration: underline;
+}
+
+/* Escuro + Alto Contraste */
+html.dark.high-contrast {
+  --iris-focus-ring: #ffdd00;
+  --iris-focus-halo: #000000;
+}
+
+html.dark.high-contrast body,
+html.dark.high-contrast .dark\:bg-\[\#0D0221\],
+html.dark.high-contrast .dark\:bg-\[\#14072E\],
+html.dark.high-contrast .dark\:bg-\[\#150429\],
+html.dark.high-contrast .bg-\[\#150429\] {
   background-color: #000000 !important;
   color: #ffffff !important;
 }
 
-html.high-contrast .hc-surface,
-html.high-contrast .dark\:bg-\[\#160A30\] {
+html.dark.high-contrast .hc-surface,
+html.dark.high-contrast .dark\:bg-\[\#160A30\],
+html.dark.high-contrast aside {
   background-color: #0a0a0a !important;
-  border-color: rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
   color: #ffffff !important;
 }
 
+/* ==========================================================================
+   Paletas Acessíveis para Daltonismo (sem filtros globais sobre imagens/mídias)
+   ========================================================================== */
+html[data-color-vision="protanopia"] {
+  --iris-accent: #005a9c;
+  --iris-accent-hover: #004375;
+  --iris-focus-ring: #d97706;
+  --iris-status-success: #005a9c;
+  --iris-status-success-bg: #e0f2fe;
+  --iris-status-success-border: #0369a1;
+  --iris-status-warning: #78350f;
+  --iris-status-warning-bg: #fef3c7;
+  --iris-status-warning-border: #b45309;
+  --iris-status-danger: #7c2d12;
+  --iris-status-danger-bg: #ffedd5;
+  --iris-status-danger-border: #9a3412;
+}
+
+html[data-color-vision="deuteranopia"] {
+  --iris-accent: #1d4ed8;
+  --iris-accent-hover: #1e40af;
+  --iris-focus-ring: #b45309;
+  --iris-status-success: #0369a1;
+  --iris-status-success-bg: #e0f2fe;
+  --iris-status-success-border: #0284c7;
+  --iris-status-warning: #713f12;
+  --iris-status-warning-bg: #fef9c3;
+  --iris-status-warning-border: #a16207;
+  --iris-status-danger: #7c2d12;
+  --iris-status-danger-bg: #ffedd5;
+  --iris-status-danger-border: #9a3412;
+}
+
+html[data-color-vision="tritanopia"] {
+  --iris-accent: #be123c;
+  --iris-accent-hover: #9f1239;
+  --iris-focus-ring: #0f766e;
+  --iris-status-success: #0f766e;
+  --iris-status-success-bg: #ccfbf1;
+  --iris-status-success-border: #0d9488;
+  --iris-status-warning: #881337;
+  --iris-status-warning-bg: #ffe4e6;
+  --iris-status-warning-border: #be123c;
+  --iris-status-danger: #701a75;
+  --iris-status-danger-bg: #fae8ff;
+  --iris-status-danger-border: #a21caf;
+}
+
+html.dark[data-color-vision="protanopia"] {
+  --iris-status-success: #bae6fd;
+  --iris-status-success-bg: #082f49;
+  --iris-status-success-border: #38bdf8;
+  --iris-status-warning: #fef08a;
+  --iris-status-warning-bg: #422006;
+  --iris-status-warning-border: #eab308;
+  --iris-status-danger: #fed7aa;
+  --iris-status-danger-bg: #431407;
+  --iris-status-danger-border: #fb923c;
+}
+
+html.dark[data-color-vision="deuteranopia"] {
+  --iris-status-success: #bae6fd;
+  --iris-status-success-bg: #0c4a6e;
+  --iris-status-success-border: #38bdf8;
+  --iris-status-warning: #fef08a;
+  --iris-status-warning-bg: #422006;
+  --iris-status-warning-border: #facc15;
+  --iris-status-danger: #fed7aa;
+  --iris-status-danger-bg: #431407;
+  --iris-status-danger-border: #fb923c;
+}
+
+html.dark[data-color-vision="tritanopia"] {
+  --iris-status-success: #99f6e4;
+  --iris-status-success-bg: #042f2e;
+  --iris-status-success-border: #2dd4bf;
+  --iris-status-warning: #fecdd3;
+  --iris-status-warning-bg: #4c0519;
+  --iris-status-warning-border: #fb7185;
+  --iris-status-danger: #f5d0fe;
+  --iris-status-danger-bg: #4a044e;
+  --iris-status-danger-border: #e879f9;
+}
+
+html[data-color-vision] .bg-\[\#C9411F\],
+html[data-color-vision] .bg-\[\#D13B1E\],
+html[data-color-vision] .bg-\[\#E35336\] {
+  background-color: var(--iris-accent) !important;
+}
+
+html[data-color-vision] .hover\:bg-\[\#A93118\]:hover,
+html[data-color-vision] .hover\:bg-\[\#B73318\]:hover,
+html[data-color-vision] .hover\:bg-\[\#b23618\]:hover {
+  background-color: var(--iris-accent-hover) !important;
+}
+
+html[data-color-vision] .border-\[\#C9411F\],
+html[data-color-vision] .border-\[\#E35336\] {
+  border-color: var(--iris-accent) !important;
+}
+
+html[data-color-vision] img,
+html[data-color-vision] picture,
+html[data-color-vision] video,
+html[data-color-vision] canvas,
+html[data-color-vision] [data-preserve-media] {
+  filter: none !important;
+}
+
+/* ==========================================================================
+   Animações e Redução de Movimento (OS + configuração manual)
+   ========================================================================== */
 @keyframes iris-halo-spin {
   from {
     transform: rotate(0deg);
@@ -73,6 +332,21 @@ html.high-contrast .dark\:bg-\[\#160A30\] {
 
 .iris-orb-core-pulse {
   animation: iris-orb-pulse 2.6s ease-in-out infinite;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.a11y-reduce-motion .iris-halo-spin,
+html.a11y-reduce-motion .iris-orb-pulse,
+html.a11y-reduce-motion .iris-orb-core-pulse {
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

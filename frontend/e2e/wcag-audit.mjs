@@ -3,8 +3,8 @@
  * para todas as 7 rotas da Plataforma Íris (Issue #149 — RNF-09):
  *   /, /etapa-1, /etapa-2, /etapa-3, /etapa-4, /etapa-5?demo=1, /historico
  *
- * Valida nos 3 temas (claro, escuro, alto-contraste) e viewports mobile/desktop (320, 375, 1280px,
- * além de 768px na Etapa 5 para validar transição empilhado <-> lado a lado):
+ * Valida nos 4 cenários de tema (claro, escuro, alto-contraste claro e escuro-alto-contraste) e viewports mobile/desktop (320, 375, 1280px,
+ * além de 768px na Etapa 5 para validar transição empilhado <-> lado a lado), incluindo a Central de Acessibilidade aberta:
  *   1. Zero violações bloqueantes WCAG 2.1 AA (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, incluindo `color-contrast`)
  *   2. Zero rolagem horizontal (`scrollWidth <= innerWidth + 1`)
  *   3. Navegação integral por teclado (sem armadilhas de foco e indicador de foco visível)
@@ -43,7 +43,7 @@ const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || path.resolve(SCRIPT_DIR, "art
 const REPORT_PATH = process.env.REPORT_PATH || "";
 const DIAGNOSTIC_MODE = process.env.WCAG_DIAGNOSTIC === "1";
 
-const DEFAULT_THEMES = ["claro", "escuro", "alto-contraste"];
+const DEFAULT_THEMES = ["claro", "escuro", "alto-contraste", "escuro-alto-contraste"];
 const DEFAULT_VIEWPORTS = [320, 375, 1280];
 
 const THEMES = process.env.WCAG_THEMES
@@ -384,8 +384,11 @@ async function applyThemeAndSeed(context, theme, seedSession) {
   await context.addInitScript(
     ({ themeName, shouldSeed, material, step1, surgical, scaffolding }) => {
       try {
-        window.sessionStorage.setItem("iris.theme.dark_mode", themeName === "escuro" ? "true" : "false");
-        window.sessionStorage.setItem("iris.theme.high_contrast", themeName === "alto-contraste" ? "true" : "false");
+        window.localStorage.removeItem("iris.a11y.preferences.v1");
+        const isDark = themeName === "escuro" || themeName === "escuro-alto-contraste";
+        const isHighContrast = themeName === "alto-contraste" || themeName === "escuro-alto-contraste";
+        window.sessionStorage.setItem("iris.theme.dark_mode", isDark ? "true" : "false");
+        window.sessionStorage.setItem("iris.theme.high_contrast", isHighContrast ? "true" : "false");
         if (shouldSeed) {
           window.sessionStorage.setItem("iris_session_step1_material_v1", material);
           window.sessionStorage.setItem("iris_session_step1_state_v1", JSON.stringify(step1));
@@ -413,6 +416,7 @@ async function verifyThemeClasses(page, theme) {
       const cls = document.documentElement.classList;
       if (expectedTheme === "claro") return !cls.contains("dark") && !cls.contains("high-contrast");
       if (expectedTheme === "escuro") return cls.contains("dark") && !cls.contains("high-contrast");
+      if (expectedTheme === "alto-contraste") return !cls.contains("dark") && cls.contains("high-contrast");
       return cls.contains("dark") && cls.contains("high-contrast");
     },
     theme,
@@ -651,7 +655,7 @@ function buildMarkdownReport(summary) {
   lines.push("");
   lines.push(`- **Executado em:** ${summary.generatedAt}`);
   lines.push(`- **Frontend:** \`${summary.frontendUrl}\``);
-  lines.push(`- **Combinações auditadas:** ${summary.totals.combinations} (7 rotas + subetapas B/C da Etapa 2 × 3 temas × viewports mobile/desktop)`);
+  lines.push(`- **Combinações auditadas:** ${summary.totals.combinations} (rotas + subetapas + Central de Acessibilidade × ${THEMES.length} tema(s) × viewports)`);
   lines.push(`- **Score médio axe-core (WCAG 2.1 AA):** **${summary.totals.averageAxeScore}/100** (mínimo observado: **${summary.totals.minAxeScore}/100**)`);
   lines.push(`- **Violações WCAG 2.1 AA (incluindo \`color-contrast\`):** **${summary.totals.totalViolations}**`);
   lines.push(
@@ -849,6 +853,85 @@ async function main() {
             pageErrors: [...pageErrors],
             passed: comboFailures.length === 0,
           });
+
+          // Audita também a Central de Acessibilidade aberta no desktop da Etapa 1
+          if (route.id === "etapa-1" && width === 1280) {
+            const trigger = page.locator('button[aria-label*="Abrir Central de Acessibilidade"]').first();
+            await trigger.click();
+            await page.waitForSelector('[role="dialog"]#iris-accessibility-center', { state: "visible", timeout: 10_000 });
+            await page.waitForTimeout(120);
+
+            const dialogAxe = await page.evaluate(async () => {
+              // @ts-ignore - injetado dinamicamente
+              return await window.axe.run(document, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              });
+            });
+            const dialogViolations = (dialogAxe.violations || []).map((v) => ({
+              id: v.id,
+              impact: v.impact,
+              help: v.help,
+              nodes: (v.nodes || []).map((n) => ({
+                target: n.target.join(" "),
+                failureSummary: n.failureSummary,
+                html: (n.html || "").slice(0, 140),
+              })),
+            }));
+            const dialogPasses = (dialogAxe.passes || []).length;
+            const dialogTotalRules = dialogPasses + dialogViolations.length;
+            const dialogAxeScore = dialogTotalRules > 0 ? Math.round((dialogPasses / dialogTotalRules) * 100) : 100;
+            const dialogLayout = await checkLayoutAndTargets(page, { width, checkEtapa5Layout: false });
+
+            const dialogTag = `${route.label} (Central de Acessibilidade aberta) [${theme} @ ${width}px]`;
+            const dialogFailures = [];
+            for (const v of dialogViolations) {
+              const sample = v.nodes[0]?.target || "";
+              const summary = (v.nodes[0]?.failureSummary || v.help || "").replace(/\s+/g, " ").slice(0, 160);
+              dialogFailures.push(`WCAG ${v.id} (${v.impact}, ${v.nodes.length} nó(s)): ${sample} — ${summary}`);
+            }
+            if (dialogAxeScore < 95) {
+              dialogFailures.push(`Score axe-core ${dialogAxeScore}/100 abaixo do mínimo 95/100`);
+            }
+            if (dialogLayout.hasHorizontalOverflow) {
+              dialogFailures.push(`Rolagem horizontal detectada (+${dialogLayout.overflowPx}px)`);
+            }
+
+            console.log(
+              `[${dialogFailures.length === 0 ? "OK" : "FALHA"}] ${dialogTag} — axe: ${dialogAxeScore}/100 (${dialogViolations.length} viol.) | overflow: ${dialogLayout.overflowPx}px`
+            );
+            for (const f of dialogFailures) {
+              console.log(`       -> ${f}`);
+              failures.push({ combo: dialogTag, detail: f });
+            }
+
+            results.push({
+              routeId: "etapa-1-a11y-dialog",
+              path: route.path,
+              theme,
+              width,
+              axeScore: dialogAxeScore,
+              passesCount: dialogPasses,
+              violationsCount: dialogViolations.length,
+              violations: dialogViolations,
+              incompleteCount: (dialogAxe.incomplete || []).length,
+              incompleteNodesCount: 0,
+              incomplete: [],
+              overflowPx: dialogLayout.overflowPx,
+              hasHorizontalOverflow: dialogLayout.hasHorizontalOverflow,
+              etapa5Layout: null,
+              smallTargetsCount: dialogLayout.smallTargets.length,
+              smallTargets: dialogLayout.smallTargets,
+              keyboard: null,
+              pageErrors: [...pageErrors],
+              passed: dialogFailures.length === 0,
+            });
+
+            await page.keyboard.press("Escape");
+            await page.waitForSelector('[role="dialog"]#iris-accessibility-center', { state: "detached", timeout: 10_000 });
+          }
         }
 
         await context.close();
