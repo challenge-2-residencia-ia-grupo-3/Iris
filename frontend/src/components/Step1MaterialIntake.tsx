@@ -753,6 +753,7 @@ export function Step1MaterialIntake({
                 <div
                   role="button"
                   tabIndex={0}
+                  aria-describedby="formatos-suportados-hint"
                   onClick={() => fileInputRef.current?.click()}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -781,6 +782,12 @@ export function Step1MaterialIntake({
                       {isDragging
                         ? "Solte o arquivo aqui para extrair o texto"
                         : "Arraste o arquivo aqui ou clique para selecionar"}
+                    </p>
+                    <p
+                      id="formatos-suportados-hint"
+                      className="text-xs text-[#3C354D] dark:text-[#D5CFE3] mt-0.5"
+                    >
+                      Formatos aceitos: .pdf, .docx, .txt, .png e .jpg (até 15 MB)
                     </p>
                   </div>
                 </div>

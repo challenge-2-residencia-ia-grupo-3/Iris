@@ -145,12 +145,13 @@ export function IrisSidebar({
         </div>
 
         {/* Stepper vertical de 5 etapas */}
-        <ol className="relative space-y-1">
+        <div className="relative">
           {/* Trilha vertical contínua conectando o centro dos marcadores (12px padding + 12px raio = 24px) */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute left-6 top-6 bottom-6 w-px -translate-x-1/2 bg-[#335C67]/20 dark:bg-white/15"
           />
+          <ol className="space-y-1">
 
           {MACRO_STEPS.map((step) => {
             const isCurrent = step.id === currentStep;
@@ -335,7 +336,8 @@ export function IrisSidebar({
               </li>
             );
           })}
-        </ol>
+          </ol>
+        </div>
       </nav>
 
       {/* Seção Conta & Histórico */}

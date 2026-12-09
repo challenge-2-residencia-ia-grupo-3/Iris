@@ -42,6 +42,7 @@ interface Props {
 }
 
 export function formatarResumoRevisao(numeros: number[], total: number, isProse: boolean): string {
+  if (numeros.length === 0) return "";
   const plural = isProse ? "blocos" : "questões";
   const singular = isProse ? "Bloco" : "Questão";
   if (numeros.length === total && total > 1) {

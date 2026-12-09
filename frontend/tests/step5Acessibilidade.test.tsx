@@ -337,6 +337,8 @@ describe("Etapa 5: navegação", () => {
   });
 
   it("formatarResumoRevisao resume de forma compacta todos os ramos de contagem para blocos e questões", () => {
+    expect(formatarResumoRevisao([], 5, true)).toBe("");
+    expect(formatarResumoRevisao([], 5, false)).toBe("");
     expect(formatarResumoRevisao([3], 5, true)).toBe("Bloco 3 precisa de revisão.");
     expect(formatarResumoRevisao([2], 5, false)).toBe("Questão 2 precisa de revisão.");
     expect(formatarResumoRevisao([1, 4, 7], 10, true)).toBe("3 blocos precisam de revisão (1, 4, 7).");
