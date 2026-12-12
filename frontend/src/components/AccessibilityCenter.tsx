@@ -191,7 +191,7 @@ export function AccessibilityCenter() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0D0221]/70 backdrop-blur-[2px]"
+      className="print:hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0D0221]/70 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
           closeCenter();

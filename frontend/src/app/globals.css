@@ -148,11 +148,31 @@ html.high-contrast:not(.dark) .bg-\[\#FDF6F6\] {
 }
 
 html.high-contrast:not(.dark) .hc-surface,
-html.high-contrast:not(.dark) aside {
+html.high-contrast:not(.dark) aside,
+html.high-contrast:not(.dark) .iris-deck-shell,
+html.high-contrast:not(.dark) .iris-deck-shell .bg-\[\#160A30\],
+html.high-contrast:not(.dark) .iris-deck-shell .bg-\[\#0D0221\] {
   background-color: #ffffff !important;
   color: #000000 !important;
   border-color: #000000 !important;
   border-width: 2px !important;
+}
+
+html.high-contrast:not(.dark) .iris-deck-shell [class*="text-white"],
+html.high-contrast:not(.dark) .iris-deck-shell [class*="text-[#F5EDF0]"],
+html.high-contrast:not(.dark) .iris-deck-shell [class*="text-[#9FD0DE]"],
+html.high-contrast:not(.dark) .iris-deck-shell [class*="text-[#F28C6B]"] {
+  color: #000000 !important;
+}
+
+html.high-contrast:not(.dark) .iris-deck-shell header {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html.high-contrast:not(.dark) .iris-deck-shell header * {
+  color: #ffffff !important;
 }
 
 html.high-contrast:not(.dark) header,
@@ -183,6 +203,7 @@ html.dark.high-contrast .bg-\[\#150429\] {
 
 html.dark.high-contrast .hc-surface,
 html.dark.high-contrast .dark\:bg-\[\#160A30\],
+html.dark.high-contrast .iris-deck-shell .bg-\[\#160A30\],
 html.dark.high-contrast aside {
   background-color: #0a0a0a !important;
   border-color: rgba(255, 255, 255, 0.72) !important;
@@ -280,6 +301,7 @@ html[data-color-vision] .bg-\[\#E35336\] {
 }
 
 html[data-color-vision] .hover\:bg-\[\#A93118\]:hover,
+html[data-color-vision] .hover\:bg-\[\#B03516\]:hover,
 html[data-color-vision] .hover\:bg-\[\#B73318\]:hover,
 html[data-color-vision] .hover\:bg-\[\#b23618\]:hover {
   background-color: var(--iris-accent-hover) !important;
@@ -387,8 +409,11 @@ html.a11y-reduce-motion .iris-slide-enter {
   }
 
   .iris-print-slide {
-    width: 100vw;
-    min-height: 100vh;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
     break-after: page;
     page-break-after: always;
   }

@@ -11,125 +11,110 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("Apresentação visual embutida /sobre (IrisDeck — RES IA ELD UNB)", () => {
-  it("soma exatamente 15 minutos nos 12 slides e navega via botões, teclado e índice", () => {
-    expect(SLIDES_META).toHaveLength(12);
+describe("Apresentação sequencial /sobre (IrisDeck — 16 slides / 15 min)", () => {
+  it("soma exatamente 15 minutos nos 16 slides e navega via botões, teclado, índice e hashchange", () => {
+    expect(SLIDES_META).toHaveLength(16);
     expect(TOTAL_PRESENTATION_MINUTES).toBe(15);
 
     render(<IrisDeck />);
-
     expect(screen.getByRole("heading", { name: "Plataforma Íris" })).toBeTruthy();
-    expect(screen.getByText("01 / 12")).toBeTruthy();
+    expect(screen.getByText("01 / 16")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Próximo slide" }));
-    expect(screen.getByText("02 / 12")).toBeTruthy();
+    expect(screen.getByText("02 / 16")).toBeTruthy();
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("03 / 12")).toBeTruthy();
+    expect(screen.getByText("03 / 16")).toBeTruthy();
 
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(screen.getByText("02 / 12")).toBeTruthy();
+    expect(screen.getByText("02 / 16")).toBeTruthy();
 
-    // Abre índice com tecla G e pula para o slide 6 (demonstração em produção)
+    // Sincronização via hashchange
+    window.location.hash = "#slide-10";
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    expect(screen.getByText("10 / 16")).toBeTruthy();
+
+    // Índice via tecla G
     fireEvent.keyDown(window, { key: "g" });
     expect(screen.getByRole("dialog", { name: /Índice de slides/i })).toBeTruthy();
-
     fireEvent.click(
-      screen.getByRole("button", { name: /Demonstração em produção \(5 etapas\)/i })
+      screen.getByRole("button", { name: /Jornada real em produção \(5 etapas \+ A11y\)/i })
     );
-    expect(screen.getByText("06 / 12")).toBeTruthy();
+    expect(screen.getByText("07 / 16")).toBeTruthy();
   });
 
-  it("oferece interações visuais reais nos slides de Problema, Arquitetura, Multiagentes, Prints, Andaime, Custos, Drift e Baselines", () => {
+  it("não sequestra atalhos do navegador (Ctrl+C, Ctrl+F, Ctrl+T, Ctrl+G)", () => {
+    render(<IrisDeck />);
+
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    expect(screen.queryByLabelText(/Painel do apresentador/i)).toBeNull();
+
+    fireEvent.keyDown(window, { key: "g", ctrlKey: true });
+    expect(screen.queryByRole("dialog", { name: /Índice de slides/i })).toBeNull();
+
+    fireEvent.keyDown(window, { key: "t", ctrlKey: true });
+    expect(screen.getByRole("button", { name: /Ativar tema claro/i })).toBeTruthy();
+  });
+
+  it("inicia Slide 7 na Etapa 1 com link target=_blank, Slide 8 no Original e respeita setas WAI-ARIA nas abas", () => {
     render(<IrisDeck />);
     const stage = screen.getByRole("main");
 
-    // Slide 2: alterna Chat genérico vs. Plataforma Íris
+    // Vai para o Slide 7 (Galeria de produção)
+    window.location.hash = "#slide-7";
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    expect(screen.getByText("07 / 16")).toBeTruthy();
+
+    const liveLink = within(stage).getByRole("link", { name: /Abrir ao vivo/i });
+    expect(liveLink.getAttribute("target")).toBe("_blank");
+
+    const step1Tab = within(stage).getByRole("tab", { name: /1\. Material \+ PII/i });
+    expect(step1Tab.getAttribute("aria-selected")).toBe("true");
+
+    // Seta direita dentro da tab troca a aba (para Etapa 2), sem mudar o slide 07 / 16
+    step1Tab.focus();
+    fireEvent.keyDown(step1Tab, { key: "ArrowRight" });
+    expect(screen.getByText("07 / 16")).toBeTruthy();
+    expect(
+      within(stage).getByRole("tab", { name: /2\. Perfil \+ Voz/i }).getAttribute("aria-selected")
+    ).toBe("true");
+
+    // Avança para Slide 8 (Simulador Q13 começa no Original)
     fireEvent.click(screen.getByRole("button", { name: "Próximo slide" }));
-    const genericoTab = within(stage).getByRole("tab", { name: /LLM genérico/i });
-    fireEvent.click(genericoTab);
-    expect(genericoTab.getAttribute("aria-selected")).toBe("true");
-    expect(within(stage).getByText(/Pacote clínico/i)).toBeTruthy();
+    expect(screen.getByText("08 / 16")).toBeTruthy();
+    expect(
+      within(stage).getByRole("tab", { name: /Original/i }).getAttribute("aria-selected")
+    ).toBe("true");
 
-    // Slide 4: alterna Diagrama SVG End-to-End e ML × LLM
-    fireEvent.keyDown(window, { key: "g" });
-    fireEvent.click(
-      screen.getByRole("button", { name: /Arquitetura end-to-end e fluxo de dados/i })
-    );
-    expect(screen.getByText("04 / 12")).toBeTruthy();
-    expect(within(stage).getByAltText(/Diagrama vetorial da arquitetura/i)).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /Papel de ML × LLM/i }));
-    expect(within(stage).getByText(/Modelos de ML locais/i)).toBeTruthy();
-
-    // Slide 5: Multiagentes + ADRs
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("05 / 12")).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /Estrategista RAG/i }));
-    expect(within(stage).getByText(/strategist_agent\.py/i)).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /Decisões arquiteturais/i }));
-    expect(within(stage).getByText(/LangGraph com checkpointer/i)).toBeTruthy();
-
-    // Slide 6: Galeria de prints reais em produção
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("06 / 12")).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /1\. Material \+ PII/i }));
-    expect(within(stage).getByText(/Zero-Retention/i)).toBeTruthy();
-
-    // Slide 7: Andaime em 3 níveis
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("07 / 12")).toBeTruthy();
     fireEvent.click(within(stage).getByRole("tab", { name: /Nível 3 — Intensivo/i }));
-    expect(within(stage).getByText(/Etapa A/i)).toBeTruthy();
-
-    // Slide 9: Custos e Build vs. Buy
-    fireEvent.keyDown(window, { key: "g" });
-    fireEvent.click(screen.getByRole("button", { name: /Custos e construir vs\. comprar/i }));
-    expect(screen.getByText("09 / 12")).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /On-Premise Escolar/i }));
-    expect(within(stage).getByText(/US\$ 0 \/ prova/i)).toBeTruthy();
-
-    // Slide 10: Observabilidade real + Drift + Atualização
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("10 / 12")).toBeTruthy();
-    expect(within(stage).getByAltText(/Evidência real de produção/i)).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /^Drift$/i }));
-    expect(within(stage).getByText(/Detecção de drift/i)).toBeTruthy();
-
-    // Slide 11: Gráfico de Baselines + Erros + Âncora Humana
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("11 / 12")).toBeTruthy();
-    expect(within(stage).getByText(/Frases sustentadas pela base/i)).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /Análise de Erros/i }));
-    expect(within(stage).getByText(/55 \/ 90 retidas/i)).toBeTruthy();
-    fireEvent.click(within(stage).getByRole("tab", { name: /Âncora Humana/i }));
-    expect(within(stage).getByText(/κ = −0,118 a 0,133/i)).toBeTruthy();
+    expect(within(stage).getByText(/Pausa rápida/i)).toBeTruthy();
   });
 
-  it("controla o cronômetro de 15 minutos e mantém o tema claro/escuro uniforme", () => {
+  it("exibe todos os cenários de custo (Slide 10), baselines corrigidos (Slide 13) e HUD do apresentador sob tecla P", () => {
     render(<IrisDeck />);
+    const stage = screen.getByRole("main");
 
-    const timerBtn = screen.getByRole("button", { name: /Iniciar cronômetro de 15 minutos/i });
-    expect(timerBtn.textContent).toContain("15:00");
+    // HUD do apresentador começa oculto; tecla P ativa e tecla C inicia o cronômetro
+    expect(screen.queryByLabelText(/Painel do apresentador/i)).toBeNull();
+    fireEvent.keyDown(window, { key: "p" });
+    expect(screen.getByLabelText(/Painel do apresentador/i)).toBeTruthy();
     fireEvent.keyDown(window, { key: "c" });
     expect(
-      screen
-        .getByRole("button", { name: /Pausar cronômetro de 15 minutos/i })
-        .getAttribute("aria-pressed")
-    ).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: /Reiniciar cronômetro para 15 minutos/i }));
-    expect(
-      screen
-        .getByRole("button", { name: /Iniciar cronômetro de 15 minutos/i })
-        .getAttribute("aria-pressed")
-    ).toBe("false");
+      screen.getByRole("button", { name: /Pausar cronômetro de 15 minutos/i })
+    ).toBeTruthy();
 
-    const lightBtn = screen.getByRole("button", { name: /Ativar tema claro/i });
-    fireEvent.click(lightBtn);
-    expect(lightBtn.getAttribute("aria-pressed")).toBe("true");
+    // Slide 10 exibe todos os 3 cenários sem abas ocultas
+    window.location.hash = "#slide-10";
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    expect(within(stage).getByText(/Produção Atual \(Free\)/i)).toBeTruthy();
+    expect(within(stage).getByText(/Escala Nuvem/i)).toBeTruthy();
+    expect(within(stage).getByText(/On-Premise Escolar/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Próximo slide" }));
-    expect(screen.getByText("02 / 12")).toBeTruthy();
-    expect(lightBtn.getAttribute("aria-pressed")).toBe("true");
+    // Slide 13 exibe 0% literal e teto 0,821
+    window.location.hash = "#slide-13";
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    expect(within(stage).getByText(/0% \(zero alucinação\)/i)).toBeTruthy();
+    expect(within(stage).getByText(/Teto 0,821/i)).toBeTruthy();
   });
 
   it("não apresenta violações de acessibilidade (axe-core) nos temas escuro e claro", async () => {
@@ -139,16 +124,11 @@ describe("Apresentação visual embutida /sobre (IrisDeck — RES IA ELD UNB)", 
 
     fireEvent.click(screen.getByRole("button", { name: /Ativar tema claro/i }));
 
-    for (const slideName of [
-      /Arquitetura end-to-end e fluxo de dados/i,
-      /Logs Zero-PII, drift e atualização/i,
-      /Baselines, resultados e análise de erros/i,
-      /Limitações, roadmap e divisão/i,
-    ]) {
-      fireEvent.keyDown(window, { key: "g" });
-      fireEvent.click(screen.getByRole("button", { name: slideName }));
+    for (const slideNumber of [2, 4, 10, 11, 13, 14, 16]) {
+      window.location.hash = `#slide-${slideNumber}`;
+      fireEvent(window, new HashChangeEvent("hashchange"));
       const results = await axe.run(container);
       expect(results.violations).toHaveLength(0);
     }
-  });
+  }, 15000);
 });

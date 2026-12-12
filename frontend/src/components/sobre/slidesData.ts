@@ -6,7 +6,7 @@ export type SlideGroup =
   | "4. Produção e Custos"
   | "5. Monitoramento e Drift"
   | "6. Avaliação e Resultados"
-  | "7 & 8. Equipe e Tempo";
+  | "Encerramento";
 
 export interface SlideMeta {
   id: string;
@@ -29,54 +29,63 @@ export const SLIDES_META: SlideMeta[] = [
     speakerBlock: "Bloco 1",
   },
   {
-    id: "problema-proposta",
+    id: "problema-contraste",
     number: 2,
-    title: "Problema, público-alvo e proposta",
+    title: "O risco de adaptar com LLMs genéricos",
     group: "1. Problema e Proposta",
     criterionLabel: "1. Problema e Proposta",
-    durationMin: 1.5,
+    durationMin: 1.0,
     speakerBlock: "Bloco 1",
   },
   {
-    id: "criterios-ia",
+    id: "por-que-ia-metas",
     number: 3,
-    title: "Por que ML/LLMs e critérios de sucesso",
+    title: "Por que ML + RAG + LLMs e critérios de sucesso",
     group: "1. Problema e Proposta",
     criterionLabel: "1. Justificativa IA e Metas",
     durationMin: 1.0,
     speakerBlock: "Bloco 1",
   },
   {
-    id: "arquitetura",
+    id: "arquitetura-fluxo",
     number: 4,
-    title: "Arquitetura end-to-end e fluxo de dados",
+    title: "Arquitetura end-to-end e fluxo Zero-Retention",
     group: "2. Arquitetura",
     criterionLabel: "2. Arquitetura e Fluxo",
-    durationMin: 1.5,
+    durationMin: 1.0,
     speakerBlock: "Bloco 2",
   },
   {
-    id: "multiagentes-decisoes",
+    id: "multiagentes",
     number: 5,
-    title: "Multiagentes e decisões arquiteturais",
+    title: "Orquestração sequencial de 4 agentes",
     group: "2. Arquitetura",
-    criterionLabel: "2. Agentes e Alternativas",
-    durationMin: 1.5,
+    criterionLabel: "2. Sistema Multiagentes",
+    durationMin: 1.0,
     speakerBlock: "Bloco 2",
   },
   {
-    id: "demonstracao-fluxo",
+    id: "decisoes-adrs",
     number: 6,
-    title: "Demonstração em produção (5 etapas)",
+    title: "Decisões arquiteturais e alternativas descartadas",
+    group: "2. Arquitetura",
+    criterionLabel: "2. ADRs e Alternativas",
+    durationMin: 1.0,
+    speakerBlock: "Bloco 2",
+  },
+  {
+    id: "demo-producao",
+    number: 7,
+    title: "Jornada real em produção (5 etapas + A11y)",
     group: "3. Demonstração",
-    criterionLabel: "3. Demonstração ao Vivo",
-    durationMin: 2.0,
+    criterionLabel: "3. Demonstração em Produção",
+    durationMin: 1.5,
     speakerBlock: "Bloco 3",
   },
   {
-    id: "demonstracao-andaime",
-    number: 7,
-    title: "Calibração ao vivo em 3 níveis",
+    id: "demo-andaime",
+    number: 8,
+    title: "Calibração ao vivo do andaime em 3 níveis",
     group: "3. Demonstração",
     criterionLabel: "3. Andaime Cognitivo",
     durationMin: 1.5,
@@ -84,8 +93,8 @@ export const SLIDES_META: SlideMeta[] = [
   },
   {
     id: "producao-cicd",
-    number: 8,
-    title: "Deploy, containers e CI/CD",
+    number: 9,
+    title: "CI/CD, containers e deploy contínuo em nuvem",
     group: "4. Produção e Custos",
     criterionLabel: "4. Produção e Automação",
     durationMin: 1.0,
@@ -93,37 +102,64 @@ export const SLIDES_META: SlideMeta[] = [
   },
   {
     id: "custos-build-buy",
-    number: 9,
-    title: "Custos e construir vs. comprar",
+    number: 10,
+    title: "Análise de custos e construir vs. comprar",
     group: "4. Produção e Custos",
     criterionLabel: "4. Custos e Build vs. Buy",
     durationMin: 1.0,
     speakerBlock: "Bloco 4",
   },
   {
-    id: "monitoramento-drift",
-    number: 10,
-    title: "Logs Zero-PII, drift e atualização",
+    id: "monitoramento-logs",
+    number: 11,
+    title: "Observabilidade Zero-PII e resiliência fail-closed",
     group: "5. Monitoramento e Drift",
-    criterionLabel: "5. Monitoramento e Drift",
-    durationMin: 1.0,
+    criterionLabel: "5. Logs e Monitoramento",
+    durationMin: 0.75,
     speakerBlock: "Bloco 4",
   },
   {
-    id: "avaliacao-resultados",
-    number: 11,
-    title: "Baselines, resultados e análise de erros",
+    id: "drift-retreino",
+    number: 12,
+    title: "Detecção de drift e ciclo de atualização",
+    group: "5. Monitoramento e Drift",
+    criterionLabel: "5. Drift e Retreino",
+    durationMin: 0.75,
+    speakerBlock: "Bloco 4",
+  },
+  {
+    id: "avaliacao-baselines",
+    number: 13,
+    title: "Avaliação: comparação com baselines",
     group: "6. Avaliação e Resultados",
-    criterionLabel: "6. Avaliação e Resultados",
-    durationMin: 2.0,
+    criterionLabel: "6. Comparação com Baselines",
+    durationMin: 1.0,
     speakerBlock: "Bloco 5",
   },
   {
-    id: "encerramento-roteiro",
-    number: 12,
-    title: "Limitações, roadmap e divisão (15 min)",
-    group: "7 & 8. Equipe e Tempo",
-    criterionLabel: "7 & 8. Equipe e Tempo",
+    id: "avaliacao-rnf-erros",
+    number: 14,
+    title: "Resultados vs. metas (RNF) e análise de erros",
+    group: "6. Avaliação e Resultados",
+    criterionLabel: "6. Resultados e Erros",
+    durationMin: 1.0,
+    speakerBlock: "Bloco 5",
+  },
+  {
+    id: "limitacoes-ancora",
+    number: 15,
+    title: "Âncora humana e limitações declaradas",
+    group: "6. Avaliação e Resultados",
+    criterionLabel: "6. Limitações e HITL",
+    durationMin: 0.5,
+    speakerBlock: "Bloco 5",
+  },
+  {
+    id: "encerramento",
+    number: 16,
+    title: "Autonomia para o estudante, controle para o docente",
+    group: "Encerramento",
+    criterionLabel: "Encerramento e Perguntas",
     durationMin: 0.5,
     speakerBlock: "Bloco 5",
   },
@@ -135,62 +171,48 @@ export const TOTAL_PRESENTATION_MINUTES = SLIDES_META.reduce(
 );
 
 export interface SuccessCriterionItem {
-  id: string;
   code: string;
   shortTitle: string;
   metric: string;
-  target: string;
   verification: string;
 }
 
 export const SUCCESS_CRITERIA_ITEMS: SuccessCriterionItem[] = [
   {
-    id: "lgpd",
     code: "RNF-01/02",
     shortTitle: "Privacidade LGPD",
-    metric: "0 tabelas de alunos",
-    target: "Zero-Database + 0 PII enviado sem mascarar",
-    verification: "Auditoria AST no CI + 416 casos PII",
+    metric: "0 tabelas · 0 PII",
+    verification: "AST no CI + 416 casos PII",
   },
   {
-    id: "trcc",
     code: "RNF-04",
     shortTitle: "Rigor curricular",
     metric: "TRCC ≥ 95%",
-    target: "100% dos termos intocáveis preservados, sem gabarito",
-    verification: "Auditor fail-closed no Golden Benchmark",
+    verification: "Auditor fail-closed",
   },
   {
-    id: "sintaxe",
     code: "RNF-05",
     shortTitle: "Carga sintática",
-    metric: "ΔASL < 0",
-    target: "Redução estatística nos Níveis 2 e 3",
-    verification: "Bootstrap emparelhado (2.000 reamostras)",
+    metric: "ΔASL < 0 (N2/N3)",
+    verification: "Bootstrap 2.000×",
   },
   {
-    id: "rag",
     code: "RNF-06",
-    shortTitle: "Lastro científico",
-    metric: "F ≥ 0,90",
-    target: "Faithfulness ≥ 0,90 · CP ≥ 0,85 · AR ≥ 0,88",
-    verification: "Juízes LLM + âncora humana (#108)",
+    shortTitle: "Lastro RAG",
+    metric: "F ≥ 0,90 · CP 0,85",
+    verification: "Juízes LLM + âncora",
   },
   {
-    id: "eficiencia",
     code: "RNF-07/08",
-    shortTitle: "Latência e tokens",
-    metric: "≤ 40 s · ≤ 8k",
-    target: "Prova de 5 questões: ≤ 15 s (N1) / 40 s (N2–N3)",
-    verification: "Benchmark ponta a ponta + telemetria",
+    shortTitle: "Eficiência (5q)",
+    metric: "≤ 40 s · ≤ 8k tok",
+    verification: "Benchmark ponta a ponta",
   },
   {
-    id: "wcag",
     code: "RNF-09",
     shortTitle: "Acessibilidade",
-    metric: "WCAG AA",
-    target: "WCAG 2.1 → 2.2 AA · alvos ≥ 44 px",
-    verification: "353 testes Vitest/axe-core + Central A11y",
+    metric: "WCAG 2.1/2.2 AA",
+    verification: "353 testes axe-core",
   },
 ];
 
@@ -204,32 +226,32 @@ export interface ArchitecturalDecision {
 
 export const ARCHITECTURAL_DECISIONS: ArchitecturalDecision[] = [
   {
-    adr: "ADR-01/10",
-    topic: "Dados de alunos",
-    chosen: "Zero-DB + Perfil .json + docente.*",
-    rejected: "Banco centralizado de estudantes",
-    why: "LGPD Art. 14: elimina vazamento de perfis de menores mantendo histórico docente sanitizado.",
+    adr: "ADR-01 / 10",
+    topic: "Dados de estudantes",
+    chosen: "Zero-DB de alunos + Perfil .json + docente.*",
+    rejected: "Banco relacional centralizado de alunos",
+    why: "Cumpre LGPD Art. 14 eliminando risco de vazamento de perfis de menores.",
   },
   {
     adr: "ADR-12",
-    topic: "Orquestração",
-    chosen: "Sequencial (max_retries = 2)",
-    rejected: "LangGraph com checkpointer em produção",
-    why: "Equivalência 30/30 no benchmark; checkpointer persistente atritaria com Zero-DB.",
+    topic: "Orquestração multiagente",
+    chosen: "Sequencial em produção (max_retries = 2)",
+    rejected: "LangGraph com checkpointer persistente",
+    why: "Equivalência 30/30 no benchmark; checkpointer atritaria com Zero-DB.",
   },
   {
-    adr: "ADR-05/13",
-    topic: "Busca RAG",
-    chosen: "pgvector (Qwen3+mminilm) + BM25 (512 MB)",
-    rejected: "ChromaDB dedicado",
-    why: "Banco único com RLS no Supabase; Recall@5 saltou de 0,20 para 0,42; BM25 cabe no Render Free.",
+    adr: "ADR-05 / 13",
+    topic: "Busca vetorial & RAG",
+    chosen: "pgvector (Qwen3+mminilm) + BM25 em 512 MB",
+    rejected: "ChromaDB separado",
+    why: "Banco único com RLS no Supabase; Recall@5 foi de 0,20 → 0,42; BM25 cabe no plano gratuito.",
   },
   {
     adr: "ADR-11",
-    topic: "LLM externo",
-    chosen: "Privacy by Default (false) + opt-in Haiku",
-    rejected: "API externa aberta por padrão / só 8B local",
-    why: "Haiku fez 0,97 vs 0,57 do Llama (270 pedidos) e achou 8/13 gabaritos vs 0/13.",
+    topic: "Governança de LLM externo",
+    chosen: "Privacy by Default (false) + opt-in Claude Haiku",
+    rejected: "API externa ligada por padrão / só 8B local",
+    why: "Haiku fez 0,97 vs. 0,57 do Llama (270 pedidos) e achou 8/13 gabaritos vs. 0/13.",
   },
 ];
 
@@ -246,24 +268,12 @@ export interface ProductionStepShot {
 
 export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
   {
-    id: "login-a11y",
-    stepLabel: "Acesso + A11y",
-    title: "Login, Convidado e Central de Acessibilidade",
-    oneLiner:
-      "Alto contraste independente, daltonismo, fonte para dislexia e redução de movimento (PR #187).",
-    badge: "Vercel · WCAG 2.1/2.2 AA",
-    imagePath: "/sobre/e2e_01_login.png",
-    imageAlt:
-      "Tela inicial da Plataforma Íris em produção com login docente, modo convidado e acessibilidade",
-    featuredInPrint: false,
-  },
-  {
     id: "etapa1-pii",
     stepLabel: "1. Material + PII",
-    title: "OCR, texto e descarte imediato de PII",
+    title: "Ingestão multimodal e mascaramento de PII",
     oneLiner:
-      "Detecta e troca nome, escola e CPF por [ESTUDANTE], [ESCOLA] e [CPF] antes da IA.",
-    badge: "Zero-Retention · HTTP 422",
+      "Detecta e troca escola, aluno e CPF por [ESCOLA], [ESTUDANTE] e [CPF] antes da IA.",
+    badge: "Zero-Retention · OCR",
     imagePath: "/sobre/e2e_02_etapa1_pii.png",
     imageAlt:
       "Etapa 1 em produção evidenciando substituição automática de escola, estudante e CPF antes do envio à IA",
@@ -274,8 +284,8 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "2. Perfil + Voz",
     title: "Barreiras cirúrgicas, voz local e Perfil Portátil",
     oneLiner:
-      "Seleciona só a barreira observada, transcreve áudio com faster-whisper ou importa .json.",
-    badge: "Sem rótulo clínico · SSOT",
+      "Marca apenas a barreira observada, transcreve áudio (faster-whisper) ou importa .json.",
+    badge: "Sem laudo clínico · SSOT",
     imagePath: "/sobre/e2e_03_etapa2_perfil.png",
     imageAlt:
       "Etapa 2 em produção exibindo seleção cirúrgica de características funcionais, voz e perfil portátil",
@@ -286,7 +296,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "3. Nível + Travas",
     title: "Andaime em 3 níveis e travas curriculares",
     oneLiner:
-      "Trava verbo BNCC e conceitos obrigatórios que a IA é proibida de remover ou simplificar.",
+      "Trava verbo BNCC e conceitos obrigatórios que o adaptador não pode remover.",
     badge: "TRCC ≥ 95% · Anti-muleta",
     imagePath: "/sobre/e2e_04_etapa3_travas.png",
     imageAlt:
@@ -298,8 +308,8 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "4. IA + RAG",
     title: "Multiagentes com 9 fontes DUA e auditoria",
     oneLiner:
-      "Saída limpa para o docente com painel expansível das citações [T1..T9] e aviso fail-closed.",
-    badge: "9 fontes [T1..T9] · Fail-closed",
+      "Saída limpa para o docente, painel expansível de fontes [T1..T9] e aviso fail-closed.",
+    badge: "9 fontes DUA · Fail-closed",
     imagePath: "/sobre/e2e_05_etapa4_agentes.png",
     imageAlt:
       "Etapa 4 em produção mostrando exercício em checklist numerada, agentes e 9 fontes científicas",
@@ -317,14 +327,32 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
       "Etapa 5 em produção com questões homologadas, justificativa DUA e botões de exportar PDF e DOCX",
     featuredInPrint: true,
   },
+  {
+    id: "login-a11y",
+    stepLabel: "Acesso + A11y",
+    title: "Login, Modo Convidado e Central de Acessibilidade",
+    oneLiner:
+      "Alto contraste independente, daltonismo, fonte para dislexia e redução de movimento.",
+    badge: "Vercel · WCAG 2.1/2.2 AA",
+    imagePath: "/sobre/e2e_01_login.png",
+    imageAlt:
+      "Tela inicial da Plataforma Íris em produção com login docente, modo convidado e acessibilidade",
+    featuredInPrint: false,
+  },
 ];
+
+export interface ScaffoldingLine {
+  text: string;
+  checkbox?: boolean;
+  stepNumber?: string;
+}
 
 export interface ScaffoldingDemoVariant {
   level: 0 | 1 | 2 | 3;
   label: string;
   shortDesc: string;
   rule: string;
-  lines: string[];
+  lines: ScaffoldingLine[];
   preservedLock: string[];
   deltaAsl: string;
   antiCrutchNote: string;
@@ -344,21 +372,25 @@ export const SCAFFOLDING_DEMO_Q13: {
       level: 0,
       label: "Original",
       shortDesc: "Sem adaptação",
-      rule: "Enunciado bruto enviado na Etapa 1.",
+      rule: "Enunciado bruto enviado pelo docente na Etapa 1.",
       lines: [
-        "Resolva a equação 2x + 6 = 14 e, em seguida, verifique se o valor encontrado está correto substituindo-o na expressão inicial.",
+        {
+          text: "Resolva a equação 2x + 6 = 14 e, em seguida, verifique se o valor encontrado está correto substituindo-o na expressão inicial.",
+        },
       ],
       preservedLock: ["equação", "2x + 6 = 14", "verificar valor"],
-      deltaAsl: "Base",
-      antiCrutchNote: "Dois comandos encadeados em uma única frase longa.",
+      deltaAsl: "Original",
+      antiCrutchNote: "Dois comandos encadeados na mesma frase sobrecarregam a memória de trabalho.",
     },
     {
       level: 1,
       label: "Nível 1 — Leve",
       shortDesc: "Ênfase visual",
-      rule: "Destaca verbos de comando mantendo 100% da frase original.",
+      rule: "Destaca verbos de comando mantendo 100% do fraseado original.",
       lines: [
-        "**Resolva** a equação **2x + 6 = 14** e, em seguida, **verifique** se o valor encontrado está correto substituindo-o na expressão inicial.",
+        {
+          text: "**Resolva** a equação **2x + 6 = 14** e, em seguida, **verifique** se o valor encontrado está correto substituindo-o na expressão inicial.",
+        },
       ],
       preservedLock: ["equação", "2x + 6 = 14", "verificar valor"],
       deltaAsl: "TRCC 100%",
@@ -368,10 +400,18 @@ export const SCAFFOLDING_DEMO_Q13: {
       level: 2,
       label: "Nível 2 — Moderado",
       shortDesc: "Checklist",
-      rule: "Quebra comandos múltiplos em etapas com caixas de verificação.",
+      rule: "Quebra comandos múltiplos em etapas com caixas de conferência.",
       lines: [
-        "1. [ ] **Resolva** a equação **2x + 6 = 14**.",
-        "2. [ ] **Verifique** se o valor encontrado para x torna a igualdade verdadeira.",
+        {
+          stepNumber: "1.",
+          checkbox: true,
+          text: "**Resolva** a equação **2x + 6 = 14**.",
+        },
+        {
+          stepNumber: "2.",
+          checkbox: true,
+          text: "**Verifique** se o valor encontrado para x torna a igualdade verdadeira.",
+        },
       ],
       preservedLock: ["equação", "2x + 6 = 14", "verificar valor"],
       deltaAsl: "ΔASL −5,50",
@@ -381,11 +421,21 @@ export const SCAFFOLDING_DEMO_Q13: {
       level: 3,
       label: "Nível 3 — Intensivo",
       shortDesc: "Passo + pausa",
-      rule: "Uma etapa por vez com pausa de autorregulação.",
+      rule: "Uma etapa por vez com pausa explícita de autorregulação.",
       lines: [
-        "Etapa A — **Resolva** a equação **2x + 6 = 14** no espaço abaixo.",
-        "Pausa rápida: releia o valor de x que você encontrou antes de avançar.",
-        "Etapa B — **Substitua** esse valor na equação original e **verifique** se os dois lados ficam iguais.",
+        {
+          stepNumber: "A.",
+          checkbox: true,
+          text: "**Resolva** a equação **2x + 6 = 14** no espaço abaixo.",
+        },
+        {
+          text: "Pausa rápida: releia o valor de x que você encontrou antes de avançar.",
+        },
+        {
+          stepNumber: "B.",
+          checkbox: true,
+          text: "**Substitua** esse valor na equação original e **verifique** se os dois lados ficam iguais.",
+        },
       ],
       preservedLock: ["equação", "2x + 6 = 14", "verificar valor"],
       deltaAsl: "ΔASL −8,36 · ΔFlesch +11,48",
@@ -398,9 +448,8 @@ export interface AgentNodeSpec {
   id: "extrator" | "estrategista" | "adaptador" | "auditor";
   step: number;
   name: string;
-  role: string;
   module: string;
-  contract: string;
+  role: string;
   guardrail: string;
   traceExample: string;
 }
@@ -410,41 +459,37 @@ export const MULTI_AGENT_NODES: AgentNodeSpec[] = [
     id: "extrator",
     step: 1,
     name: "Extrator Curricular",
-    role: "Invariantes BNCC",
     module: "curriculum_extractor.py",
-    contract: "CurriculumInvariants: verbo BNCC + termos intocáveis + alerta anti-muleta.",
-    guardrail: "Injeta todas as travas manuais do docente e tem fallback léxico.",
-    traceExample: 'verbo: "resolver" | intocaveis: ["equação", "2x + 6 = 14"]',
+    role: "Extrai verbo BNCC e termos intocáveis.",
+    guardrail: "Injeta travas manuais do docente + fallback léxico.",
+    traceExample: 'verbo: "resolver" · intocaveis: ["2x + 6 = 14"]',
   },
   {
     id: "estrategista",
     step: 2,
     name: "Estrategista RAG",
-    role: "Evidências DUA/MEC",
     module: "strategist_agent.py",
-    contract: "StrategyResult: diretiva psicopedagógica citada [T1..Tn].",
-    guardrail: "Filtra por barreira ativa; veta trechos sem citação [Tn] ou fora do escopo.",
-    traceExample: "barreira: memoria_trabalho | 9 fontes [T1..T9] | 0 sem lastro",
+    role: "Busca diretivas DUA/MEC para a barreira ativa.",
+    guardrail: "Veta intervenções sem citação [Tn] ou fora do escopo.",
+    traceExample: "memoria_trabalho · 9 fontes [T1..T9]",
   },
   {
     id: "adaptador",
     step: 3,
     name: "Adaptador Pedagógico",
-    role: "Reescrita cirúrgica",
     module: "adapter_agent.py",
-    contract: "AdaptationResult: texto adaptado + justificativas DUA + ScopeReport.",
-    guardrail: "verificar_escopo() checa ordem LCS e trava; reprovado aciona reserva.",
-    traceExample: "verificar_escopo(): aprovado | ordem LCS ok | checklist N2",
+    role: "Reescreve apenas a apresentação no nível 1–3.",
+    guardrail: "verificar_escopo() valida LCS + reserva determinística.",
+    traceExample: "ordem LCS preservada · checklist N2",
   },
   {
     id: "auditor",
     step: 4,
     name: "Auditor Fail-Closed",
-    role: "TRCC ≥ 95% · 2 retries",
     module: "auditor.py",
-    contract: "RelatorioCiclo: aprovado, TRCC, feedback ou requer_revisao_humana.",
-    guardrail: "Bloqueia entrega de gabarito; circuit breaker após 2 retentativas.",
-    traceExample: "Tentativa 1 reprovada → retry → Tentativa 2 aprovada (TRCC 1,00)",
+    role: "Valida TRCC ≥ 95% e bloqueia entrega de gabarito.",
+    guardrail: "Circuit breaker após 2 retries → requer revisão humana.",
+    traceExample: "retry 1 → retry 2 aprovado · TRCC 1,00",
   },
 ];
 
@@ -453,9 +498,8 @@ export interface CostScenario {
   label: string;
   infraCost: string;
   perExamCost: string;
-  stack: string;
   ragMode: string;
-  tradeoff: string;
+  summary: string;
 }
 
 export const COST_SCENARIOS: CostScenario[] = [
@@ -463,50 +507,47 @@ export const COST_SCENARIOS: CostScenario[] = [
     id: "mvp",
     label: "Produção Atual (Free)",
     infraCost: "R$ 0 / mês",
-    perExamCost: "~US$ 0,0035 / prova (5q)",
-    stack: "Vercel Hobby + Render Free (512 MB) + Supabase Free + Claude Haiku",
-    ragMode: "BM25 em memória (1.881 chunks)",
-    tradeoff: "Cold start ~40 s após 15 min inativo; zero cartão para hospedar.",
+    perExamCost: "~US$ 0,0035 / prova",
+    ragMode: "BM25 (512 MB Render)",
+    summary: "Vercel + Render Free + Supabase Free + Claude Haiku (~40 s cold start).",
   },
   {
     id: "escala",
     label: "Escala Nuvem (≥ 4 GB)",
     infraCost: "Cloud Run / Oracle ARM",
-    perExamCost: "~US$ 0,0035 / prova (5q)",
-    stack: "Mesmo backend/Dockerfile + Supabase pgvector HNSW + Claude Haiku",
-    ragMode: "Qwen3-Embedding-0.6B + mminilm reranker",
-    tradeoff: "Sem reescrita de código; ativa busca densa (+2,2× precisão de contexto).",
+    perExamCost: "~US$ 0,0035 / prova",
+    ragMode: "Qwen3 + mminilm",
+    summary: "Mesmo Dockerfile ativa busca densa (+2,2× precisão) sem reescrever código.",
   },
   {
     id: "local",
     label: "On-Premise Escolar",
-    infraCost: "Hardware local (Docker)",
+    infraCost: "Docker local",
     perExamCost: "US$ 0 / prova",
-    stack: "make up (pgvector:pg16 + FastAPI + Next.js + Ollama llama3.1:8b)",
-    ragMode: "Qwen3 + mminilm + OCR + Whisper local",
-    tradeoff: "100% offline e zero API externa; menor taxa de aprovação em N2/N3.",
+    ragMode: "Qwen3 + OCR + Voz",
+    summary: "100% offline com Ollama llama3.1:8b; sem envio a APIs externas.",
   },
 ];
 
 export const BUILD_VS_BUY_GROUPS: Array<{
   category: "Construir" | "Open-Source Local" | "Comprar / SaaS";
-  items: string[];
+  items: string;
   reason: string;
 }> = [
   {
     category: "Construir",
-    items: ["Orquestrador & Auditor TRCC", "PII Scrubber Zero-Retention", "Catálogo SSOT & Central A11y"],
-    reason: "Core pedagógico e compliance LGPD Art. 14.",
+    items: "Orquestrador, Auditor TRCC, PII Scrubber, Catálogo SSOT e Central A11y",
+    reason: "Núcleo pedagógico e compliance LGPD Art. 14.",
   },
   {
     category: "Open-Source Local",
-    items: ["Tesseract OCR (pt-BR)", "faster-whisper (voz em memória)", "Qwen3-0.6B & mminilm"],
-    reason: "Custo zero por chamada sem vazar áudio ou scans.",
+    items: "Tesseract OCR, faster-whisper, Qwen3-0.6B e cross-encoder mminilm",
+    reason: "Custo zero por chamada sem enviar áudio ou scans a terceiros.",
   },
   {
     category: "Comprar / SaaS",
-    items: ["Anthropic Claude Haiku (opt-in)", "Supabase Postgres + pgvector", "Vercel · Render · GH Actions"],
-    reason: "Evita treinar LLM/infra do zero (~US$ 0,0007/adaptação).",
+    items: "Anthropic Claude Haiku (opt-in), Supabase pgvector, Vercel, Render e GH Actions",
+    reason: "Evita treinar LLM/infra do zero (~US$ 0,0007 por adaptação).",
   },
 ];
 
@@ -521,6 +562,8 @@ export interface BaselineBarMetric {
   irisPct: number;
   irisDisplay: string;
   betterDirection: "higher" | "lower";
+  ceilingPct?: number;
+  ceilingLabel?: string;
   note: string;
 }
 
@@ -541,15 +584,15 @@ export const BASELINE_BAR_METRICS: BaselineBarMetric[] = [
   {
     id: "alucinacao",
     label: "Fatos ou fontes inventadas",
-    context: "Semana 3 · 40 perguntas",
+    context: "Semana 3 · menor é melhor",
     baselineLabel: "LLM Puro (A)",
     baselinePct: 32,
     baselineDisplay: "32%",
     irisLabel: "RAG + LLM (C)",
-    irisPct: 2,
+    irisPct: 0,
     irisDisplay: "0%",
     betterDirection: "lower",
-    note: "Zero fatos inventados com RAG",
+    note: "Zero fatos inventados no conjunto testado",
   },
   {
     id: "qualidade-llm",
@@ -562,72 +605,61 @@ export const BASELINE_BAR_METRICS: BaselineBarMetric[] = [
     irisPct: 97,
     irisDisplay: "97%",
     betterDirection: "higher",
-    note: "Gabaritos bloqueados: 8/13 vs 0/13",
+    note: "Gabaritos detectados: 8/13 vs. 0/13",
   },
   {
     id: "precisao-rag",
-    label: "Precisão de contexto (teto 82%)",
-    context: "ADR-05 · Recuperação",
+    label: "Precisão de contexto",
+    context: "ADR-05 · teto do gabarito = 82%",
     baselineLabel: "BM25 (512 MB)",
-    baselinePct: 15,
+    baselinePct: 14.7,
     baselineDisplay: "0,147",
     irisLabel: "Qwen3 + Rerank50",
-    irisPct: 33,
+    irisPct: 32.6,
     irisDisplay: "0,326",
     betterDirection: "higher",
+    ceilingPct: 82.1,
+    ceilingLabel: "Teto 0,821",
     note: "+2,2× precisão · Recall@5 0,20 → 0,42",
   },
 ];
 
 export interface RnfSummaryRow {
   code: string;
-  requirement: string;
   target: string;
   measured: string;
   status: "conforme" | "nao-conforme";
-  honestNote: string;
 }
 
 export const RNF_VALIDATION_ROWS: RnfSummaryRow[] = [
+  { code: "RNF-04 · TRCC", target: "≥ 95%", measured: "100% (90/90)", status: "conforme" },
+  { code: "RNF-05 · ΔASL", target: "Redução N2/N3", measured: "−5,50 / −8,36", status: "conforme" },
+  { code: "RNF-06 · RAG", target: "F 0,90 · CP 0,85", measured: "F 0,95 · CP 0,33", status: "nao-conforme" },
+  { code: "RNF-07 · Latência", target: "≤ 15 s / 40 s", measured: "237–464 s (local)", status: "nao-conforme" },
+  { code: "RNF-08 · Tokens", target: "≤ 8.000", measured: "~31.700 tok", status: "nao-conforme" },
+];
+
+export interface ErrorAnalysisItem {
+  title: string;
+  stat: string;
+  mitigation: string;
+}
+
+export const ERROR_ANALYSIS_ITEMS: ErrorAnalysisItem[] = [
   {
-    code: "RNF-04",
-    requirement: "TRCC (Retenção curricular)",
-    target: "≥ 95%",
-    measured: "100% (90/90)",
-    status: "conforme",
-    honestNote: "Garantido pelo Auditor fail-closed + reserva determinística.",
+    title: "Escopo no Llama 8B local",
+    stat: "55 / 90 retidas",
+    mitigation: "Auditor ativa reserva (TRCC 100%) + opt-in Haiku (0,97).",
   },
   {
-    code: "RNF-05",
-    requirement: "Redução sintática (ΔASL)",
-    target: "Redução N2/N3",
-    measured: "N2 −5,50 · N3 −8,36",
-    status: "conforme",
-    honestNote: "IC 95% exclui zero; falta teste de leitura com estudantes.",
+    title: "Abstenção fora da base",
+    stat: "68% (25 perg.)",
+    mitigation: "AUC 0,91 no escore + bloqueio clínico (RNF-03) + HITL.",
   },
   {
-    code: "RNF-06",
-    requirement: "Qualidade RAG",
-    target: "F 0,90 · CP 0,85 · AR 0,88",
-    measured: "F 0,95 · CP 0,33 · AR 0,68",
-    status: "nao-conforme",
-    honestNote: "Faithfulness atinge meta no Opus (0,905 Haiku); CP/AR abaixo.",
-  },
-  {
-    code: "RNF-07",
-    requirement: "Latência (5 questões)",
-    target: "≤ 15 s / 40 s",
-    measured: "236,9 s – 463,8 s",
-    status: "nao-conforme",
-    honestNote: "Medido só em llama3.1:8b local; falta benchmark na API Haiku.",
-  },
-  {
-    code: "RNF-08",
-    requirement: "Tokens (5 questões)",
-    target: "≤ 8.000",
-    measured: "~31.700 tokens",
-    status: "nao-conforme",
-    honestNote: "63% (~19,8k) concentrados no prompt do Estrategista RAG.",
+    title: "Tokens no Estrategista",
+    stat: "19,8k / 31,7k",
+    mitigation: "Comprimir contexto RAG repetido (−60% tokens).",
   },
 ];
 
@@ -636,87 +668,47 @@ export const RAG_METRICS_DETAIL = {
     labeled: "32 / 86 frases",
     kappaRange: "κ = −0,118 a 0,133",
     conclusion:
-      "Baixa concordância humano × juiz LLM comprova que a revisão docente (Etapa 5) é insubstituível.",
+      "Baixa concordância entre juízes LLM e avaliação humana prova empiricamente que a revisão docente (Etapa 5) é indispensável.",
   },
 };
 
-export interface ErrorAnalysisItem {
-  title: string;
-  stat: string;
-  cause: string;
-  action: string;
-}
-
-export const ERROR_ANALYSIS_ITEMS: ErrorAnalysisItem[] = [
-  {
-    title: "Escopo no Llama 8B local",
-    stat: "55 / 90 retidas",
-    cause: "8B perde travas em N2/N3.",
-    action: "Auditor ativa reserva + opt-in Haiku (0,97).",
-  },
-  {
-    title: "Abstenção fora da base",
-    stat: "68% (25 perg.)",
-    cause: "AUC 0,91 no escore, mas deixou passar dose médica.",
-    action: "Bloqueio clínico (RNF-03) + revisão HITL.",
-  },
-  {
-    title: "Estouro no Estrategista",
-    stat: "19,8k / 31,7k tok",
-    cause: "Contexto RAG longo repetido por questão.",
-    action: "Comprimir/deduplicar contexto (−60% tokens).",
-  },
-];
-
 export interface PresentationBlockPlan {
-  id: string;
   block: string;
   slides: string;
-  durationMin: number;
   durationLabel: string;
   focus: string;
 }
 
 export const PRESENTATION_TIME_PLAN: PresentationBlockPlan[] = [
   {
-    id: "b1",
-    block: "Integrante 1",
+    block: "Bloco 1",
     slides: "01–03",
-    durationMin: 3.0,
-    durationLabel: "3,0 min",
-    focus: "Problema, proposta, justificativa ML/LLM e metas de sucesso",
-  },
-  {
-    id: "b2",
-    block: "Integrante 2",
-    slides: "04–05",
-    durationMin: 3.0,
-    durationLabel: "3,0 min",
-    focus: "Arquitetura end-to-end, fluxo de dados, multiagentes e ADRs",
-  },
-  {
-    id: "b3",
-    block: "Integrante 3",
-    slides: "06–07",
-    durationMin: 3.5,
-    durationLabel: "3,5 min",
-    focus: "Demonstração em produção (5 etapas + A11y) e andaime ao vivo",
-  },
-  {
-    id: "b4",
-    block: "Integrante 4",
-    slides: "08–10",
-    durationMin: 3.0,
-    durationLabel: "3,0 min",
-    focus: "Deploy, containers, CI/CD, custos (Build vs. Buy), logs e drift",
-  },
-  {
-    id: "b5",
-    block: "Integrante 5",
-    slides: "11–12",
-    durationMin: 2.5,
     durationLabel: "2,5 min",
-    focus: "Baselines, resultados, análise de erros, limitações e fechamento",
+    focus: "Abertura, Problema × Proposta, Justificativa ML/LLMs e Critérios",
+  },
+  {
+    block: "Bloco 2",
+    slides: "04–06",
+    durationLabel: "3,0 min",
+    focus: "Arquitetura End-to-End, 4 Agentes e Decisões Arquiteturais (ADRs)",
+  },
+  {
+    block: "Bloco 3",
+    slides: "07–08",
+    durationLabel: "3,0 min",
+    focus: "Demonstração em Produção (5 Etapas + A11y) e Andaime ao Vivo (Q13)",
+  },
+  {
+    block: "Bloco 4",
+    slides: "09–12",
+    durationLabel: "3,5 min",
+    focus: "CI/CD, Containers, Custos (Build vs. Buy), Logs Zero-PII, Drift e Retreino",
+  },
+  {
+    block: "Bloco 5",
+    slides: "13–16",
+    durationLabel: "3,0 min",
+    focus: "Baselines, RNF & Erros, Âncora Humana, Limitações e Encerramento",
   },
 ];
 
