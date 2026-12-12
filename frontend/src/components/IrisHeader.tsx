@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ArrowLeft, Contrast, Moon, Sun } from "lucide-react";
+import { AccessibilityTriggerButton } from "./AccessibilityTriggerButton";
 import { IrisLogoBanner } from "./IrisLogoBanner";
 import { IrisMacroStep } from "./IrisSidebar";
 import { useAuth } from "@/contexts/AuthContext";
@@ -77,6 +78,8 @@ export function IrisHeader({
         </div>
 
         <div className="flex items-center gap-2">
+          <AccessibilityTriggerButton variant="header" />
+
           <button
             type="button"
             onClick={handleToggleHighContrast}

@@ -57,7 +57,7 @@ export function PreviaAdaptada({ texto, numero, unidade = "questão" }: PreviaPr
       {texto.trim() === "" ? (
         <p className="text-slate-700 dark:text-slate-300">A versão adaptada está vazia.</p>
       ) : (
-        <div className="space-y-1 break-words">
+        <div className="iris-reading-surface space-y-1 break-words">
           {linhas.map((linha, i) =>
             linha.trim() === "" ? <div key={i} className="h-2" aria-hidden="true" /> : (
               <p key={i} className="whitespace-pre-wrap">

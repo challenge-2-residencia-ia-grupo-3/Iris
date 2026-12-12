@@ -18,6 +18,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { AccessibilityTriggerButton } from "@/components/AccessibilityTriggerButton";
 import { IrisEyeMark } from "@/components/IrisEyeMark";
 import { IrisIntroOverlay } from "@/components/iris-intro/IrisIntroOverlay";
 import { useAuth } from "@/contexts/AuthContext";
@@ -305,12 +306,14 @@ export default function HomePage() {
           id="conteudo-principal"
           className="relative flex flex-col justify-between p-6 sm:p-8 lg:px-14 lg:py-7 bg-[#FDF6F6] dark:bg-transparent min-h-[540px] lg:min-h-screen transition-colors duration-200"
         >
-          {/* Canto superior direito: Botões acessíveis de Alto Contraste e alternância de tema */}
+          {/* Canto superior direito: Central de Acessibilidade, Alto Contraste e alternância de tema */}
           <div
-            className={`relative z-10 w-full flex items-center justify-end gap-2 transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
+            className={`relative z-10 w-full flex flex-wrap items-center justify-end gap-2 transition-opacity duration-500 ease-out delay-100 motion-reduce:transition-none ${
               loginRevealed ? "opacity-100" : "opacity-0"
             }`}
           >
+            <AccessibilityTriggerButton variant="login" />
+
             <button
               type="button"
               onClick={toggleHighContrast}
@@ -319,12 +322,12 @@ export default function HomePage() {
               title="Alternar modo de alto contraste (WCAG 2.1 AA)"
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D13B1E] cursor-pointer ${
                 highContrast
-                  ? "bg-white text-[#0D0221] border-white"
+                  ? "bg-[#0D0221] text-white border-[#0D0221] dark:bg-white dark:text-[#0D0221] dark:border-white"
                   : "bg-white/90 dark:bg-[#0D0221]/90 text-[#0D0221] dark:text-white border-black/15 dark:border-white/20 hover:border-[#D13B1E]"
               }`}
             >
               <Contrast
-                className={`w-4 h-4 ${highContrast ? "text-[#0D0221]" : "text-[#B53319] dark:text-[#FF8A70]"}`}
+                className={`w-4 h-4 ${highContrast ? "text-white dark:text-[#0D0221]" : "text-[#B53319] dark:text-[#FF8A70]"}`}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline leading-none">Alto Contraste</span>

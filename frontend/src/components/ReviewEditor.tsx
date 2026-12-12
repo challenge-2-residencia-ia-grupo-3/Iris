@@ -153,7 +153,7 @@ export function ReviewEditor({
                 <h2 className="mb-1 text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">
                   {headingOriginal}
                 </h2>
-                <p className="whitespace-pre-wrap break-words text-sm text-slate-800 dark:text-slate-200">{q.original}</p>
+                <p className="iris-reading-surface whitespace-pre-wrap break-words text-sm text-slate-800 dark:text-slate-200">{q.original}</p>
               </div>
               <div className="min-w-0">
                 <label htmlFor={`adaptado-${q.id}`} className="mb-1 block text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">
@@ -165,7 +165,7 @@ export function ReviewEditor({
                   value={q.adaptado}
                   onChange={(ev) => setEstado((e) => editarQuestao(e, q.id, ev.target.value))}
                   rows={Math.max(3, q.adaptado.split("\n").length + 1)}
-                  className="w-full rounded-md border border-slate-400 bg-white p-2 text-sm text-slate-900 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100"
+                  className="iris-reading-surface w-full rounded-md border border-slate-400 bg-white p-2 text-sm text-slate-900 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100"
                 />
                 <PreviaAdaptada texto={q.adaptado} numero={i + 1} unidade={isProse ? "bloco" : "questão"} />
                 <button
