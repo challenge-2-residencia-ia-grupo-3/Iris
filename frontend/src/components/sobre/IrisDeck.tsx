@@ -125,7 +125,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
             Adaptar provas sem empobrecer o currículo nem expor o estudante
           </h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className={`rounded-2xl border p-5 space-y-3.5 ${surfaceCls}`}>
               <h2 className={`text-lg sm:text-xl font-extrabold flex items-center gap-2 ${warmCls}`}>
                 <ShieldAlert className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
@@ -325,7 +325,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
             Pipeline CI/CD, containers e deploy contínuo em nuvem
           </h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className={`rounded-2xl border p-5 space-y-3 ${surfaceCls}`}>
               <div className="flex items-center justify-between">
                 <h2 className={`text-lg font-extrabold flex items-center gap-2 ${titleCls}`}>
@@ -457,7 +457,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
             Detecção de drift e ciclo de atualização sem fine-tuning
           </h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className={`rounded-2xl border p-6 space-y-3.5 ${surfaceCls}`}>
               <h2 className={`text-xl font-extrabold flex items-center gap-2 ${warmCls}`}>
                 <ShieldCheck className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
@@ -522,8 +522,8 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className={`lg:col-span-6 rounded-2xl border divide-y ${surfaceCls} ${divideCls}`}>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+            <div className={`md:col-span-6 rounded-2xl border divide-y ${surfaceCls} ${divideCls}`}>
               {RNF_VALIDATION_ROWS.map((row) => (
                 <div
                   key={row.code}
@@ -551,7 +551,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               ))}
             </div>
 
-            <div className={`lg:col-span-6 rounded-2xl border p-5 space-y-4 ${surfaceCls}`}>
+            <div className={`md:col-span-6 rounded-2xl border p-5 space-y-4 ${surfaceCls}`}>
               <h2 className={`text-base sm:text-lg font-extrabold ${titleCls}`}>
                 Principais erros mapeados e gargalo de tokens (31,7k)
               </h2>
@@ -593,9 +593,9 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
             Âncora humana e limitações declaradas
           </h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div
-              className={`lg:col-span-6 rounded-2xl p-6 space-y-4 border ${
+              className={`md:col-span-6 rounded-2xl p-6 space-y-4 border ${
                 isDark
                   ? "bg-[#160A30] border-white/15 text-[#F5EDF0]"
                   : "bg-[#0D0221] border-[#0D0221] text-[#F5EDF0]"
@@ -623,7 +623,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               </p>
             </div>
 
-            <div className="lg:col-span-6 space-y-4">
+            <div className="md:col-span-6 space-y-4">
               <h2 className={`text-xl font-extrabold ${titleCls}`}>
                 O que ainda precisa de validação pós-MVP
               </h2>

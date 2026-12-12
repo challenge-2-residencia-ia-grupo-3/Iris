@@ -618,7 +618,7 @@ export function ProductionTelemetryBoard({ isDark }: WidgetThemeProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {blocks.map((block) => (
         <div key={block.title} className={`rounded-2xl border p-4 space-y-2.5 ${cardSurface}`}>
           <h2 className={`text-sm sm:text-base font-extrabold ${block.accent}`}>{block.title}</h2>
