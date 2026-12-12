@@ -181,8 +181,8 @@ export const SUCCESS_CRITERIA_ITEMS: SuccessCriterionItem[] = [
   {
     code: "RNF-01/02",
     shortTitle: "Privacidade LGPD",
-    metric: "0 tabelas · 0 PII",
-    verification: "AST no CI + 416 casos PII",
+    metric: "0 tabelas de aluno · 0 PII",
+    verification: "Só docente.* e RAG · AST + 416 PII",
   },
   {
     code: "RNF-04",
@@ -212,7 +212,7 @@ export const SUCCESS_CRITERIA_ITEMS: SuccessCriterionItem[] = [
     code: "RNF-09",
     shortTitle: "Acessibilidade",
     metric: "WCAG 2.1/2.2 AA",
-    verification: "353 testes axe-core",
+    verification: "354 testes axe-core",
   },
 ];
 

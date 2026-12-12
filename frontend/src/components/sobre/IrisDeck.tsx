@@ -168,7 +168,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               </div>
               <ul className={`space-y-1.5 text-sm sm:text-base list-disc pl-5 ${bodyCls}`}>
                 <li><strong className={titleCls}>Público-alvo:</strong> docentes da educação básica e especialistas AEE (sem laudo).</li>
-                <li><strong className={titleCls}>Impacto:</strong> menos sobrecarga docente, <span className="font-mono font-bold">TRCC ≥ 95%</span> e Zero-Database.</li>
+                <li><strong className={titleCls}>Impacto:</strong> menos sobrecarga docente, <span className="font-mono font-bold">TRCC ≥ 95%</span> e Zero-Database de alunos.</li>
               </ul>
             </div>
           </div>
@@ -518,7 +518,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               Resultados vs. critérios (RNF) e análise de erros
             </h1>
             <span className={`font-mono text-xs sm:text-sm font-bold ${tealCls}`}>
-              1.678 testes backend · 353 front/WCAG · 0 violações Zero-DB
+              1.678 testes backend · 354 front/WCAG · 0 violações Zero-DB de alunos
             </span>
           </div>
 
