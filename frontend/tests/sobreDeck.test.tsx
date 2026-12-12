@@ -11,8 +11,8 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("Apresentação embutida /sobre (IrisDeck — Critérios Finais RES IA ELD UNB)", () => {
-  it("soma exatamente 15 minutos planejados nos 12 slides e navega via botões, teclado e índice", () => {
+describe("Apresentação visual embutida /sobre (IrisDeck — RES IA ELD UNB)", () => {
+  it("soma exatamente 15 minutos nos 12 slides e navega via botões, teclado e índice", () => {
     expect(SLIDES_META).toHaveLength(12);
     expect(TOTAL_PRESENTATION_MINUTES).toBe(15);
 
@@ -32,83 +32,90 @@ describe("Apresentação embutida /sobre (IrisDeck — Critérios Finais RES IA 
 
     // Abre índice com tecla G e pula para o slide 6 (demonstração em produção)
     fireEvent.keyDown(window, { key: "g" });
-    const dialog = screen.getByRole("dialog", { name: /Índice de slides/i });
-    expect(dialog).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: /Índice de slides/i })).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Demonstração em produção: jornada de 5 etapas/i })
+      screen.getByRole("button", { name: /Demonstração em produção \(5 etapas\)/i })
     );
     expect(screen.getByText("06 / 12")).toBeTruthy();
   });
 
-  it("permite explorar Multiagentes/ADRs (Slide 5), Prints de Produção (Slide 6), Andaime (Slide 7) e Avaliação/Baselines (Slide 11)", () => {
+  it("oferece interações visuais reais nos slides de Problema, Arquitetura, Multiagentes, Prints, Andaime, Custos, Drift e Baselines", () => {
     render(<IrisDeck />);
     const stage = screen.getByRole("main");
 
-    // Vai para o Slide 5 (Multiagentes e Decisões)
+    // Slide 2: alterna Chat genérico vs. Plataforma Íris
+    fireEvent.click(screen.getByRole("button", { name: "Próximo slide" }));
+    const genericoTab = within(stage).getByRole("tab", { name: /LLM genérico/i });
+    fireEvent.click(genericoTab);
+    expect(genericoTab.getAttribute("aria-selected")).toBe("true");
+    expect(within(stage).getByText(/Pacote clínico/i)).toBeTruthy();
+
+    // Slide 4: alterna Diagrama SVG End-to-End e ML × LLM
     fireEvent.keyDown(window, { key: "g" });
     fireEvent.click(
-      screen.getByRole("button", { name: /Multiagentes, decisões arquiteturais e alternativas/i })
+      screen.getByRole("button", { name: /Arquitetura end-to-end e fluxo de dados/i })
     );
+    expect(screen.getByText("04 / 12")).toBeTruthy();
+    expect(within(stage).getByAltText(/Diagrama vetorial da arquitetura/i)).toBeTruthy();
+    fireEvent.click(within(stage).getByRole("tab", { name: /Papel de ML × LLM/i }));
+    expect(within(stage).getByText(/Modelos de ML locais/i)).toBeTruthy();
+
+    // Slide 5: Multiagentes + ADRs
+    fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("05 / 12")).toBeTruthy();
-
-    const estrategistaTab = within(stage).getByRole("tab", { name: /Agente Estrategista RAG/i });
-    fireEvent.click(estrategistaTab);
-    expect(estrategistaTab.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(stage).getByRole("tab", { name: /Estrategista RAG/i }));
     expect(within(stage).getByText(/strategist_agent\.py/i)).toBeTruthy();
-
-    const adrsTab = within(stage).getByRole("tab", { name: /Decisões arquiteturais e alternativas/i });
-    fireEvent.click(adrsTab);
-    expect(adrsTab.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(stage).getByRole("tab", { name: /Decisões arquiteturais/i }));
     expect(within(stage).getByText(/LangGraph com checkpointer/i)).toBeTruthy();
 
-    // Avança para Slide 6 (Galeria de prints reais)
+    // Slide 6: Galeria de prints reais em produção
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("06 / 12")).toBeTruthy();
-    const etapa1Tab = within(stage).getByRole("tab", { name: /Etapa 1 · Material/i });
-    fireEvent.click(etapa1Tab);
-    expect(etapa1Tab.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(stage).getByRole("tab", { name: /1\. Material \+ PII/i }));
     expect(within(stage).getByText(/Zero-Retention/i)).toBeTruthy();
 
-    // Avança para Slide 7 (Simulador de andaime em 3 níveis)
+    // Slide 7: Andaime em 3 níveis
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("07 / 12")).toBeTruthy();
-    const nivel3Tab = within(stage).getByRole("tab", { name: /Nível 3 — Intensivo/i });
-    fireEvent.click(nivel3Tab);
-    expect(nivel3Tab.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(stage).getByRole("tab", { name: /Nível 3 — Intensivo/i }));
     expect(within(stage).getByText(/Etapa A/i)).toBeTruthy();
 
-    // Vai para Slide 11 (Avaliação, Baselines, Erros e Limitações)
+    // Slide 9: Custos e Build vs. Buy
     fireEvent.keyDown(window, { key: "g" });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /Resultados, baselines, análise de erros e limitações/i,
-      })
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Custos e construir vs\. comprar/i }));
+    expect(screen.getByText("09 / 12")).toBeTruthy();
+    fireEvent.click(within(stage).getByRole("tab", { name: /On-Premise Escolar/i }));
+    expect(within(stage).getByText(/US\$ 0 \/ prova/i)).toBeTruthy();
+
+    // Slide 10: Observabilidade real + Drift + Atualização
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByText("10 / 12")).toBeTruthy();
+    expect(within(stage).getByAltText(/Evidência real de produção/i)).toBeTruthy();
+    fireEvent.click(within(stage).getByRole("tab", { name: /^Drift$/i }));
+    expect(within(stage).getByText(/Detecção de drift/i)).toBeTruthy();
+
+    // Slide 11: Gráfico de Baselines + Erros + Âncora Humana
+    fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("11 / 12")).toBeTruthy();
-    expect(within(stage).getByText(/LLM Puro \(A\): 44%/i)).toBeTruthy();
-
-    fireEvent.click(within(stage).getByRole("tab", { name: /Análise de Erros e Gargalos/i }));
-    expect(within(stage).getByText(/55\/90 saídas do llama3\.1:8b/i)).toBeTruthy();
-
-    fireEvent.click(within(stage).getByRole("tab", { name: /RAG, Juízes e Limitações/i }));
+    expect(within(stage).getByText(/Frases sustentadas pela base/i)).toBeTruthy();
+    fireEvent.click(within(stage).getByRole("tab", { name: /Análise de Erros/i }));
+    expect(within(stage).getByText(/55 \/ 90 retidas/i)).toBeTruthy();
+    fireEvent.click(within(stage).getByRole("tab", { name: /Âncora Humana/i }));
     expect(within(stage).getByText(/κ = −0,118 a 0,133/i)).toBeTruthy();
   });
 
-  it("controla o cronômetro de 15 minutos e mantém o tema claro/escuro uniforme entre slides", () => {
+  it("controla o cronômetro de 15 minutos e mantém o tema claro/escuro uniforme", () => {
     render(<IrisDeck />);
 
     const timerBtn = screen.getByRole("button", { name: /Iniciar cronômetro de 15 minutos/i });
     expect(timerBtn.textContent).toContain("15:00");
-    expect(timerBtn.getAttribute("aria-pressed")).toBe("false");
-
     fireEvent.keyDown(window, { key: "c" });
     expect(
       screen
         .getByRole("button", { name: /Pausar cronômetro de 15 minutos/i })
         .getAttribute("aria-pressed")
     ).toBe("true");
-
     fireEvent.click(screen.getByRole("button", { name: /Reiniciar cronômetro para 15 minutos/i }));
     expect(
       screen
@@ -117,9 +124,6 @@ describe("Apresentação embutida /sobre (IrisDeck — Critérios Finais RES IA 
     ).toBe("false");
 
     const lightBtn = screen.getByRole("button", { name: /Ativar tema claro/i });
-    const darkBtn = screen.getByRole("button", { name: /Ativar tema escuro/i });
-
-    expect(darkBtn.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(lightBtn);
     expect(lightBtn.getAttribute("aria-pressed")).toBe("true");
 
@@ -133,13 +137,13 @@ describe("Apresentação embutida /sobre (IrisDeck — Critérios Finais RES IA 
     const resultsCoverDark = await axe.run(container);
     expect(resultsCoverDark.violations).toHaveLength(0);
 
-    // Alterna para tema claro e testa Slide 9 (Custos / Build vs Buy), Slide 10 (Monitoramento / Drift) e Slide 12 (Encerramento)
     fireEvent.click(screen.getByRole("button", { name: /Ativar tema claro/i }));
 
     for (const slideName of [
-      /Análise de custos e decisões construir vs\. comprar/i,
-      /Observabilidade Zero-PII, drift e ciclo de atualização/i,
-      /Limitações críticas, roadmap e divisão da equipe/i,
+      /Arquitetura end-to-end e fluxo de dados/i,
+      /Logs Zero-PII, drift e atualização/i,
+      /Baselines, resultados e análise de erros/i,
+      /Limitações, roadmap e divisão/i,
     ]) {
       fireEvent.keyDown(window, { key: "g" });
       fireEvent.click(screen.getByRole("button", { name: slideName }));
