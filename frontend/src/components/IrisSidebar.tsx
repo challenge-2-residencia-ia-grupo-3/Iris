@@ -285,7 +285,14 @@ export function IrisSidebar({
                 : "font-semibold text-[#0D0221]/85 dark:text-white/85 hover:bg-[#335C67]/10"
             }`}
           >
-            <Presentation className="w-4 h-4 flex-shrink-0 text-[#335C67] dark:text-[#9fd0de]" aria-hidden="true" />
+            <Presentation
+              className={`w-4 h-4 flex-shrink-0 ${
+                currentPage === "sobre"
+                  ? "text-white"
+                  : "text-[#335C67] dark:text-[#9fd0de]"
+              }`}
+              aria-hidden="true"
+            />
             <span>Sobre o Íris</span>
           </Link>
         </div>
