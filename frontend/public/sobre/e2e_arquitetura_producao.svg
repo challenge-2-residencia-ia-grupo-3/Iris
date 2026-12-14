@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="960" height="560" fill="#ffffff"/>
+
+  <!-- Cabeçalho -->
+  <text x="36" y="30" font-size="16" font-weight="700" fill="#132325">Arquitetura de Alto Nível End-to-End — Plataforma Íris (Produção &amp; Docker Local)</text>
+  <text x="36" y="47" font-size="11" fill="#4b6163">Integração completa: Interface WCAG 2.1 AA • Multimodalidade • Privacidade LGPD • Multiagentes • RAG + pgvector • LLM • Logs Zero-PII</text>
+
+  <!-- COLUNA 1: INTERFACE (VERCEL) -->
+  <rect x="36" y="68" width="218" height="330" rx="10" fill="#f7fafa" stroke="#143d40" stroke-width="1.6"/>
+  <rect x="36" y="68" width="218" height="30" rx="10" fill="#143d40"/>
+  <rect x="36" y="86" width="218" height="12" fill="#143d40"/>
+  <text x="48" y="88" font-size="11.2" font-weight="700" fill="#ffffff">1. Interface Web (Vercel)</text>
+
+  <text x="48" y="118" font-size="11" font-weight="700" fill="#132325">Next.js 14 • React • Tailwind</text>
+  <text x="48" y="133" font-size="9.8" fill="#4b6163">iris-two-tan.vercel.app (WCAG AA)</text>
+
+  <rect x="48" y="146" width="194" height="132" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <text x="58" y="164" font-size="10.2" font-weight="700" fill="#143d40">Jornada Guiada (5 Etapas)</text>
+  <text x="58" y="181" font-size="9.6" fill="#334155">E1. Material (Texto/PDF/OCR)</text>
+  <text x="58" y="197" font-size="9.6" fill="#334155">E2. Barreiras TDAH + Voz</text>
+  <text x="58" y="213" font-size="9.6" fill="#334155">E3. Andaime (N1–N3) + Travas</text>
+  <text x="58" y="229" font-size="9.6" fill="#334155">E4. Pipeline Multiagente + RAG</text>
+  <text x="58" y="245" font-size="9.6" fill="#334155">E5. Revisão Lado a Lado (HITL)</text>
+  <text x="58" y="264" font-size="9.4" font-weight="600" fill="#156f4e">Exporta PDF / DOCX + Perfil</text>
+
+  <rect x="48" y="290" width="194" height="94" rx="7" fill="#eef3f3" stroke="#94a3b8" stroke-width="1"/>
+  <text x="58" y="308" font-size="10" font-weight="700" fill="#132325">Estado &amp; Privacidade no Cliente</text>
+  <text x="58" y="324" font-size="9.3" fill="#475569">• Sessão 100% em memória /</text>
+  <text x="58" y="337" font-size="9.3" fill="#475569">  sessionStorage (sem cookies)</text>
+  <text x="58" y="353" font-size="9.3" fill="#475569">• Perfil Portátil anônimo (.json/.pdf)</text>
+  <text x="58" y="369" font-size="9.3" fill="#475569">• /historico docente opcional</text>
+
+  <!-- Seta Col 1 -> Col 2 -->
+  <line x1="254" y1="210" x2="286" y2="210" stroke="#143d40" stroke-width="2"/>
+  <polygon points="293,210 284,205 284,215" fill="#143d40"/>
+  <text x="255" y="198" font-size="8.8" font-weight="600" fill="#143d40">HTTPS</text>
+  <text x="255" y="226" font-size="8.6" fill="#4b6163">REST</text>
+
+  <!-- COLUNA 2: BACKEND FASTAPI + MULTIAGENTES (RENDER) -->
+  <rect x="294" y="68" width="372" height="330" rx="10" fill="#f7fafa" stroke="#335c67" stroke-width="1.6"/>
+  <rect x="294" y="68" width="372" height="30" rx="10" fill="#335c67"/>
+  <rect x="294" y="86" width="372" height="12" fill="#335c67"/>
+  <text x="306" y="88" font-size="11.2" font-weight="700" fill="#ffffff">2. Backend FastAPI &amp; Workflow Multiagente (Render / Docker)</text>
+
+  <!-- Faixa Entrada Multimodal + Gateway PII -->
+  <rect x="306" y="108" width="170" height="62" rx="7" fill="#ffffff" stroke="#335c67" stroke-width="1.2"/>
+  <text x="316" y="125" font-size="10.2" font-weight="700" fill="#132325">Ingestão Multimodal</text>
+  <text x="316" y="140" font-size="9.2" fill="#475569">PDF/DOCX/TXT + Decompositor</text>
+  <text x="316" y="154" font-size="9.2" fill="#475569">OCR (Tesseract) • Voz (Whisper)</text>
+
+  <line x1="476" y1="139" x2="492" y2="139" stroke="#b83523" stroke-width="1.6"/>
+  <polygon points="498,139 490,135 490,143" fill="#b83523"/>
+
+  <rect x="498" y="108" width="156" height="62" rx="7" fill="#fdf3f1" stroke="#b83523" stroke-width="1.3"/>
+  <text x="508" y="125" font-size="10.2" font-weight="700" fill="#991b1b">Gateway Privacidade</text>
+  <text x="508" y="140" font-size="9.2" fill="#7f1d1d">sanitize_pii() local</text>
+  <text x="508" y="154" font-size="9.2" fill="#7f1d1d">Bloqueio clínico (RNF-03)</text>
+
+  <!-- Bloco Orquestrador Multiagente -->
+  <rect x="306" y="182" width="348" height="146" rx="8" fill="#ffffff" stroke="#143d40" stroke-width="1.3"/>
+  <text x="318" y="199" font-size="10.3" font-weight="700" fill="#143d40">Orquestrador Multiagente Sequencial (ADR-12 • /api/v1/agents/adapt)</text>
+
+  <rect x="318" y="209" width="154" height="44" rx="6" fill="#eef3f3" stroke="#143d40" stroke-width="1.1"/>
+  <text x="326" y="226" font-size="9.8" font-weight="700" fill="#132325">A1. Extrator Curricular</text>
+  <text x="326" y="241" font-size="8.9" fill="#475569">Invariantes BNCC &amp; travas</text>
+
+  <line x1="472" y1="231" x2="486" y2="231" stroke="#335c67" stroke-width="1.5"/>
+  <polygon points="492,231 484,227 484,235" fill="#335c67"/>
+
+  <rect x="492" y="209" width="150" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="500" y="226" font-size="9.8" font-weight="700" fill="#1e3a8a">A2. Estrategista RAG</text>
+  <text x="500" y="241" font-size="8.9" fill="#1e40af">Diretivas DUA/MEC [Tn]</text>
+
+  <rect x="318" y="272" width="154" height="44" rx="6" fill="#fef3c7" stroke="#9e5b08" stroke-width="1.1"/>
+  <text x="326" y="289" font-size="9.8" font-weight="700" fill="#78350f">A3. Adaptador</text>
+  <text x="326" y="304" font-size="8.9" fill="#92400e">Reescrita + escopo cirúrgico</text>
+
+  <line x1="472" y1="289" x2="486" y2="289" stroke="#156f4e" stroke-width="1.5"/>
+  <polygon points="492,289 484,285 484,293" fill="#156f4e"/>
+  <line x1="492" y1="302" x2="478" y2="302" stroke="#b83523" stroke-width="1.3" stroke-dasharray="3,2"/>
+  <polygon points="472,302 480,298 480,306" fill="#b83523"/>
+
+  <rect x="492" y="272" width="150" height="44" rx="6" fill="#ecfdf5" stroke="#156f4e" stroke-width="1.1"/>
+  <text x="500" y="289" font-size="9.8" font-weight="700" fill="#065f46">A4. Auditor Fail-Closed</text>
+  <text x="500" y="304" font-size="8.9" fill="#047857">TRCC ≥ 95% • max_retries=2</text>
+
+  <!-- Seta interna A2 -> A3 -->
+  <polyline points="567,253 567,262 395,262 395,267" fill="none" stroke="#335c67" stroke-width="1.3"/>
+  <polygon points="395,272 391,265 399,265" fill="#335c67"/>
+
+  <!-- Barra Observabilidade & Erros -->
+  <rect x="306" y="338" width="348" height="48" rx="7" fill="#132325"/>
+  <text x="318" y="356" font-size="9.8" font-weight="700" fill="#5eead4">Observabilidade &amp; Erros (Middleware HTTP + FastAPI)</text>
+  <text x="318" y="373" font-size="9.1" fill="#e2f1f2">Logger Zero-PII • X-Trace-Id • /api/v1/health • HTTP 400/403/404/422/503</text>
+
+  <!-- Setas Col 2 -> Col 3 -->
+  <line x1="666" y1="125" x2="698" y2="125" stroke="#9e5b08" stroke-width="1.8"/>
+  <polygon points="705,125 696,120 696,130" fill="#9e5b08"/>
+
+  <line x1="666" y1="234" x2="698" y2="234" stroke="#1d4ed8" stroke-width="1.8"/>
+  <polygon points="705,234 696,229 696,239" fill="#1d4ed8"/>
+
+  <line x1="666" y1="342" x2="698" y2="342" stroke="#156f4e" stroke-width="1.8"/>
+  <polygon points="705,342 696,337 696,347" fill="#156f4e"/>
+
+  <!-- COLUNA 3: SERVIÇOS DE IA, RAG & BANCO VETORIAL -->
+  <!-- Card LLM -->
+  <rect x="706" y="68" width="218" height="106" rx="10" fill="#fffbeb" stroke="#9e5b08" stroke-width="1.5"/>
+  <rect x="706" y="68" width="218" height="26" rx="10" fill="#9e5b08"/>
+  <rect x="706" y="84" width="218" height="10" fill="#9e5b08"/>
+  <text x="718" y="86" font-size="10.6" font-weight="700" fill="#ffffff">3. Integração LLM (ADR-11)</text>
+  <text x="718" y="112" font-size="10" font-weight="700" fill="#78350f">Anthropic Claude (Produção)</text>
+  <text x="718" y="126" font-size="9.3" fill="#78350f">claude-haiku-5-5 (effort: low)</text>
+  <text x="718" y="140" font-size="9.3" fill="#92400e">Fallback: claude-sonnet-5-5</text>
+  <text x="718" y="156" font-size="9.1" fill="#78350f">Local: Ollama / Extractive seguro</text>
+
+  <!-- Card RAG -->
+  <rect x="706" y="186" width="218" height="100" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <rect x="706" y="186" width="218" height="26" rx="10" fill="#1d4ed8"/>
+  <rect x="706" y="202" width="218" height="10" fill="#1d4ed8"/>
+  <text x="718" y="204" font-size="10.6" font-weight="700" fill="#ffffff">4. Pipeline RAG Científico</text>
+  <text x="718" y="229" font-size="9.8" font-weight="700" fill="#1e3a8a">1.881 chunks (DUA / MEC / TDAH)</text>
+  <text x="718" y="244" font-size="9.2" fill="#1e40af">• Produção (512 MB): BM25</text>
+  <text x="718" y="258" font-size="9.2" fill="#1e40af">• Docker/4+ GB: Qwen3 + mminilm</text>
+  <text x="718" y="272" font-size="9.2" fill="#1e40af">• Filtro estrito por barreira</text>
+
+  <!-- Card Banco Vetorial Supabase -->
+  <rect x="706" y="298" width="218" height="100" rx="10" fill="#ecfdf5" stroke="#156f4e" stroke-width="1.5"/>
+  <rect x="706" y="298" width="218" height="26" rx="10" fill="#156f4e"/>
+  <rect x="706" y="314" width="218" height="10" fill="#156f4e"/>
+  <text x="718" y="316" font-size="10.6" font-weight="700" fill="#ffffff">5. Banco Vetorial (Supabase)</text>
+  <text x="718" y="340" font-size="9.8" font-weight="700" fill="#065f46">PostgreSQL 17 + pgvector (RLS)</text>
+  <text x="718" y="355" font-size="9.2" fill="#047857">• public.iris_trechos (HNSW 768/1024d)</text>
+  <text x="718" y="369" font-size="9.2" fill="#047857">• docente.* (auth + histórico)</text>
+  <text x="718" y="383" font-size="9.2" font-weight="700" fill="#b83523">• ZERO tabelas de estudantes</text>
+
+  <!-- RODAPÉ: INTEGRAÇÃO DAS ENTREGAS ANTERIORES -->
+  <rect x="36" y="420" width="888" height="118" rx="10" fill="#eef3f3" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="52" y="442" font-size="11.2" font-weight="700" fill="#143d40">Integração Progressiva das Entregas Anteriores do Challenge 2 na Aplicação End-to-End</text>
+
+  <rect x="52" y="454" width="156" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="62" y="471" font-size="9.8" font-weight="700" fill="#143d40">Semana 1 • CBL</text>
+  <text x="62" y="486" font-size="8.9" fill="#475569">Zero-Database, LGPD,</text>
+  <text x="62" y="499" font-size="8.9" fill="#475569">catálogo SSOT e TRCC</text>
+  <text x="62" y="512" font-size="8.9" fill="#475569">≥ 95% (RNF-01..12)</text>
+
+  <rect x="224" y="454" width="166" height="68" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="234" y="471" font-size="9.8" font-weight="700" fill="#1d4ed8">Semanas 2–3 • RAG</text>
+  <text x="234" y="486" font-size="8.9" fill="#475569">Corpus 1.881 chunks,</text>
+  <text x="234" y="499" font-size="8.9" fill="#475569">pgvector HNSW, BM25 e</text>
+  <text x="234" y="512" font-size="8.9" fill="#475569">estudo LLM vs. RAG</text>
+
+  <rect x="406" y="454" width="166" height="68" rx="7" fill="#ffffff" stroke="#9e5b08" stroke-width="1"/>
+  <text x="416" y="471" font-size="9.8" font-weight="700" fill="#9e5b08">Semana 4 • Agentes</text>
+  <text x="416" y="486" font-size="8.9" fill="#475569">Orquestração de 4</text>
+  <text x="416" y="499" font-size="8.9" fill="#475569">agentes + Auditor</text>
+  <text x="416" y="512" font-size="8.9" fill="#475569">auto-corretivo (ADR-12)</text>
+
+  <rect x="588" y="454" width="156" height="68" rx="7" fill="#ffffff" stroke="#335c67" stroke-width="1"/>
+  <text x="598" y="471" font-size="9.8" font-weight="700" fill="#335c67">Semana 5 • Multimodal</text>
+  <text x="598" y="486" font-size="8.9" fill="#475569">OCR (Tesseract por),</text>
+  <text x="598" y="499" font-size="8.9" fill="#475569">análise visual e voz</text>
+  <text x="598" y="512" font-size="8.9" fill="#475569">(faster-whisper + HITL)</text>
+
+  <rect x="760" y="454" width="150" height="68" rx="7" fill="#ecfdf5" stroke="#156f4e" stroke-width="1.2"/>
+  <text x="770" y="471" font-size="9.8" font-weight="700" fill="#065f46">Entrega E2E Atual</text>
+  <text x="770" y="486" font-size="8.9" fill="#047857">App Web 5 etapas,</text>
+  <text x="770" y="499" font-size="8.9" fill="#047857">deploy nuvem, logs</text>
+  <text x="770" y="512" font-size="8.9" fill="#047857">Zero-PII e exportação</text>
+</svg>
