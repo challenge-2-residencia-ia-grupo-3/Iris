@@ -101,7 +101,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               Plataforma Íris
             </h1>
             <p className={`text-xl sm:text-2xl leading-relaxed max-w-[44ch] ${bodyCls}`}>
-              Adaptação pedagógica cirúrgica guiada por evidências científicas para estudantes com TDAH — preservando o rigor curricular sem armazenar dados de alunos.
+              Adaptação pedagógica cirúrgica guiada por evidências científicas para estudantes com barreiras funcionais, preservando o rigor curricular sem armazenar dados de alunos.
             </p>
             <div className={`pt-5 border-t space-y-1.5 text-base ${borderCls} ${bodyCls}`}>
               <p className={`font-bold ${titleCls}`}>
@@ -124,7 +124,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
           <h1
             className={`text-3xl sm:text-4xl lg:text-[2.7rem] font-extrabold tracking-[-0.025em] leading-[1.08] max-w-[28ch] text-balance ${titleCls}`}
           >
-            Adaptar provas sem empobrecer o currículo nem expor o estudante
+            Adaptar atividades sem empobrecer o currículo nem expor o estudante
           </h1>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -198,7 +198,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               <p className={`font-mono text-2xl sm:text-3xl font-extrabold ${tealCls}`}>OCR + Voz</p>
               <h2 className={`text-base font-extrabold ${titleCls}`}>ML local em memória</h2>
               <p className={`text-sm leading-snug ${bodyCls}`}>
-                Tesseract, faster-whisper, Qwen3 e mminilm processam provas e áudio sem nuvem externa.
+                Tesseract, faster-whisper, Qwen3 e mminilm processam atividades, provas e áudio sem nuvem externa.
               </p>
             </div>
             <div className="space-y-1">
