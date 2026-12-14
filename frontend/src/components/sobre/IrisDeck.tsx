@@ -50,6 +50,7 @@ import {
   ProductionTelemetryBoard,
   ScaffoldingDemoWidget,
 } from "./SlideVisuals";
+import { GlossarySlide, QuizSlide } from "./SupportSlides";
 
 const FIFTEEN_MIN_SECONDS = 15 * 60;
 
@@ -62,6 +63,7 @@ function formatTimer(seconds: number): string {
 }
 
 function formatDurationPt(minutes: number): string {
+  if (minutes === 0) return "apoio";
   if (Number.isInteger(minutes)) return `${minutes} min`;
   return `${minutes.toFixed(minutes * 4 % 2 === 0 ? 1 : 2).replace(".", ",")} min`;
 }
@@ -691,6 +693,12 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
           </div>
         </div>
       );
+
+    case "glossario":
+      return <GlossarySlide isDark={isDark} printMode={printMode} />;
+
+    case "quiz":
+      return <QuizSlide isDark={isDark} printMode={printMode} />;
 
     default:
       return null;

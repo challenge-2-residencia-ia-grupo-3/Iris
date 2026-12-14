@@ -163,6 +163,25 @@ export const SLIDES_META: SlideMeta[] = [
     durationMin: 0.5,
     speakerBlock: "Bloco 5",
   },
+  // Material de apoio: fora dos 15 minutos da fala (durationMin 0).
+  {
+    id: "glossario",
+    number: 17,
+    title: "Glossário de siglas",
+    group: "Encerramento",
+    criterionLabel: "Apoio · Glossário",
+    durationMin: 0,
+    speakerBlock: "Apoio",
+  },
+  {
+    id: "quiz",
+    number: 18,
+    title: "Quiz: 5 perguntas sobre a Íris",
+    group: "Encerramento",
+    criterionLabel: "Apoio · Quiz",
+    durationMin: 0,
+    speakerBlock: "Apoio",
+  },
 ];
 
 export const TOTAL_PRESENTATION_MINUTES = SLIDES_META.reduce(
@@ -718,4 +737,112 @@ export const TEAM_MEMBERS = [
   "Matheus Rosa",
   "Samantha Yumi",
   "Sarah Gleice",
+];
+
+export interface GlossaryItem {
+  term: string;
+  expansion: string;
+  meaning: string;
+}
+
+/** Siglas usadas na apresentação, em ordem alfabética (slide "glossario"). */
+export const GLOSSARY_ITEMS: GlossaryItem[] = [
+  { term: "ADR", expansion: "Architecture Decision Record", meaning: "Registro de uma escolha técnica, da alternativa descartada e do motivo." },
+  { term: "API", expansion: "Application Programming Interface", meaning: "Porta pela qual a tela conversa com o servidor da Íris." },
+  { term: "BM25", expansion: "Best Matching 25", meaning: "Busca por palavra: acha trechos da base que repetem os termos da pergunta." },
+  { term: "BNCC", expansion: "Base Nacional Comum Curricular", meaning: "Habilidades oficiais de cada ano; a Íris preserva o verbo da habilidade." },
+  { term: "CI/CD", expansion: "Integração e Entrega Contínuas", meaning: "Testes e publicação automáticos a cada mudança no código." },
+  { term: "DUA", expansion: "Desenho Universal para a Aprendizagem", meaning: "Várias formas de acesso ao mesmo conteúdo, sem baixar a exigência." },
+  { term: "HITL", expansion: "Human in the Loop", meaning: "O professor revisa e aprova antes de qualquer exportação." },
+  { term: "LGPD", expansion: "Lei Geral de Proteção de Dados", meaning: "Protege dados pessoais; o Art. 14 trata de crianças e adolescentes." },
+  { term: "LLM", expansion: "Large Language Model", meaning: "Modelo que gera texto, como o Claude Haiku ou o Llama." },
+  { term: "ML", expansion: "Machine Learning", meaning: "Modelos que aprendem padrões a partir de dados." },
+  { term: "OCR", expansion: "Optical Character Recognition", meaning: "Leitura do texto que está dentro de uma imagem ou de um PDF escaneado." },
+  { term: "PII", expansion: "Personally Identifiable Information", meaning: "Dado pessoal: nome, CPF, e-mail, escola." },
+  { term: "RAG", expansion: "Retrieval-Augmented Generation", meaning: "Resposta apoiada em trechos buscados numa base científica, com a fonte citada." },
+  { term: "RNF", expansion: "Requisito Não Funcional", meaning: "Meta de qualidade do sistema: tempo, privacidade, acessibilidade." },
+  { term: "TRCC", expansion: "Taxa de Retenção de Conceitos-Chave", meaning: "Parte dos conceitos obrigatórios mantida no texto adaptado; meta de 95% ou mais." },
+  { term: "WCAG", expansion: "Web Content Accessibility Guidelines", meaning: "Diretrizes internacionais de acessibilidade para páginas web." },
+];
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  slideRef: string;
+}
+
+/** Cinco perguntas sobre a apresentação (slide "quiz"); cada uma remete ao slide de onde sai a resposta. */
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: "pii",
+    question: "O que a Íris faz com o nome do aluno, a escola e o CPF antes de enviar o material para a IA?",
+    options: [
+      "Guarda no banco, para o histórico do professor",
+      "Troca por marcadores como [ESTUDANTE], [ESCOLA] e [CPF]",
+      "Envia para a IA, para personalizar a adaptação",
+      "Pede autorização ao responsável do aluno",
+    ],
+    correctIndex: 1,
+    explanation:
+      "Os dados pessoais são trocados antes de qualquer processamento; nenhum dado de aluno é guardado.",
+    slideRef: "Slide 7 · Etapa 1",
+  },
+  {
+    id: "nivel-2",
+    question: "Na questão 2x + 6 = 14, o que muda no Nível 2 (Moderado)?",
+    options: [
+      "A resposta x = 4 aparece como dica",
+      "A verificação é retirada para simplificar",
+      "Os dois comandos viram uma lista de etapas com caixas de conferência",
+      "A equação é trocada por uma mais fácil",
+    ],
+    correctIndex: 2,
+    explanation: "Muda a forma; o conteúdo e a habilidade avaliada ficam iguais, e o gabarito nunca é entregue.",
+    slideRef: "Slide 8 · Andaime",
+  },
+  {
+    id: "auditor",
+    question: "Qual é o papel do Auditor na cadeia de agentes?",
+    options: [
+      "Buscar as fontes científicas da base",
+      "Transcrever a observação do professor por voz",
+      "Conferir se ao menos 95% dos conceitos-chave continuam no texto e, se falhar, pedir revisão humana",
+      "Escolher o nível de suporte do aluno",
+    ],
+    correctIndex: 2,
+    explanation:
+      "O Auditor é o freio da cadeia: depois de duas novas tentativas sem aprovação, o texto vai para revisão do professor.",
+    slideRef: "Slide 5 · Agentes",
+  },
+  {
+    id: "bm25",
+    question: "Por que a versão em produção usa a busca por palavra (BM25), e não a busca por sentido?",
+    options: [
+      "A busca por palavra acha mais trechos certos",
+      "A LGPD proíbe a busca por sentido",
+      "A busca por sentido não cabe nos 512 MB de memória do servidor gratuito",
+      "A busca por sentido não funciona em português",
+    ],
+    correctIndex: 2,
+    explanation:
+      "A busca por sentido teve 2,2 vezes mais precisão, mas exige mais memória; o mesmo código a liga num servidor maior.",
+    slideRef: "Slides 6 e 10 · Decisões e custos",
+  },
+  {
+    id: "ancora",
+    question:
+      "A concordância entre os juízes de IA e a avaliação humana foi baixa (kappa entre −0,12 e 0,13). O que isso indica?",
+    options: [
+      "Os juízes de IA podem substituir o professor",
+      "A revisão do professor na Etapa 5 continua indispensável",
+      "A base científica tem fontes inventadas",
+      "A meta de retenção de conceitos não foi cumprida",
+    ],
+    correctIndex: 1,
+    explanation: "Sem concordância com pessoas, nota de juiz de IA não basta como aprovação; quem decide é o docente.",
+    slideRef: "Slide 15 · Âncora humana",
+  },
 ];
