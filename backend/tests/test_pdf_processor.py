@@ -998,6 +998,123 @@ class TestPdfMemoryAndBBoxGuardsEtapa4B2(unittest.TestCase):
                     f"Cobertura insuficiente da figura em página com rotação {rot}°: {red_fraction:.2%}",
                 )
 
+    def test_recorte_imagens_pagina_rotacionada_cropbox_bleed_e_multiplas_figuras(self) -> None:
+        """Issue #153: valida recorte exato em páginas rotacionadas (90°, 180°, 270°) com cropbox, sangria e múltiplas figuras."""
+        red_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (220, 20, 20)).save(red_buf, format="PNG")
+        red_bytes = red_buf.getvalue()
+
+        blue_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (20, 40, 220)).save(blue_buf, format="PNG")
+        blue_bytes = blue_buf.getvalue()
+
+        # 1. CropBox deslocado + rotações 90°, 180°, 270°
+        for rot in (90, 180, 270):
+            with self.subTest(cenario="cropbox_deslocado", rotation=rot):
+                doc = fitz.open()
+                page = doc.new_page(width=500, height=700)
+                page.set_cropbox(fitz.Rect(50, 60, 450, 660))
+                page.insert_text((80, 90), "Questão 1 com cropbox deslocado para validação de recorte.", fontsize=11)
+                page.insert_image(fitz.Rect(100, 150, 300, 250), stream=red_bytes)
+                page.set_rotation(rot)
+                pdf_bytes = doc.tobytes()
+                doc.close()
+
+                res = inspect_and_classify_pdf(pdf_bytes)
+                self.assertEqual(len(res.pages[0].image_regions), 1)
+                crop = render_pdf_region_image(
+                    pdf_bytes, page_number=1, bbox=res.pages[0].image_regions[0].bbox, dpi=72, as_pil=True
+                ).convert("RGB")
+                pixels = list(crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata())
+                red_frac = sum(1 for r, g, b in pixels if r > 180 and g < 80 and b < 80) / max(1, len(pixels))
+                crop.close()
+                self.assertGreaterEqual(red_frac, 0.98)
+
+        # 2. Imagem sangrada (bleed) além da borda + rotações 90°, 180°, 270°
+        for rot in (90, 180, 270):
+            with self.subTest(cenario="bleed_rotacionado", rotation=rot):
+                doc = fitz.open()
+                page = doc.new_page(width=400, height=600)
+                page.insert_text((40, 40), "Questão 1 com imagem sangrada além da borda da página.", fontsize=11)
+                page.insert_image(fitz.Rect(-20, 100, 180, 220), stream=red_bytes)
+                page.set_rotation(rot)
+                pdf_bytes = doc.tobytes()
+                doc.close()
+
+                res = inspect_and_classify_pdf(pdf_bytes)
+                self.assertEqual(len(res.pages[0].image_regions), 1)
+                crop = render_pdf_region_image(
+                    pdf_bytes, page_number=1, bbox=res.pages[0].image_regions[0].bbox, dpi=72, as_pil=True
+                ).convert("RGB")
+                pixels = list(crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata())
+                red_frac = sum(1 for r, g, b in pixels if r > 180 and g < 80 and b < 80) / max(1, len(pixels))
+                crop.close()
+                self.assertGreaterEqual(red_frac, 0.98)
+
+        # 3. Duas figuras distintas em quadrantes opostos + rotações 90°, 180°, 270°
+        for rot in (90, 180, 270):
+            with self.subTest(cenario="duas_figuras_quadrantes", rotation=rot):
+                doc = fitz.open()
+                page = doc.new_page(width=400, height=600)
+                page.insert_text((40, 40), "Questão com duas figuras distintas em quadrantes opostos.", fontsize=11)
+                page.insert_image(fitz.Rect(30, 80, 180, 180), stream=red_bytes)
+                page.insert_image(fitz.Rect(210, 350, 360, 480), stream=blue_bytes)
+                page.set_rotation(rot)
+                pdf_bytes = doc.tobytes()
+                doc.close()
+
+                res = inspect_and_classify_pdf(pdf_bytes)
+                regions = res.pages[0].image_regions
+                self.assertEqual(len(regions), 2)
+                dominant_colors = set()
+                for reg in regions:
+                    crop = render_pdf_region_image(
+                        pdf_bytes, page_number=1, bbox=reg.bbox, dpi=72, as_pil=True
+                    ).convert("RGB")
+                    pixels = list(crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata())
+                    red_frac = sum(1 for r, g, b in pixels if r > 180 and g < 80 and b < 80) / max(1, len(pixels))
+                    blue_frac = sum(1 for r, g, b in pixels if b > 180 and r < 80 and g < 80) / max(1, len(pixels))
+                    crop.close()
+                    if red_frac >= 0.98:
+                        dominant_colors.add("red")
+                    elif blue_frac >= 0.98:
+                        dominant_colors.add("blue")
+                self.assertEqual(dominant_colors, {"red", "blue"})
+
+    def test_text_blocks_alinhados_com_image_regions_em_coordenadas_exibicao(self) -> None:
+        """Issue #153: text_blocks devem compartilhar o mesmo espaço de coordenadas de exibição (y0) que image_regions."""
+        fig_buf = io.BytesIO()
+        Image.new("RGB", (200, 100), (30, 120, 220)).save(fig_buf, format="PNG")
+        fig_bytes = fig_buf.getvalue()
+
+        for rot in (0, 90, 180, 270):
+            with self.subTest(rotation=rot):
+                doc = fitz.open()
+                page = doc.new_page(width=400, height=600)
+                page.insert_text((40, 40), "Questao 1 topo da pagina.", fontsize=11)
+                page.insert_image(fitz.Rect(50, 120, 250, 220), stream=fig_bytes)
+                page.insert_text((40, 300), "Questao 2 base da pagina.", fontsize=11)
+                page.set_rotation(rot)
+                pdf_bytes = doc.tobytes()
+                doc.close()
+
+                res = inspect_and_classify_pdf(pdf_bytes)
+                p_info = res.pages[0]
+                self.assertEqual(len(p_info.text_blocks), 2)
+                self.assertEqual(len(p_info.image_regions), 1)
+                # Todos os blocos devem estar dentro dos limites físicos de exibição (page_width x page_height)
+                for tb in p_info.text_blocks:
+                    self.assertGreaterEqual(tb.bbox[0], -1e-3)
+                    self.assertGreaterEqual(tb.bbox[1], -1e-3)
+                    self.assertLessEqual(tb.bbox[2], p_info.page_width + 1e-3)
+                    self.assertLessEqual(tb.bbox[3], p_info.page_height + 1e-3)
+                # Em 0° e 180°, a figura permanece verticalmente entre os dois blocos de texto (y0 intermediário)
+                if rot in (0, 180):
+                    y_texts = sorted(tb.bbox[1] for tb in p_info.text_blocks)
+                    y_img = p_info.image_regions[0].bbox[1]
+                    self.assertGreater(y_img, y_texts[0])
+                    self.assertLess(y_img, y_texts[1])
+
 
 if __name__ == "__main__":
     unittest.main()

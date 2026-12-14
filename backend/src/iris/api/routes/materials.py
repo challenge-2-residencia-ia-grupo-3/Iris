@@ -53,6 +53,7 @@ from iris.parsers.pdf_processor import (
     PdfProcessingError,
     PdfRenderError,
     PdfRenderPixelLimitError,
+    TextBlock,
     inspect_and_classify_pdf,
     render_pdf_page_image,
     render_pdf_region_image,
@@ -325,6 +326,42 @@ def _is_text_redundant(candidate: str, existing_texts: list[str]) -> bool:
     return False
 
 
+def _interleave_mixed_page_fragments(
+    native_text: str,
+    text_blocks: tuple[TextBlock, ...],
+    ocr_fragments: list[tuple[float, float, str]],
+) -> list[str]:
+    """Intercala blocos de texto nativo e textos OCR de figuras pela coordenada espacial `(y0, x0)`.
+
+    Preserva a ordem real de leitura de páginas mistas (ex.: enunciado acima da figura ->
+    texto extraído da figura -> questão abaixo da figura). Quando não houver `text_blocks`
+    disponíveis (ex.: fixtures sintéticas sem coordenadas), faz fallback seguro mantendo
+    o texto nativo seguido dos fragmentos OCR ordenados por `(y0, x0)`.
+    """
+    if text_blocks:
+        positioned: list[tuple[float, float, int, int, str]] = []
+        for idx, tb in enumerate(text_blocks):
+            clean = tb.text.strip()
+            if clean:
+                positioned.append((round(tb.bbox[1], 2), round(tb.bbox[0], 2), 0, idx, clean))
+        for idx, (y0, x0, text) in enumerate(ocr_fragments):
+            clean = text.strip()
+            if clean:
+                positioned.append((round(y0, 2), round(x0, 2), 1, idx, clean))
+        positioned.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+        return [item[4] for item in positioned]
+
+    fallback_parts: list[str] = []
+    if native_text and native_text.strip():
+        fallback_parts.append(native_text.strip())
+    ordered_ocr = sorted(
+        ((round(y0, 2), round(x0, 2), idx, text.strip()) for idx, (y0, x0, text) in enumerate(ocr_fragments) if text.strip()),
+        key=lambda item: (item[0], item[1], item[2]),
+    )
+    fallback_parts.extend(item[3] for item in ordered_ocr)
+    return fallback_parts
+
+
 def _inspect_pdf_for_upload(content: bytes) -> PdfInspectionResult:
     """Valida limites e inspeciona/classifica o PDF sem reter semáforo de OCR."""
     validate_ocr_file_size_limit(content)
@@ -521,7 +558,14 @@ def _run_multimodal_pdf_pipeline(
                     processing_warnings.append(f"Página {page_num}: erro inesperado durante a leitura OCR.")
 
             elif page_info.page_type == PdfPageType.MIXED:
-                # Página mista: preserva sempre o texto nativo e aplica OCR nas regiões de imagem
+                # Página mista: preserva sempre o texto nativo e intercala OCR das figuras por (y0, x0)
+                page_text_blocks = getattr(page_info, "text_blocks", ()) or ()
+                dedup_pool: list[str] = list(page_parts)
+                for tb in page_text_blocks:
+                    if tb.text.strip():
+                        dedup_pool.append(tb.text.strip())
+                ocr_fragments: list[tuple[float, float, str]] = []
+
                 for idx, region in enumerate(page_info.image_regions, start=1):
                     region_img = None
                     try:
@@ -550,8 +594,9 @@ def _run_multimodal_pdf_pipeline(
                         reg_ocr = extract_text_from_page_image(region_img, page_number=page_num)
                         if reg_ocr.has_text and reg_ocr.raw_text.strip():
                             cand_text = reg_ocr.raw_text.strip()
-                            if not _is_text_redundant(cand_text, page_parts):
-                                page_parts.append(cand_text)
+                            if not _is_text_redundant(cand_text, dedup_pool):
+                                ocr_fragments.append((region.bbox[1], region.bbox[0], cand_text))
+                                dedup_pool.append(cand_text)
                     except (OcrDependencyError, OcrEngineNotFoundError, OcrLanguageError) as err:
                         ocr_infra_error = ocr_infra_error or err
                         if page_num not in ocr_unavailable_pages:
@@ -598,6 +643,13 @@ def _run_multimodal_pdf_pipeline(
                             except Exception:
                                 pass
                             region_img = None
+
+                if ocr_fragments:
+                    page_parts = _interleave_mixed_page_fragments(
+                        page_info.native_text,
+                        page_text_blocks,
+                        ocr_fragments,
+                    )
 
             if page_parts:
                 page_texts.append("\n\n".join(page_parts))

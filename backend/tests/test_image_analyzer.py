@@ -464,6 +464,198 @@ class TestImageAnalyzer(unittest.TestCase):
         self.assertEqual(analysis.width, 300)
         self.assertEqual(analysis.height, 600)
 
+    # ==========================================================================
+    # 3. Testes de Recalibração: Texto Corrido Denso vs. Poluição Gráfica (#153)
+    # ==========================================================================
+
+    @unittest.skipUnless(HAS_PILLOW, "Requer a biblioteca Pillow (PIL) instalada no ambiente")
+    def test_texto_corrido_denso_11pt_nao_classifica_como_alta_poluicao(self) -> None:
+        """Issue #153 (ponto 6 PR #142): página densa só de texto corpo 11 não deve sair como 'alta'."""
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("Requer PyMuPDF (fitz) para renderizar texto corpo 11")
+
+        doc = fitz.open()
+        page = doc.new_page(width=595, height=842)
+        line = (
+            "A Revolucao Industrial transformou profundamente as relacoes de trabalho e a organizacao "
+            "urbana na Europa a partir do seculo XVIII com maquinas a vapor."
+        )
+        y = 31.0
+        while y < page.rect.height - 20:
+            page.insert_text((20, y), line[:105], fontsize=11, fontname="helv")
+            y += 13.0
+        png_bytes = page.get_pixmap(dpi=150).tobytes("png")
+        doc.close()
+
+        analysis = analyze_page_image(png_bytes, page_number=1, page_type="scanned")
+        self.assertGreater(analysis.edge_density, 0.20)
+        self.assertGreater(analysis.whitespace_ratio, 0.65)
+        self.assertNotEqual(analysis.clutter_level, "alta")
+        self.assertFalse(analysis.possible_visual_clutter)
+
+    @unittest.skipUnless(HAS_PILLOW, "Requer a biblioteca Pillow (PIL) instalada no ambiente")
+    def test_texto_corrido_denso_papel_reciclado_nao_gera_falso_positivo(self) -> None:
+        """Texto denso em papel creme/reciclado (whitespace_ratio=0) não deve ser rotulado como alta poluição."""
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("Requer PyMuPDF (fitz)")
+
+        doc = fitz.open()
+        page = doc.new_page(width=595, height=842)
+        page.draw_rect(page.rect, fill=(0.94, 0.91, 0.84))
+        line = (
+            "A Revolucao Industrial transformou profundamente as relacoes de trabalho e a organizacao "
+            "urbana na Europa a partir do seculo XVIII com maquinas a vapor."
+        )
+        y = 36.0
+        while y < page.rect.height - 25:
+            page.insert_text((25, y), line[:100], fontsize=11, fontname="helv")
+            y += 13.0
+        png_bytes = page.get_pixmap(dpi=150).tobytes("png")
+        doc.close()
+
+        analysis = analyze_page_image(png_bytes, page_number=1, page_type="scanned")
+        self.assertNotEqual(analysis.clutter_level, "alta")
+        self.assertFalse(analysis.possible_visual_clutter)
+
+    @unittest.skipUnless(HAS_PILLOW, "Requer a biblioteca Pillow (PIL) instalada no ambiente")
+    def test_pagina_coberta_de_figuras_coloridas_classifica_alta_poluicao(self) -> None:
+        """Issue #153 (ponto 6 PR #142): página coberta de figuras coloridas deve sair 'alta' e sinalizada."""
+        img = Image.new("RGB", (600, 840), color=(255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        palette = [
+            (230, 50, 50),
+            (50, 150, 230),
+            (50, 200, 80),
+            (240, 190, 25),
+            (180, 75, 205),
+            (240, 115, 40),
+        ]
+        idx = 0
+        for row in range(4):
+            for col in range(3):
+                x0 = 25 + col * 185
+                y0 = 30 + row * 198
+                draw.rectangle([(x0, y0), (x0 + 170, y0 + 180)], fill=palette[idx % len(palette)], outline=(20, 20, 20), width=2)
+                idx += 1
+
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        analysis = analyze_page_image(buf.getvalue(), page_number=1, page_type="mixed")
+
+        self.assertLess(analysis.edge_density, 0.10)
+        self.assertEqual(analysis.clutter_level, "alta")
+        self.assertTrue(analysis.possible_visual_clutter)
+
+    @unittest.skipUnless(HAS_PILLOW, "Requer a biblioteca Pillow (PIL) instalada no ambiente")
+    def test_pagina_figuras_pastel_e_pb_classificam_alta_poluicao(self) -> None:
+        """Figuras pastel (alta saturação relativa) e figuras sombreadas em P&B devem sinalizar alta concentração."""
+        # 1. Blocos pastel sobre fundo branco
+        img_pastel = Image.new("RGB", (600, 840), color=(255, 255, 255))
+        draw_p = ImageDraw.Draw(img_pastel)
+        pastel_boxes = [
+            ((30, 120, 290, 350), (255, 205, 205)),
+            ((310, 120, 570, 350), (200, 232, 255)),
+            ((30, 370, 290, 600), (205, 250, 212)),
+            ((310, 370, 570, 600), (255, 245, 190)),
+            ((30, 620, 570, 810), (240, 205, 255)),
+        ]
+        for box, color in pastel_boxes:
+            draw_p.rectangle(box, fill=color, outline=(80, 80, 80), width=2)
+        buf_p = io.BytesIO()
+        img_pastel.save(buf_p, format="PNG")
+        res_pastel = analyze_page_image(buf_p.getvalue(), page_number=1, page_type="mixed")
+        self.assertEqual(res_pastel.clutter_level, "alta")
+        self.assertTrue(res_pastel.possible_visual_clutter)
+
+        # 2. Blocos sombreados em escala de cinza (prova fotocopiada P&B)
+        img_pb = Image.new("RGB", (600, 840), color=(255, 255, 255))
+        draw_g = ImageDraw.Draw(img_pb)
+        for row in range(4):
+            for col in range(3):
+                shade = 70 + ((row + col) % 3) * 45
+                x0 = 25 + col * 185
+                y0 = 30 + row * 198
+                draw_g.rectangle([(x0, y0), (x0 + 170, y0 + 180)], fill=(shade, shade, shade), outline=(0, 0, 0), width=2)
+        buf_g = io.BytesIO()
+        img_pb.save(buf_g, format="PNG")
+        res_pb = analyze_page_image(buf_g.getvalue(), page_number=1, page_type="scanned")
+        self.assertEqual(res_pb.clutter_level, "alta")
+        self.assertTrue(res_pb.possible_visual_clutter)
+
+    @unittest.skipUnless(HAS_PILLOW, "Requer a biblioteca Pillow (PIL) instalada no ambiente")
+    def test_pagina_mista_limpa_e_fundo_colorido_uniforme_sem_falso_positivo(self) -> None:
+        """Uma única figura moderada (~12%) ou fundo colorido liso sem figuras concorrentes não deve sair 'alta'."""
+        img_clean = Image.new("RGB", (600, 840), color=(255, 255, 255))
+        draw = ImageDraw.Draw(img_clean)
+        draw.rectangle([(150, 200), (450, 400)], fill=(50, 150, 230), outline=(0, 0, 0), width=2)
+        buf_c = io.BytesIO()
+        img_clean.save(buf_c, format="PNG")
+        res_clean = analyze_page_image(buf_c.getvalue(), page_number=1, page_type="mixed")
+        self.assertIn(res_clean.clutter_level, ("baixa", "moderada"))
+        self.assertFalse(res_clean.possible_visual_clutter)
+
+        img_uniform = Image.new("RGB", (300, 300), color=(220, 40, 40))
+        buf_u = io.BytesIO()
+        img_uniform.save(buf_u, format="PNG")
+        res_uniform = analyze_page_image(buf_u.getvalue(), page_number=1, page_type="image")
+        self.assertEqual(res_uniform.clutter_level, "baixa")
+        self.assertFalse(res_uniform.possible_visual_clutter)
+
+    @unittest.skipUnless(HAS_PILLOW, "Requer a biblioteca Pillow (PIL) instalada no ambiente")
+    def test_prova_mista_uma_figura_media_e_foto_texto_com_sombra_moderada_nao_sao_alta(self) -> None:
+        """Revisão PR #153: prova limpa com 1 figura média (~26%, respiro >= 60%) e texto com sombra leve não devem sair 'alta'."""
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("Requer PyMuPDF (fitz)")
+
+        line = (
+            "A Revolucao Industrial transformou profundamente as relacoes de trabalho e a organizacao "
+            "urbana na Europa a partir do seculo XVIII com maquinas a vapor."
+        )
+
+        # 1. Prova mista limpa: texto + 1 única figura média (~26% da área) com bom respiro branco (~64%)
+        doc_mixed = fitz.open()
+        p_mixed = doc_mixed.new_page(width=595, height=842)
+        for yy in range(40, 260, 14):
+            p_mixed.insert_text((35, yy), line[:95], fontsize=11, fontname="helv")
+        p_mixed.draw_rect(fitz.Rect(80, 290, 515, 590), color=(0, 0, 0), fill=(0.25, 0.55, 0.75), width=2)
+        for yy in range(620, 810, 14):
+            p_mixed.insert_text((35, yy), line[:95], fontsize=11, fontname="helv")
+        png_mixed = p_mixed.get_pixmap(dpi=150).tobytes("png")
+        doc_mixed.close()
+
+        res_mixed = analyze_page_image(png_mixed, page_number=1, page_type="mixed")
+        self.assertEqual(res_mixed.clutter_level, "moderada")
+        self.assertFalse(res_mixed.possible_visual_clutter)
+
+        # 2. Foto de página 100% textual densa com gradiente moderado de sombra (-40 de luminância)
+        doc_txt = fitz.open()
+        p_txt = doc_txt.new_page(width=595, height=842)
+        y = 31.0
+        while y < p_txt.rect.height - 20:
+            p_txt.insert_text((20, y), line[:105], fontsize=11, fontname="helv")
+            y += 13.0
+        img_shadow = Image.open(io.BytesIO(p_txt.get_pixmap(dpi=150).tobytes("png"))).convert("RGB")
+        doc_txt.close()
+
+        w, h = img_shadow.size
+        px = img_shadow.load()
+        for yy in range(h):
+            delta = int(40 * (yy / h))
+            for xx in range(w):
+                r, g, b = px[xx, yy]
+                px[xx, yy] = (max(0, r - delta), max(0, g - delta), max(0, b - delta))
+
+        res_shadow = analyze_page_image(img_shadow, page_number=1, page_type="image")
+        img_shadow.close()
+        self.assertNotEqual(res_shadow.clutter_level, "alta")
+        self.assertFalse(res_shadow.possible_visual_clutter)
+
 
 if __name__ == "__main__":
     unittest.main()
