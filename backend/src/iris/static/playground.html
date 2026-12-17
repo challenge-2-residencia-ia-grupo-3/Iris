@@ -1302,9 +1302,80 @@
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
     }
+
+    /* Portão de login administrativo (ativo em produção) e selo de sessão */
+    .admin-gate {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      background: var(--paper);
+    }
+    .admin-gate[hidden] { display: none; }
+    .admin-gate-card {
+      width: 100%; max-width: 440px;
+      background: var(--surface); border: 1px solid var(--hairline-strong);
+      border-radius: 10px; padding: 1.75rem;
+      box-shadow: 0 18px 42px rgba(13, 31, 33, 0.14);
+      display: grid; gap: 1rem;
+    }
+    .admin-gate-head { display: flex; align-items: center; gap: 0.7rem; }
+    .admin-gate-head img { width: 30px; height: 30px; border-radius: 6px; }
+    .admin-gate-title { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+    .admin-gate-desc { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+    .admin-gate-form { display: grid; gap: 0.8rem; }
+    .admin-gate-field { display: grid; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+    .admin-gate-field input {
+      width: 100%; padding: 0.58rem 0.75rem; border-radius: 6px;
+      border: 1px solid var(--hairline-strong); background: var(--paper); color: var(--ink);
+      font-family: var(--font-sans); font-size: 0.9rem;
+    }
+    .admin-gate-err {
+      margin: 0; padding: 0.55rem 0.75rem; border-radius: 6px;
+      background: var(--vermilion-soft); border: 1px solid var(--vermilion);
+      color: var(--texto-ruim); font-size: 0.82rem; font-weight: 600;
+    }
+    .admin-gate-err[hidden] { display: none; }
+    .admin-session-box {
+      margin-bottom: 0.9rem; padding: 0.65rem 0.75rem; border-radius: 6px;
+      background: var(--rail-elevated); border: 1px solid var(--rail-border);
+      display: grid; gap: 0.45rem; font-size: 0.76rem; color: var(--rail-ink);
+    }
+    .admin-session-box[hidden] { display: none; }
+    .admin-session-email { font-family: var(--font-mono); font-size: 0.72rem; color: var(--rail-muted); overflow-wrap: anywhere; }
+    .admin-readonly-pill {
+      display: inline-block; width: fit-content; padding: 0.12rem 0.45rem; border-radius: 4px;
+      background: var(--rail-active); color: var(--rail-ink); font-size: 0.68rem; font-weight: 600;
+    }
+    .admin-logout-btn {
+      width: 100%; padding: 0.4rem 0.6rem; border-radius: 5px; cursor: pointer;
+      background: transparent; border: 1px solid var(--rail-border); color: var(--rail-ink);
+      font-family: var(--font-sans); font-size: 0.76rem; font-weight: 600;
+    }
+    .admin-logout-btn:hover { background: var(--rail-active); }
   </style>
 </head>
 <body>
+  <div id="admin-gate" class="admin-gate" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title" hidden>
+    <div class="admin-gate-card">
+      <div class="admin-gate-head">
+        <img src="/favicon.png" alt="" width="30" height="30" />
+        <h2 id="admin-gate-title" class="admin-gate-title">Painel de Qualidade — Acesso Administrativo</h2>
+      </div>
+      <p class="admin-gate-desc">
+        Em produção, as métricas do RAG e as telas de verificação exigem autenticação de administrador (<code>IRIS_ADMIN_EMAILS</code>) para proteger trechos do corpus e evitar execuções não autorizadas.
+      </p>
+      <form id="admin-login-form" class="admin-gate-form" onsubmit="submitAdminLogin(event)">
+        <label class="admin-gate-field">E-mail administrativo
+          <input type="email" id="admin-email" autocomplete="username" required placeholder="admin@instituicao.br" />
+        </label>
+        <label class="admin-gate-field">Senha
+          <input type="password" id="admin-password" autocomplete="current-password" required placeholder="Sua senha docente" />
+        </label>
+        <p id="admin-login-erro" class="admin-gate-err" aria-live="polite" hidden></p>
+        <button type="submit" id="btn-admin-login" class="btn btn-primary">Entrar no painel</button>
+      </form>
+    </div>
+  </div>
   <div class="app-shell">
     <aside class="field-rail" aria-label="Navegação e telemetria">
       <div>
@@ -1373,6 +1444,12 @@
       </div>
 
       <div class="rail-footer">
+        <div id="admin-session-box" class="admin-session-box" hidden>
+          <div><strong>Admin autenticado</strong></div>
+          <div id="admin-session-email" class="admin-session-email"></div>
+          <span id="admin-readonly-pill" class="admin-readonly-pill" hidden>Modo somente leitura</span>
+          <button type="button" id="admin-logout-btn" class="admin-logout-btn" onclick="logoutAdmin()">Sair (Admin)</button>
+        </div>
         <button type="button" class="tema-btn" id="tema-btn" onclick="alternarTema()" aria-pressed="false">
           <svg class="tema-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           <svg class="tema-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1843,7 +1920,7 @@ Questão 2: Observe a tabela de temperaturas, calcule a média da semana e justi
         <span class="bancada-selo">em avaliação</span>
         <div class="btn-row">
           <button type="button" id="btn-bancada-gerar" class="btn btn-secondary" onclick="gerarBancadaDeNovo()" title="Roda as verificações de qualidade sem modelo contra o código atual do produto e gera a página (alguns minutos). As telas medidas com modelo continuam vindo do retrato.">Medir de novo sem modelo</button>
-          <a class="btn btn-secondary" href="/verificacoes/" target="_blank" rel="noopener">Abrir o painel inteiro</a>
+          <a id="btn-bancada-abrir" class="btn btn-secondary" href="/verificacoes/" target="_blank" rel="noopener" onclick="abrirBancadaInteira(event)">Abrir o painel inteiro</a>
         </div>
       </div>
       <p class="bancada-nota" id="bancada-nota" aria-live="polite"></p>
@@ -1947,8 +2024,160 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
       escolarQuestoes: [],
       escolarSelecionadaId: null,
       escolarRunData: null,
-      escolarFiltroTimer: null
+      escolarFiltroTimer: null,
+      adminRequired: false,
+      readOnlyProd: false,
+      adminUser: null,
+      bancadaBlobUrl: null,
+      bancadaDesiredSid: null
     };
+
+    const ADMIN_TOKEN_KEY = 'iris_admin_access_token';
+    const ADMIN_EMAIL_KEY = 'iris_admin_email';
+    const ADMIN_NAME_KEY = 'iris_admin_name';
+
+    function getAdminToken() {
+      try { return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''; } catch (_) { return ''; }
+    }
+
+    function setAdminSession(token, user) {
+      try {
+        sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+        sessionStorage.setItem(ADMIN_EMAIL_KEY, (user && user.email) || '');
+        sessionStorage.setItem(ADMIN_NAME_KEY, (user && user.nome_exibicao) || '');
+      } catch (_) {}
+      state.adminUser = user || null;
+      atualizarAdminSidebar();
+    }
+
+    function clearAdminSession() {
+      try {
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        sessionStorage.removeItem(ADMIN_EMAIL_KEY);
+        sessionStorage.removeItem(ADMIN_NAME_KEY);
+      } catch (_) {}
+      state.adminUser = null;
+      if (state.bancadaBlobUrl) {
+        URL.revokeObjectURL(state.bancadaBlobUrl);
+        state.bancadaBlobUrl = null;
+      }
+      const frame = document.getElementById('bancada-frame');
+      if (frame) {
+        delete frame.dataset.carregado;
+        frame.removeAttribute('src');
+      }
+      atualizarAdminSidebar();
+    }
+
+    function authHeaders(extra) {
+      const headers = Object.assign({}, extra || {});
+      const tok = getAdminToken();
+      if (tok) headers.Authorization = `Bearer ${tok}`;
+      return headers;
+    }
+
+    function atualizarAdminSidebar() {
+      const box = document.getElementById('admin-session-box');
+      const emailEl = document.getElementById('admin-session-email');
+      const pill = document.getElementById('admin-readonly-pill');
+      if (!box) return;
+      const email = (state.adminUser && state.adminUser.email) || (() => {
+        try { return sessionStorage.getItem(ADMIN_EMAIL_KEY) || ''; } catch (_) { return ''; }
+      })();
+      const ativo = Boolean(state.adminRequired && getAdminToken() && email);
+      box.hidden = !ativo;
+      if (emailEl) emailEl.textContent = ativo ? email : '';
+      if (pill) pill.hidden = !(ativo && state.readOnlyProd);
+    }
+
+    function showAdminGate(msg) {
+      const gate = document.getElementById('admin-gate');
+      const err = document.getElementById('admin-login-erro');
+      if (err) {
+        err.textContent = msg || '';
+        err.hidden = !msg;
+      }
+      if (gate) {
+        gate.hidden = false;
+        const emailInput = document.getElementById('admin-email');
+        if (emailInput) setTimeout(() => emailInput.focus(), 20);
+      }
+    }
+
+    function hideAdminGate() {
+      const gate = document.getElementById('admin-gate');
+      const err = document.getElementById('admin-login-erro');
+      if (err) {
+        err.textContent = '';
+        err.hidden = true;
+      }
+      if (gate) gate.hidden = true;
+    }
+
+    function aplicarModoSomenteLeitura() {
+      if (!state.readOnlyProd) return;
+      const msg = 'Desabilitado em produção (modo somente leitura no Render Free).';
+      ['btn-bancada-gerar', 'btn-esc-run', 'btn-esc-curar', 'btn-rebuild-rag', 'btn-esc-recusa'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.disabled = true;
+          btn.title = msg;
+        }
+      });
+      const nota = document.getElementById('bancada-nota');
+      if (nota && !nota.textContent) {
+        nota.textContent = 'Modo somente leitura em produção: visualizando resultados pré-gerados.';
+      }
+    }
+
+    async function logoutAdmin() {
+      clearAdminSession();
+      showAdminGate('Sessão administrativa encerrada.');
+    }
+
+    async function submitAdminLogin(ev) {
+      ev.preventDefault();
+      const emailEl = document.getElementById('admin-email');
+      const passEl = document.getElementById('admin-password');
+      const errEl = document.getElementById('admin-login-erro');
+      const email = (emailEl && emailEl.value || '').trim();
+      const senha = passEl ? passEl.value : '';
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+      setLoading('btn-admin-login', true, 'Entrando...');
+      try {
+        const loginRes = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        });
+        const loginData = await loginRes.json().catch(() => null);
+        if (!loginRes.ok || !loginData || !loginData.access_token) {
+          const msg = (loginData && (loginData.detail?.detail || loginData.detail)) || `Falha no login (HTTP ${loginRes.status}).`;
+          throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+        }
+        const checkRes = await fetch('/api/v1/auth/admin-me', {
+          cache: 'no-store',
+          headers: { Authorization: `Bearer ${loginData.access_token}` }
+        });
+        const checkData = await checkRes.json().catch(() => null);
+        if (!checkRes.ok) {
+          const msg = (checkData && (checkData.detail?.detail || checkData.detail)) || 'Esta conta não tem permissão de administrador.';
+          throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+        }
+        if (passEl) passEl.value = '';
+        setAdminSession(loginData.access_token, checkData);
+        hideAdminGate();
+        await carregarPainelInicial();
+      } catch (e) {
+        clearAdminSession();
+        showAdminGate(e.message || 'Falha ao autenticar.');
+      } finally {
+        setLoading('btn-admin-login', false);
+      }
+    }
 
     function escapeHtml(val) {
       if (val === null || val === undefined) return '';
@@ -1974,7 +2203,9 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
     }
 
     async function fetchJson(url, options) {
-      const res = await fetch(url, options);
+      const opts = Object.assign({}, options || {});
+      opts.headers = authHeaders(opts.headers);
+      const res = await fetch(url, opts);
       let data = null;
       try {
         data = await res.json();
@@ -1982,6 +2213,11 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
         data = null;
       }
       if (!res.ok) {
+        const errCode = (data && ((data.detail && typeof data.detail === 'object' && data.detail.code) || data.code)) || '';
+        if (state.adminRequired && (res.status === 401 || (res.status === 403 && (errCode === 'ADMIN_REQUIRED' || errCode === 'ADMIN_NOT_CONFIGURED')))) {
+          clearAdminSession();
+          showAdminGate('Sessão expirada ou sem permissão administrativa. Faça login novamente.');
+        }
         const msg = (data && (data.detail?.message || data.detail?.detail || data.detail || data.error)) || `Falha HTTP ${res.status}`;
         throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
       }
@@ -2005,7 +2241,7 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
     function marcarAbaBancada(sid) {
       const bloco = document.getElementById('aval-bloco');
       if (bloco) {
-        const mostrar = sid === 'q-juiz';
+        const mostrar = sid === 'q-juiz' && !state.readOnlyProd;
         if (mostrar && bloco.hidden) { if (avad.modo === 'adapt') avadCarregar(); else avalCarregar(); }
         bloco.hidden = !mostrar;
       }
@@ -2019,13 +2255,55 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
         : '<strong>Neste painel não há tela equivalente.</strong>';
     }
 
+    async function carregarBancadaBlob(url) {
+      const res = await fetch(url, { cache: 'no-store', headers: authHeaders() });
+      if (!res.ok) {
+        if (state.adminRequired && res.status === 401) {
+          clearAdminSession();
+          showAdminGate('Sessão expirada. Faça login novamente para abrir as verificações.');
+        }
+        throw new Error(`Falha ao carregar verificações (HTTP ${res.status})`);
+      }
+      const html = await res.text();
+      return URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    }
+
+    async function abrirBancadaInteira(ev) {
+      if (!getAdminToken()) return;
+      if (ev) ev.preventDefault();
+      try {
+        const url = await carregarBancadaBlob('/verificacoes/');
+        window.open(url, '_blank', 'noopener');
+      } catch (e) {
+        const nota = document.getElementById('bancada-nota');
+        if (nota) nota.textContent = e.message;
+      }
+    }
+
     function mostrarBancada(sid) {
       alternarMenuBancada(true);
       marcarAbaBancada(sid);
+      state.bancadaDesiredSid = sid;
       const frame = document.getElementById('bancada-frame');
       if (!frame.dataset.carregado) {
         frame.dataset.carregado = '1';
-        frame.src = `/verificacoes/?embutido=1&tema=${document.documentElement.dataset.tema || 'claro'}#${encodeURIComponent(sid)}`;
+        const temaAtual = document.documentElement.dataset.tema || 'claro';
+        if (getAdminToken()) {
+          carregarBancadaBlob(`/verificacoes/?embutido=1&tema=${encodeURIComponent(temaAtual)}`)
+            .then(blobUrl => {
+              if (state.bancadaBlobUrl) URL.revokeObjectURL(state.bancadaBlobUrl);
+              state.bancadaBlobUrl = blobUrl;
+              const alvo = state.bancadaDesiredSid || sid;
+              frame.src = `${blobUrl}#${encodeURIComponent(alvo)}`;
+            })
+            .catch(e => {
+              delete frame.dataset.carregado;
+              const nota = document.getElementById('bancada-nota');
+              if (nota) nota.textContent = e.message;
+            });
+        } else {
+          frame.src = `/verificacoes/?embutido=1&tema=${temaAtual}#${encodeURIComponent(sid)}`;
+        }
       } else if (frame.contentWindow) {
         frame.contentWindow.postMessage({ bancadaIr: sid }, location.origin);
       }
@@ -2292,18 +2570,27 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
       }
     }
 
-    // O grupo Verificações de qualidade só aparece para quem abre o painel no próprio computador (o servidor recusa os outros).
+    // O grupo Verificações de qualidade só aparece para quem tem permissão (local em dev, ou admin autenticado em produção).
     async function verificarBancadaLocal() {
       const grupo = document.querySelector('.bancada-grupo');
       if (!grupo) return;
       try {
-        const res = await fetch('/api/v1/eval/verificacoes-qualidade', { cache: 'no-store' });
+        const res = await fetch('/api/v1/eval/verificacoes-qualidade', {
+          cache: 'no-store',
+          headers: authHeaders()
+        });
         grupo.hidden = !res.ok;
+        if (res.ok) {
+          const d = await res.json().catch(() => ({}));
+          if (d.somente_leitura || state.readOnlyProd) {
+            state.readOnlyProd = true;
+            aplicarModoSomenteLeitura();
+          }
+        }
       } catch (_) {
         grupo.hidden = true;
       }
     }
-    window.addEventListener('DOMContentLoaded', verificarBancadaLocal);
 
     // O quadro das verificações cresce até a altura da tela que mostra (sem rolagem dentro dele), e a tela usa a
     // altura desta janela no lugar da dela para o que é medido pela altura (o grafo do código, por exemplo).
@@ -4230,7 +4517,7 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
         <div class="ledger-group">
           <div class="baseline-head">
             <div class="ledger-heading"><span>Rodar de novo e conferir que dá igual</span></div>
-            <div class="btn-row"><button type="button" id="btn-esc-repetir" class="btn btn-secondary btn-compact" onclick="repetirRodadaEscolar('${runId}')">Repetir esta rodada</button></div>
+            <div class="btn-row"><button type="button" id="btn-esc-repetir" class="btn btn-secondary btn-compact" ${state.readOnlyProd ? 'disabled title="Desabilitado em produção (modo somente leitura)."' : ''} onclick="repetirRodadaEscolar('${runId}')">Repetir esta rodada</button></div>
           </div>
           <div id="esc-repetir-box"><div class="notice notice-info">Antes de confiar numa diferença pequena entre duas rodadas, vale saber se a mesma rodada, repetida, dá o mesmo resultado.</div></div>
           <p class="baseline-rule">Repete a bateria com a mesma configuração e os mesmos filtros, sem gravar, e compara questão a questão: os trechos devolvidos (mesmos, na mesma ordem), o texto da resposta e a decisão de se abster. A latência fica de fora.${pago}</p>
@@ -4784,6 +5071,12 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
       } catch (_) {}
     }
 
+    async function carregarPainelInicial() {
+      atualizarAdminSidebar();
+      aplicarModoSomenteLeitura();
+      await Promise.all([verificarBancadaLocal(), aplicarFiltrosBenchmark()]);
+    }
+
     async function init() {
       configurarPreferenciasEscolar();
       try {
@@ -4792,6 +5085,8 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
           fetchJson('/api/v1/catalog')
         ]);
         state.health = h;
+        state.adminRequired = Boolean(h.quality_panel_requires_admin);
+        state.readOnlyProd = Boolean(h.quality_panel_readonly);
         state.catalog = cat.caracteristicas || [];
         renderStatusStrip(h);
 
@@ -4803,11 +5098,34 @@ Questão 2: Qual é a diferença entre condensação e precipitação?</textarea
           sel.appendChild(opt);
         });
         atualizarPreviewCaracteristica();
+
+        if (state.adminRequired) {
+          const tok = getAdminToken();
+          if (tok) {
+            try {
+              const adminInfo = await fetchJson('/api/v1/auth/admin-me');
+              state.adminUser = adminInfo;
+              hideAdminGate();
+              await carregarPainelInicial();
+              return;
+            } catch (_) {
+              clearAdminSession();
+            }
+          }
+          const grupo = document.querySelector('.bancada-grupo');
+          if (grupo) grupo.hidden = true;
+          showAdminGate(
+            h.admin_configured
+              ? ''
+              : 'Nenhum administrador configurado em IRIS_ADMIN_EMAILS no servidor.'
+          );
+          return;
+        }
       } catch (err) {
         document.getElementById('status-strip').innerHTML =
           `<span class="status-item"><span class="dot dot-danger"></span>Falha ao conectar na API (${escapeHtml(err.message)})</span>`;
       }
-      await aplicarFiltrosBenchmark();
+      await carregarPainelInicial();
     }
 
     init();

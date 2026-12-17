@@ -124,6 +124,7 @@ class IrisSettings:
     google_client_secret: str = ""
     google_redirect_uri: str = "http://127.0.0.1:8000/api/v1/auth/oauth/google/callback"
     frontend_url: str = "http://localhost:3000"
+    admin_emails: tuple[str, ...] = ()
 
     # Guardrails arquiteturais inegociáveis (Pilar 3 / RNF-01 - Zero-Database de Alunos)
     zero_student_database: bool = True
@@ -185,6 +186,30 @@ def _get_bool_env(key: str, default: bool = False, dotenv_map: dict[str, str] | 
     return default
 
 
+def _parse_csv_emails(raw: str) -> tuple[str, ...]:
+    """Extrai lista normalizada e única de e-mails separados por vírgula ou ponto e vírgula."""
+    seen: list[str] = []
+    for chunk in raw.replace(";", ",").split(","):
+        email = chunk.strip().lower()
+        if email and email not in seen:
+            seen.append(email)
+    return tuple(seen)
+
+
+def is_production_env(settings: IrisSettings | None = None) -> bool:
+    """Retorna True quando `IRIS_ENV` está configurado para `production`."""
+    cfg = settings or get_settings()
+    return cfg.env.strip().lower() == "production"
+
+
+def is_admin_email(email: str | None, settings: IrisSettings | None = None) -> bool:
+    """Retorna True quando o e-mail informado pertence à lista `IRIS_ADMIN_EMAILS`."""
+    if not email or not email.strip():
+        return False
+    cfg = settings or get_settings()
+    return email.strip().lower() in cfg.admin_emails
+
+
 def get_settings() -> IrisSettings:
     """Retorna a configuração atual lida das variáveis de ambiente e do arquivo `.env`."""
     dotenv_map = load_dotenv_into_environ(override_empty=True)
@@ -223,5 +248,6 @@ def get_settings() -> IrisSettings:
             dotenv_map,
         ),
         frontend_url=_get_env("IRIS_FRONTEND_URL", "http://localhost:3000", dotenv_map),
+        admin_emails=_parse_csv_emails(_get_env("IRIS_ADMIN_EMAILS", "", dotenv_map)),
         zero_student_database=True,
     )

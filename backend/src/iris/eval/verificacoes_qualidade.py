@@ -19,6 +19,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from iris.config import is_production_env
+
 # backend/src/iris/eval -> raiz do repositório
 RAIZ_REPO = Path(__file__).resolve().parents[4]
 PACOTE = RAIZ_REPO / "rag" / "iris-rag" / "pacote"
@@ -74,6 +76,40 @@ MENSAGEM_SO_LOCAL = ("As telas de verificação de qualidade só abrem no própr
 
 def caminho_protegido(caminho: str) -> bool:
     return any(caminho == c or caminho.startswith(c + "/") or caminho.startswith(c + "?") for c in CAMINHOS_PROTEGIDOS)
+
+
+CAMINHOS_PAINEL_PRODUCAO = ("/verificacoes", "/api/v1/eval", "/api/v1/rag", "/api/v1/benchmarks")
+CAMINHOS_SOMENTE_LEITURA_PRODUCAO = (
+    "/api/v1/eval/verificacoes-qualidade/medir",
+    "/api/v1/eval/verificacoes-qualidade/gerar",
+    "/api/v1/eval/avaliacao-humana/rotulo",
+    "/api/v1/eval/avaliacao-humana/adaptacao/rotulo",
+    "/api/v1/eval/avaliacao-humana/exemplo/rotulo",
+    "/api/v1/rag/build",
+    "/api/v1/benchmarks/escolar/curar",
+    "/api/v1/eval/rag-escolar/run",
+    "/api/v1/eval/rag-escolar/repetir",
+    "/api/v1/eval/rag-escolar/recusa",
+    "/api/v1/eval/rag-escolar/baseline",
+)
+MENSAGEM_SOMENTE_LEITURA_PRODUCAO = (
+    "Operação desabilitada em produção (modo somente leitura no Render Free). "
+    "Execute localmente para regravar artefatos."
+)
+
+
+def caminho_painel_producao(caminho: str) -> bool:
+    return any(
+        caminho == c or caminho.startswith(c + "/") or caminho.startswith(c + "?")
+        for c in CAMINHOS_PAINEL_PRODUCAO
+    )
+
+
+def caminho_somente_leitura_producao(caminho: str, metodo: str) -> bool:
+    if metodo.strip().upper() != "POST":
+        return False
+    base = caminho.split("?", 1)[0].rstrip("/")
+    return base in CAMINHOS_SOMENTE_LEITURA_PRODUCAO
 
 
 def pedido_local(endereco: str | None, cabecalhos: Any) -> bool:
@@ -202,7 +238,11 @@ def ajustar_para_embutir(pagina: str) -> str:
 
         return RE_VH.sub(lambda m: f"calc(var(--vhp, 8px) * {m.group(1)})", RE_MEDIA.sub(media, trecho))
 
-    return ajusta(pagina[:i]) + pagina[i:j] + ajusta(pagina[j:])
+    cauda = ajusta(pagina[j:])
+    cauda = cauda.replace("const EMB=new URLSearchParams(location.search).has('embutido');", "const EMB=true;")
+    cauda = cauda.replace("q.has('embutido')?'claro':'escuro'", "'claro'")
+    cauda = cauda.replace("history.replaceState(null,'','#'+n)", "try{history.replaceState(null,'','#'+n)}catch(_){}")
+    return ajusta(pagina[:i]) + pagina[i:j] + cauda
 
 
 def ler_status() -> bytes | None:
@@ -216,6 +256,7 @@ def descrever() -> dict[str, Any]:
         "disponivel": disponivel(),
         "gerada": PAGINA.exists(),
         "gerada_em": time.strftime("%d/%m/%Y %H:%M", time.localtime(PAGINA.stat().st_mtime)) if PAGINA.exists() else None,
+        "somente_leitura": is_production_env(),
         "abas": [{"grupo": g, "abas": [{"id": i, "nome": n} for i, n in itens]} for g, itens in abas_no_menu()],
         "fora_do_menu": FORA_DO_MENU,
     }

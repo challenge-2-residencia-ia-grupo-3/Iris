@@ -70,7 +70,7 @@ Caso deseje publicar com **RAG denso completo (`qwen3+rerank50`)** em nuvem, o m
      * **Language:** `Python 3`
      * **Build Command:**
        ```bash
-       pip install uv && uv sync --frozen --no-group docs --no-group dev --no-group voz && PYTHONPATH=backend/src:rag/iris-rag/pacote .venv/bin/python -c "from iris.rag.bridge import garantir_chunks_locais; garantir_chunks_locais(verbose=False)"
+       pip install uv && uv sync --frozen --no-group docs --no-group dev --no-group voz && PYTHONPATH=backend/src:rag/iris-rag/pacote .venv/bin/python -c "from iris.rag.bridge import garantir_chunks_locais; garantir_chunks_locais(verbose=False)" && PYTHONPATH=backend/src:rag/iris-rag/pacote .venv/bin/python -c "from iris.eval.verificacoes_qualidade import gerar_pagina; r = gerar_pagina(); assert r['ok'], r"
        ```
      * **Start Command:**
        ```bash
@@ -101,6 +101,7 @@ Caso deseje publicar com **RAG denso completo (`qwen3+rerank50`)** em nuvem, o m
    IRIS_FRONTEND_URL=https://<seu-app>.vercel.app
    IRIS_CORS_ORIGINS=https://<seu-app>.vercel.app
    IRIS_CORS_ORIGIN_REGEX=^https://iris-[a-z0-9-]+-.*\.vercel\.app$
+   IRIS_ADMIN_EMAILS=<seu-email-admin@dominio.br>
    ```
    *(Alternativa sem créditos Anthropic: trocar `IRIS_LLM_PROVIDER=groq`, `RAG_LLM=groq`, `IRIS_LLM_MODEL=llama-3.3-70b-versatile` e informar `GROQ_API_KEY`).*
 4. Valide o endpoint de saúde após o build concluir:
@@ -138,3 +139,13 @@ Caso deseje publicar com **RAG denso completo (`qwen3+rerank50`)** em nuvem, o m
 - [ ] Etapa 1 sanitiza PII corretamente e Etapa 4 adapta questões usando Claude (Anthropic).
 - [ ] Cadastro/login docente opcional grava apenas em `docente.*` no Supabase (sem dados de estudantes).
 - [ ] Exportação de material (PDF/DOCX) e Perfil Pedagógico Portátil (`.json`/`.pdf`) funcionam com `Cache-Control: no-store`.
+
+---
+
+## 7. Painel de Qualidade em Produção (Acesso Admin e Modo Somente Leitura)
+
+Quando `IRIS_ENV=production`, a rota raiz do backend (`https://<seu-servico>.onrender.com/`) e as telas de Verificações de Qualidade (`/verificacoes/`) operam com **autenticação de administrador** e **modo somente leitura**:
+
+1. **Lista de administradores (`IRIS_ADMIN_EMAILS`):** informe no Render um ou mais e-mails separados por vírgula correspondentes a contas já cadastradas em `docente.professores` (login local com e-mail e senha).
+2. **Proteção de rotas sensíveis:** sem um JWT Bearer de administrador, todas as rotas `/verificacoes/*`, `/api/v1/eval/*`, `/api/v1/rag/*` e `/api/v1/benchmarks/*` retornam `401`/`403` (inclusive para solicitações locais, sem depender de cabeçalhos de proxy). As rotas usadas pelos docentes (`/api/v1/materials/*`, `/api/v1/catalogs/*`, `/api/v1/scaffolding/*`, `/api/v1/agents/*`, `/api/v1/auth/*`, `/api/v1/history/*` e `/api/v1/health`) permanecem intactas.
+3. **Modo somente leitura no Render Free (512 MB):** o `bancada.html` é pré-gerado no *Build Command* acima, e ações `POST` de reexecução ou escrita em disco local (`medir`, `gerar`, `rag/build`, `rag-escolar/run`, `rotulo`) são bloqueadas com `403 PRODUCTION_READ_ONLY` para preservar memória, CPU e direitos autorais do corpus.

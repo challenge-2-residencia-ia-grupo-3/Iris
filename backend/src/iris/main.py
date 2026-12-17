@@ -23,7 +23,12 @@ from typing import Any
 from urllib.parse import urlparse
 
 from iris import __version__
-from iris.config import RAG_PACOTE_DIR, get_settings, validate_zero_database_configuration
+from iris.config import (
+    RAG_PACOTE_DIR,
+    get_settings,
+    is_production_env,
+    validate_zero_database_configuration,
+)
 from iris.security.operational_logger import (
     configure_zero_pii_logging,
     log_http_operational_event,
@@ -164,7 +169,89 @@ def get_health_status() -> dict[str, Any]:
         "sonnet_judge_model": settings.judge_model,
         "external_adaptation_allowed": external_allowed,
         "total_chunks": _count_local_chunks(),
+        "quality_panel_requires_admin": is_production_env(settings),
+        "quality_panel_readonly": is_production_env(settings),
+        "admin_configured": bool(settings.admin_emails),
     }
+
+
+def _get_header_ci(headers: Any, name: str) -> str | None:
+    """Obtém valor de cabeçalho HTTP de forma case-insensitive (FastAPI, stdlib ou dict)."""
+    if headers is None:
+        return None
+    target = name.lower()
+    if hasattr(headers, "items"):
+        for k, v in headers.items():
+            if str(k).lower() == target:
+                return str(v) if v is not None else None
+    get_fn = getattr(headers, "get", None)
+    if callable(get_fn):
+        val = get_fn(name) or get_fn(target)
+        return str(val) if val is not None else None
+    return None
+
+
+def _avaliar_acesso_painel(
+    caminho: str,
+    metodo: str,
+    endereco: str | None,
+    headers: Any,
+    auth_service: Any,
+) -> tuple[int, dict[str, Any]] | None:
+    """Avalia controle de acesso e modo somente leitura do painel de qualidade.
+
+    Retorna ``None`` quando permitido ou ``(status_code, payload_json)`` quando bloqueado.
+    """
+    if metodo.strip().upper() == "OPTIONS":
+        return None
+
+    from iris.auth.service import AuthError
+    from iris.eval.verificacoes_qualidade import (
+        MENSAGEM_SO_LOCAL,
+        MENSAGEM_SOMENTE_LEITURA_PRODUCAO,
+        caminho_painel_producao,
+        caminho_protegido,
+        caminho_somente_leitura_producao,
+        pedido_local,
+    )
+    from iris.storage.database import DatabaseUnavailableError
+
+    cfg = getattr(auth_service, "settings", None) or get_settings()
+    prod = is_production_env(cfg)
+    protegido = caminho_painel_producao(caminho) if prod else caminho_protegido(caminho)
+    if not protegido:
+        return None
+
+    auth_header = _get_header_ci(headers, "authorization")
+
+    if not prod:
+        if pedido_local(endereco, headers):
+            return None
+        if auth_header:
+            try:
+                auth_service.authenticate_admin_bearer(auth_header)
+                return None
+            except AuthError as exc:
+                return exc.status_code, exc.to_dict()
+            except DatabaseUnavailableError as exc:
+                return 503, {"status": "error", "code": exc.code, "detail": str(exc)}
+        return 403, {"detail": MENSAGEM_SO_LOCAL}
+
+    try:
+        auth_service.authenticate_admin_bearer(auth_header)
+    except AuthError as exc:
+        return exc.status_code, exc.to_dict()
+    except DatabaseUnavailableError as exc:
+        return 503, {"status": "error", "code": exc.code, "detail": str(exc)}
+
+    if caminho_somente_leitura_producao(caminho, metodo):
+        return 403, {
+            "status": "error",
+            "code": "PRODUCTION_READ_ONLY",
+            "detail": MENSAGEM_SOMENTE_LEITURA_PRODUCAO,
+        }
+
+    return None
 
 
 FRONTEND_HTML = _load_playground_html()
@@ -913,19 +1000,25 @@ def create_app() -> Any:
 
     @app.middleware("http")
     async def so_local_para_bancada(request: Any, call_next: Any) -> Any:
-        # As telas de verificação de qualidade (rotas /verificacoes e /api/v1/eval/verificacoes-qualidade) só respondem ao próprio computador.
-        from iris.eval.verificacoes_qualidade import (
-            MENSAGEM_SO_LOCAL,
-            caminho_protegido,
-            pedido_local,
+        # Em desenvolvimento, rotas restritas exigem computador local ou JWT admin.
+        # Em produção (IRIS_ENV=production), todo o painel de qualidade exige JWT de administrador + somente leitura.
+        from iris.api.routes.auth import get_auth_service
+
+        auth_provider = app.dependency_overrides.get(get_auth_service, get_auth_service)
+        auth_svc = auth_provider()
+        endereco = request.client.host if request.client else None
+        bloqueio = _avaliar_acesso_painel(
+            request.url.path,
+            request.method,
+            endereco,
+            request.headers,
+            auth_svc,
         )
+        if bloqueio is not None:
+            from fastapi.responses import JSONResponse
 
-        if caminho_protegido(request.url.path):
-            endereco = request.client.host if request.client else None
-            if not pedido_local(endereco, request.headers):
-                from fastapi.responses import JSONResponse
-
-                return JSONResponse({"detail": MENSAGEM_SO_LOCAL}, status_code=403)
+            status_code, payload = bloqueio
+            return JSONResponse(payload, status_code=status_code, headers={"Cache-Control": "no-store"})
         return await call_next(request)
 
     @app.get("/", response_class=HTMLResponse, tags=["frontend"])
@@ -1647,15 +1740,19 @@ def run_stdlib_server(host: str = "127.0.0.1", port: int = 8000) -> None:
                 )
 
         def _bancada_permitida(self, caminho: str) -> bool:
-            """As telas de verificação de qualidade só respondem ao próprio computador (a página leva texto sem licença aberta)."""
-            from iris.eval.verificacoes_qualidade import (
-            MENSAGEM_SO_LOCAL,
-            caminho_protegido,
-            pedido_local,
-        )
+            """Avalia acesso ao painel de qualidade (local em dev; JWT admin + somente leitura em produção)."""
+            from iris.api.routes.auth import get_auth_service
 
-            if caminho_protegido(caminho) and not pedido_local(self.client_address[0], self.headers):
-                self._send_json({"detail": MENSAGEM_SO_LOCAL}, status=403)
+            bloqueio = _avaliar_acesso_painel(
+                caminho,
+                getattr(self, "command", "GET"),
+                self.client_address[0],
+                self.headers,
+                get_auth_service(),
+            )
+            if bloqueio is not None:
+                status_code, payload = bloqueio
+                self._send_json(payload, status=status_code)
                 return False
             return True
 
