@@ -1,11 +1,9 @@
 export type SlideGroup =
   | "Abertura"
-  | "1. Problema e Proposta"
-  | "2. Arquitetura"
-  | "3. Demonstração"
-  | "4. Produção e Custos"
-  | "5. Monitoramento e Drift"
-  | "6. Avaliação e Resultados"
+  | "1. Problema e Produto"
+  | "2. Arquitetura e Decisões"
+  | "3. Produção e Operação"
+  | "4. Evidências e Limites"
   | "Encerramento";
 
 export interface SlideMeta {
@@ -32,141 +30,132 @@ export const SLIDES_META: SlideMeta[] = [
     id: "problema-contraste",
     number: 2,
     title: "O risco de adaptar com LLMs genéricos",
-    group: "1. Problema e Proposta",
+    group: "1. Problema e Produto",
     criterionLabel: "1. Problema e Proposta",
     durationMin: 1.0,
     speakerBlock: "Bloco 1",
   },
   {
-    id: "por-que-ia-metas",
+    id: "demo-andaime",
     number: 3,
-    title: "Por que ML + RAG + LLMs e critérios de sucesso",
-    group: "1. Problema e Proposta",
-    criterionLabel: "1. Justificativa IA e Metas",
-    durationMin: 1.0,
+    title: "Andaime cognitivo em 3 níveis (ao vivo)",
+    group: "1. Problema e Produto",
+    criterionLabel: "1. Andaime Cognitivo",
+    durationMin: 1.5,
+    speakerBlock: "Bloco 1",
+  },
+  {
+    id: "demo-producao",
+    number: 4,
+    title: "Jornada docente em produção (5 etapas + A11y)",
+    group: "1. Problema e Produto",
+    criterionLabel: "1. Produto em Produção",
+    durationMin: 1.5,
     speakerBlock: "Bloco 1",
   },
   {
     id: "arquitetura-fluxo",
-    number: 4,
+    number: 5,
     title: "Arquitetura end-to-end e fluxo Zero-Retention",
-    group: "2. Arquitetura",
+    group: "2. Arquitetura e Decisões",
     criterionLabel: "2. Arquitetura e Fluxo",
     durationMin: 1.0,
     speakerBlock: "Bloco 2",
   },
   {
     id: "multiagentes",
-    number: 5,
+    number: 6,
     title: "Orquestração sequencial de 4 agentes",
-    group: "2. Arquitetura",
+    group: "2. Arquitetura e Decisões",
     criterionLabel: "2. Sistema Multiagentes",
     durationMin: 1.0,
     speakerBlock: "Bloco 2",
   },
   {
     id: "decisoes-adrs",
-    number: 6,
-    title: "Decisões arquiteturais e alternativas descartadas",
-    group: "2. Arquitetura",
-    criterionLabel: "2. ADRs e Alternativas",
+    number: 7,
+    title: "Decisões arquiteturais e trade-offs (ADRs)",
+    group: "2. Arquitetura e Decisões",
+    criterionLabel: "2. ADRs e Trade-offs",
     durationMin: 1.0,
     speakerBlock: "Bloco 2",
   },
   {
-    id: "demo-producao",
-    number: 7,
-    title: "Jornada real em produção (5 etapas + A11y)",
-    group: "3. Demonstração",
-    criterionLabel: "3. Demonstração em Produção",
-    durationMin: 1.5,
-    speakerBlock: "Bloco 3",
-  },
-  {
-    id: "demo-andaime",
-    number: 8,
-    title: "Calibração ao vivo do andaime em 3 níveis",
-    group: "3. Demonstração",
-    criterionLabel: "3. Andaime Cognitivo",
-    durationMin: 1.5,
-    speakerBlock: "Bloco 3",
-  },
-  {
     id: "producao-cicd",
-    number: 9,
-    title: "CI/CD, containers e deploy contínuo em nuvem",
-    group: "4. Produção e Custos",
-    criterionLabel: "4. Produção e Automação",
+    number: 8,
+    title: "CI/CD, containers e deploy contínuo",
+    group: "3. Produção e Operação",
+    criterionLabel: "3. Produção e Automação",
     durationMin: 1.0,
-    speakerBlock: "Bloco 4",
+    speakerBlock: "Bloco 3",
   },
   {
     id: "custos-build-buy",
-    number: 10,
-    title: "Análise de custos e construir vs. comprar",
-    group: "4. Produção e Custos",
-    criterionLabel: "4. Custos e Build vs. Buy",
+    number: 9,
+    title: "Custos por cenário e construir vs. comprar",
+    group: "3. Produção e Operação",
+    criterionLabel: "3. Custos e Build vs. Buy",
     durationMin: 1.0,
-    speakerBlock: "Bloco 4",
+    speakerBlock: "Bloco 3",
   },
   {
     id: "monitoramento-logs",
-    number: 11,
+    number: 10,
     title: "Observabilidade Zero-PII e resiliência fail-closed",
-    group: "5. Monitoramento e Drift",
-    criterionLabel: "5. Logs e Monitoramento",
+    group: "3. Produção e Operação",
+    criterionLabel: "3. Logs e Resiliência",
     durationMin: 0.75,
-    speakerBlock: "Bloco 4",
+    speakerBlock: "Bloco 3",
   },
   {
     id: "drift-retreino",
+    number: 11,
+    title: "Detecção de drift e evolução sem fine-tuning",
+    group: "3. Produção e Operação",
+    criterionLabel: "3. Drift e Atualização",
+    durationMin: 0.75,
+    speakerBlock: "Bloco 3",
+  },
+  {
+    id: "avaliacao-baselines",
     number: 12,
-    title: "Detecção de drift e ciclo de atualização",
-    group: "5. Monitoramento e Drift",
-    criterionLabel: "5. Drift e Retreino",
+    title: "Avaliação controlada contra baselines",
+    group: "4. Evidências e Limites",
+    criterionLabel: "4. Baselines",
+    durationMin: 1.25,
+    speakerBlock: "Bloco 4",
+  },
+  {
+    id: "avaliacao-rnf-erros",
+    number: 13,
+    title: "Metas de qualidade (RNF) e análise de erros",
+    group: "4. Evidências e Limites",
+    criterionLabel: "4. Metas RNF e Erros",
+    durationMin: 1.25,
+    speakerBlock: "Bloco 4",
+  },
+  {
+    id: "limitacoes-ancora",
+    number: 14,
+    title: "Âncora humana (HITL) e limites declarados",
+    group: "4. Evidências e Limites",
+    criterionLabel: "4. Âncora Humana e Limites",
     durationMin: 0.75,
     speakerBlock: "Bloco 4",
   },
   {
-    id: "avaliacao-baselines",
-    number: 13,
-    title: "Avaliação: comparação com baselines",
-    group: "6. Avaliação e Resultados",
-    criterionLabel: "6. Comparação com Baselines",
-    durationMin: 1.0,
-    speakerBlock: "Bloco 5",
-  },
-  {
-    id: "avaliacao-rnf-erros",
-    number: 14,
-    title: "Resultados vs. metas (RNF) e análise de erros",
-    group: "6. Avaliação e Resultados",
-    criterionLabel: "6. Resultados e Erros",
-    durationMin: 1.0,
-    speakerBlock: "Bloco 5",
-  },
-  {
-    id: "limitacoes-ancora",
-    number: 15,
-    title: "Âncora humana e limitações declaradas",
-    group: "6. Avaliação e Resultados",
-    criterionLabel: "6. Limitações e HITL",
-    durationMin: 0.5,
-    speakerBlock: "Bloco 5",
-  },
-  {
     id: "encerramento",
-    number: 16,
+    number: 15,
     title: "Autonomia para o estudante, controle para o docente",
     group: "Encerramento",
-    criterionLabel: "Encerramento e Perguntas",
-    durationMin: 0.5,
-    speakerBlock: "Bloco 5",
+    criterionLabel: "Encerramento",
+    durationMin: 0.75,
+    speakerBlock: "Bloco 4",
   },
   // Material de apoio: fora dos 15 minutos da fala (durationMin 0).
   {
     id: "glossario",
-    number: 17,
+    number: 16,
     title: "Glossário de siglas",
     group: "Encerramento",
     criterionLabel: "Apoio · Glossário",
@@ -175,8 +164,8 @@ export const SLIDES_META: SlideMeta[] = [
   },
   {
     id: "quiz",
-    number: 18,
-    title: "Quiz: 5 perguntas sobre a Íris",
+    number: 17,
+    title: "Quiz: 10 perguntas sobre a Íris",
     group: "Encerramento",
     criterionLabel: "Apoio · Quiz",
     durationMin: 0,
@@ -188,52 +177,6 @@ export const TOTAL_PRESENTATION_MINUTES = SLIDES_META.reduce(
   (acc, slide) => acc + slide.durationMin,
   0
 );
-
-export interface SuccessCriterionItem {
-  code: string;
-  shortTitle: string;
-  metric: string;
-  verification: string;
-}
-
-export const SUCCESS_CRITERIA_ITEMS: SuccessCriterionItem[] = [
-  {
-    code: "RNF-01/02",
-    shortTitle: "Privacidade LGPD",
-    metric: "0 tabelas de aluno · 0 PII",
-    verification: "Só docente.* e RAG · AST + 416 PII",
-  },
-  {
-    code: "RNF-04",
-    shortTitle: "Rigor curricular",
-    metric: "TRCC ≥ 95%",
-    verification: "Auditor fail-closed",
-  },
-  {
-    code: "RNF-05",
-    shortTitle: "Carga sintática",
-    metric: "ΔASL < 0 (N2/N3)",
-    verification: "Bootstrap 2.000×",
-  },
-  {
-    code: "RNF-06",
-    shortTitle: "Lastro RAG",
-    metric: "F ≥ 0,90 · CP 0,85",
-    verification: "Juízes LLM + âncora",
-  },
-  {
-    code: "RNF-07/08",
-    shortTitle: "Eficiência (5q)",
-    metric: "≤ 40 s · ≤ 8k tok",
-    verification: "Benchmark ponta a ponta",
-  },
-  {
-    code: "RNF-09",
-    shortTitle: "Acessibilidade",
-    metric: "WCAG 2.1/2.2 AA",
-    verification: "354 testes axe-core",
-  },
-];
 
 export interface ArchitecturalDecision {
   adr: string;
@@ -248,29 +191,29 @@ export const ARCHITECTURAL_DECISIONS: ArchitecturalDecision[] = [
     adr: "ADR-01 / 10",
     topic: "Dados de estudantes",
     chosen: "Zero-DB de alunos + Perfil .json + docente.*",
-    rejected: "Banco relacional centralizado de alunos",
-    why: "Cumpre LGPD Art. 14 eliminando risco de vazamento de perfis de menores.",
+    rejected: "Banco centralizado de perfis de alunos",
+    why: "Atende à LGPD Art. 14 eliminando exposição de dados de menores.",
   },
   {
     adr: "ADR-12",
     topic: "Orquestração multiagente",
-    chosen: "Sequencial em produção (max_retries = 2)",
+    chosen: "Fluxo sequencial (máx. 2 retentativas)",
     rejected: "LangGraph com checkpointer persistente",
-    why: "Equivalência 30/30 no benchmark; checkpointer atritaria com Zero-DB.",
+    why: "Equivalência 30/30 nos testes sem criar estado persistido de aluno.",
   },
   {
     adr: "ADR-05 / 13",
-    topic: "Busca vetorial & RAG",
-    chosen: "pgvector (Qwen3+mminilm) + BM25 em 512 MB",
-    rejected: "ChromaDB separado",
-    why: "Banco único com RLS no Supabase; Recall@5 foi de 0,20 → 0,42; BM25 cabe no plano gratuito.",
+    topic: "Busca vetorial e RAG",
+    chosen: "pgvector (Qwen3 + mminilm) e BM25 em 512 MB",
+    rejected: "ChromaDB como serviço paralelo",
+    why: "Banco único com RLS no Supabase e modo leve no plano gratuito.",
   },
   {
     adr: "ADR-11",
     topic: "Governança de LLM externo",
-    chosen: "Privacy by Default (false) + opt-in Claude Haiku",
-    rejected: "API externa ligada por padrão / só 8B local",
-    why: "Haiku fez 0,97 vs. 0,57 do Llama (270 pedidos) e achou 8/13 gabaritos vs. 0/13.",
+    chosen: "Privacy by Default (off) + opt-in Claude Haiku",
+    rejected: "API externa ativa por padrão ou só 8B local",
+    why: "Exige consentimento explícito e preserva qualidade sob PII sanitizado.",
   },
 ];
 
@@ -291,7 +234,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "1. Material + PII",
     title: "Ingestão multimodal e mascaramento de PII",
     oneLiner:
-      "Detecta e troca escola, aluno e CPF por [ESCOLA], [ESTUDANTE] e [CPF] antes da IA.",
+      "Troca escola, aluno e CPF por [ESCOLA], [ESTUDANTE] e [CPF] antes da IA.",
     badge: "Zero-Retention · OCR",
     imagePath: "/sobre/e2e_02_etapa1_pii.png",
     imageAlt:
@@ -303,7 +246,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "2. Perfil + Voz",
     title: "Barreiras cirúrgicas, voz local e Perfil Portátil",
     oneLiner:
-      "Marca apenas a barreira observada, transcreve áudio (faster-whisper) ou importa .json.",
+      "Marca só a barreira observada, transcreve áudio local ou importa .json.",
     badge: "Sem laudo clínico · SSOT",
     imagePath: "/sobre/e2e_03_etapa2_perfil.png",
     imageAlt:
@@ -315,7 +258,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "3. Nível + Travas",
     title: "Andaime em 3 níveis e travas curriculares",
     oneLiner:
-      "Trava verbo BNCC e conceitos obrigatórios que o adaptador não pode remover.",
+      "Fixa o verbo BNCC e os conceitos obrigatórios que a IA não pode remover.",
     badge: "TRCC ≥ 95% · Anti-muleta",
     imagePath: "/sobre/e2e_04_etapa3_travas.png",
     imageAlt:
@@ -327,7 +270,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "4. IA + RAG",
     title: "Multiagentes com 9 fontes DUA e auditoria",
     oneLiner:
-      "Saída limpa para o docente, painel expansível de fontes [T1..T9] e aviso fail-closed.",
+      "Exibe texto adaptado, painel de fontes [T1..T9] e aviso fail-closed.",
     badge: "9 fontes DUA · Fail-closed",
     imagePath: "/sobre/e2e_05_etapa4_agentes.png",
     imageAlt:
@@ -339,7 +282,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "5. Revisão + PDF",
     title: "Revisão lado a lado e exportação liberada",
     oneLiner:
-      "Aprovação docente questão a questão desbloqueia PDF neutro (89,8 KB) e DOCX editável.",
+      "Aprovação questão a questão libera PDF neutro (89,8 KB) e DOCX editável.",
     badge: "HITL obrigatório · PDF/DOCX",
     imagePath: "/sobre/e2e_07_etapa5_exportacao.png",
     imageAlt:
@@ -351,7 +294,7 @@ export const PRODUCTION_DEMO_SHOTS: ProductionStepShot[] = [
     stepLabel: "Acesso + A11y",
     title: "Login, Modo Convidado e Central de Acessibilidade",
     oneLiner:
-      "Alto contraste independente, daltonismo, fonte para dislexia e redução de movimento.",
+      "Alto contraste, daltonismo, fonte para dislexia e redução de movimento.",
     badge: "Vercel · WCAG 2.1/2.2 AA",
     imagePath: "/sobre/e2e_01_login.png",
     imageAlt:
@@ -399,13 +342,13 @@ export const SCAFFOLDING_DEMO_Q13: {
       ],
       preservedLock: ["equação", "2x + 6 = 14", "verificar valor"],
       deltaAsl: "Original",
-      antiCrutchNote: "Dois comandos encadeados na mesma frase sobrecarregam a memória de trabalho.",
+      antiCrutchNote: "Dois comandos na mesma frase sobrecarregam a memória de trabalho.",
     },
     {
       level: 1,
       label: "Nível 1 — Leve",
       shortDesc: "Ênfase visual",
-      rule: "Destaca verbos de comando mantendo 100% do fraseado original.",
+      rule: "Destaca verbos de comando preservando 100% do fraseado.",
       lines: [
         {
           text: "**Resolva** a equação **2x + 6 = 14** e, em seguida, **verifique** se o valor encontrado está correto substituindo-o na expressão inicial.",
@@ -458,7 +401,7 @@ export const SCAFFOLDING_DEMO_Q13: {
       ],
       preservedLock: ["equação", "2x + 6 = 14", "verificar valor"],
       deltaAsl: "ΔASL −8,36 · ΔFlesch +11,48",
-      antiCrutchNote: "Segmentação máxima preservando integralmente a habilidade BNCC.",
+      antiCrutchNote: "Segmentação máxima mantendo integralmente a habilidade BNCC.",
     },
   ],
 };
@@ -479,17 +422,17 @@ export const MULTI_AGENT_NODES: AgentNodeSpec[] = [
     step: 1,
     name: "Extrator Curricular",
     module: "curriculum_extractor.py",
-    role: "Extrai verbo BNCC e termos intocáveis.",
-    guardrail: "Injeta travas manuais do docente + fallback léxico.",
-    traceExample: 'verbo: "resolver" · intocaveis: ["2x + 6 = 14"]',
+    role: "Identifica o verbo BNCC e termos intocáveis.",
+    guardrail: "Soma travas manuais do docente + fallback léxico.",
+    traceExample: 'verbo: "resolver" · trava: "2x + 6 = 14"',
   },
   {
     id: "estrategista",
     step: 2,
     name: "Estrategista RAG",
     module: "strategist_agent.py",
-    role: "Busca diretivas DUA/MEC para a barreira ativa.",
-    guardrail: "Veta intervenções sem citação [Tn] ou fora do escopo.",
+    role: "Busca estratégias DUA/MEC para a barreira ativa.",
+    guardrail: "Veta diretivas sem citação [Tn] ou fora de escopo.",
     traceExample: "memoria_trabalho · 9 fontes [T1..T9]",
   },
   {
@@ -498,17 +441,17 @@ export const MULTI_AGENT_NODES: AgentNodeSpec[] = [
     name: "Adaptador Pedagógico",
     module: "adapter_agent.py",
     role: "Reescreve apenas a apresentação no nível 1–3.",
-    guardrail: "verificar_escopo() valida LCS + reserva determinística.",
-    traceExample: "ordem LCS preservada · checklist N2",
+    guardrail: "Valida ordem LCS + reserva determinística.",
+    traceExample: "ordem LCS intacta · checklist N2",
   },
   {
     id: "auditor",
     step: 4,
     name: "Auditor Fail-Closed",
     module: "auditor.py",
-    role: "Valida TRCC ≥ 95% e bloqueia entrega de gabarito.",
-    guardrail: "Circuit breaker após 2 retries → requer revisão humana.",
-    traceExample: "retry 1 → retry 2 aprovado · TRCC 1,00",
+    role: "Checa TRCC ≥ 95% e bloqueia entrega de gabarito.",
+    guardrail: "Circuit breaker após 2 falhas → revisão docente.",
+    traceExample: "retry 1 → retry 2 ok · TRCC 1,00",
   },
 ];
 
@@ -526,25 +469,25 @@ export const COST_SCENARIOS: CostScenario[] = [
     id: "mvp",
     label: "Produção Atual (Free)",
     infraCost: "R$ 0 / mês",
-    perExamCost: "~US$ 0,0035 / atividade",
+    perExamCost: "~US$ 0,0035 / ativ.",
     ragMode: "BM25 (512 MB Render)",
-    summary: "Vercel + Render Free + Supabase Free + Claude Haiku (~40 s cold start).",
+    summary: "Vercel + Render Free + Supabase Free + Haiku (~40 s cold start).",
   },
   {
     id: "escala",
     label: "Escala Nuvem (≥ 4 GB)",
-    infraCost: "Cloud Run / Oracle ARM",
-    perExamCost: "~US$ 0,0035 / atividade",
+    infraCost: "Cloud Run / ARM",
+    perExamCost: "~US$ 0,0035 / ativ.",
     ragMode: "Qwen3 + mminilm",
-    summary: "Mesmo Dockerfile ativa busca densa (+2,2× precisão) sem reescrever código.",
+    summary: "Mesmo Dockerfile liga busca densa (+2,2× precisão) sem refatorar.",
   },
   {
     id: "local",
     label: "On-Premise Escolar",
     infraCost: "Docker local",
-    perExamCost: "US$ 0 / atividade",
+    perExamCost: "US$ 0 / ativ.",
     ragMode: "Qwen3 + OCR + Voz",
-    summary: "100% offline com Ollama llama3.1:8b; sem envio a APIs externas.",
+    summary: "100% offline com Ollama llama3.1:8b, sem tráfego a APIs externas.",
   },
 ];
 
@@ -555,18 +498,18 @@ export const BUILD_VS_BUY_GROUPS: Array<{
 }> = [
   {
     category: "Construir",
-    items: "Orquestrador, Auditor TRCC, PII Scrubber, Catálogo SSOT e Central A11y",
+    items: "Orquestrador, Auditor TRCC, PII Scrubber, Catálogo SSOT e A11y",
     reason: "Núcleo pedagógico e compliance LGPD Art. 14.",
   },
   {
     category: "Open-Source Local",
-    items: "Tesseract OCR, faster-whisper, Qwen3-0.6B e cross-encoder mminilm",
-    reason: "Custo zero por chamada sem enviar áudio ou scans a terceiros.",
+    items: "Tesseract OCR, faster-whisper, Qwen3-0.6B e mminilm",
+    reason: "Custo zero por chamada sem enviar áudio ou scans à nuvem.",
   },
   {
     category: "Comprar / SaaS",
-    items: "Anthropic Claude Haiku (opt-in), Supabase pgvector, Vercel, Render e GH Actions",
-    reason: "Evita treinar LLM/infra do zero (~US$ 0,0007 por adaptação).",
+    items: "Claude Haiku (opt-in), Supabase pgvector, Vercel e Render",
+    reason: "Evita treinar LLM ou manter infra própria (~US$ 0,0007/etapa).",
   },
 ];
 
@@ -651,11 +594,12 @@ export interface RnfSummaryRow {
 }
 
 export const RNF_VALIDATION_ROWS: RnfSummaryRow[] = [
+  { code: "RNF-01/02 · LGPD", target: "0 DB aluno · 0 PII", measured: "0 violações (416 PII)", status: "conforme" },
   { code: "RNF-04 · TRCC", target: "≥ 95%", measured: "100% (90/90)", status: "conforme" },
   { code: "RNF-05 · ΔASL", target: "Redução N2/N3", measured: "−5,50 / −8,36", status: "conforme" },
   { code: "RNF-06 · RAG", target: "F 0,90 · CP 0,85", measured: "F 0,95 · CP 0,33", status: "nao-conforme" },
-  { code: "RNF-07 · Latência", target: "≤ 15 s / 40 s", measured: "237–464 s (local)", status: "nao-conforme" },
-  { code: "RNF-08 · Tokens", target: "≤ 8.000", measured: "~31.700 tok", status: "nao-conforme" },
+  { code: "RNF-07/08 · Tempo/Tok", target: "≤ 40 s · ≤ 8k tok", measured: "237–464 s · 31,7k", status: "nao-conforme" },
+  { code: "RNF-09 · WCAG AA", target: "0 violações", measured: "354 testes axe-core", status: "conforme" },
 ];
 
 export interface ErrorAnalysisItem {
@@ -668,7 +612,7 @@ export const ERROR_ANALYSIS_ITEMS: ErrorAnalysisItem[] = [
   {
     title: "Escopo no Llama 8B local",
     stat: "55 / 90 retidas",
-    mitigation: "Auditor ativa reserva (TRCC 100%) + opt-in Haiku (0,97).",
+    mitigation: "Reserva determinística (TRCC 100%) + opt-in Haiku (97%).",
   },
   {
     title: "Abstenção fora da base",
@@ -687,7 +631,7 @@ export const RAG_METRICS_DETAIL = {
     labeled: "32 / 86 frases",
     kappaRange: "κ = −0,118 a 0,133",
     conclusion:
-      "Baixa concordância entre juízes LLM e avaliação humana prova empiricamente que a revisão docente (Etapa 5) é indispensável.",
+      "Baixa concordância entre juízes LLM e pessoas prova empiricamente que a revisão docente (Etapa 5) é indispensável.",
   },
 };
 
@@ -701,33 +645,27 @@ export interface PresentationBlockPlan {
 export const PRESENTATION_TIME_PLAN: PresentationBlockPlan[] = [
   {
     block: "Bloco 1",
-    slides: "01–03",
-    durationLabel: "2,5 min",
-    focus: "Abertura, Problema × Proposta, Justificativa ML/LLMs e Critérios",
+    slides: "01–04",
+    durationLabel: "4,5 min",
+    focus: "Abertura, Problema × Proposta, Andaime Q13 ao vivo e 5 Etapas em Produção",
   },
   {
     block: "Bloco 2",
-    slides: "04–06",
+    slides: "05–07",
     durationLabel: "3,0 min",
-    focus: "Arquitetura End-to-End, 4 Agentes e Decisões Arquiteturais (ADRs)",
+    focus: "Arquitetura Zero-Retention, 4 Agentes e Decisões Arquiteturais (ADRs)",
   },
   {
     block: "Bloco 3",
-    slides: "07–08",
-    durationLabel: "3,0 min",
-    focus: "Demonstração em Produção (5 Etapas + A11y) e Andaime ao Vivo (Q13)",
+    slides: "08–11",
+    durationLabel: "3,5 min",
+    focus: "CI/CD & Docker, Custos (Build vs. Buy), Logs Zero-PII e Drift/Evolução",
   },
   {
     block: "Bloco 4",
-    slides: "09–12",
-    durationLabel: "3,5 min",
-    focus: "CI/CD, Containers, Custos (Build vs. Buy), Logs Zero-PII, Drift e Retreino",
-  },
-  {
-    block: "Bloco 5",
-    slides: "13–16",
-    durationLabel: "3,0 min",
-    focus: "Baselines, RNF & Erros, Âncora Humana, Limitações e Encerramento",
+    slides: "12–15",
+    durationLabel: "4,0 min",
+    focus: "Baselines, Metas RNF & Erros, Âncora Humana, Limitações e Encerramento",
   },
 ];
 
@@ -747,26 +685,27 @@ export interface GlossaryItem {
 
 /** Siglas usadas na apresentação, em ordem alfabética (slide "glossario"). */
 export const GLOSSARY_ITEMS: GlossaryItem[] = [
-  { term: "ADR", expansion: "Architecture Decision Record", meaning: "Registro de uma escolha técnica, da alternativa descartada e do motivo." },
-  { term: "API", expansion: "Application Programming Interface", meaning: "Porta pela qual a tela conversa com o servidor da Íris." },
-  { term: "BM25", expansion: "Best Matching 25", meaning: "Busca por palavra: acha trechos da base que repetem os termos da pergunta." },
-  { term: "BNCC", expansion: "Base Nacional Comum Curricular", meaning: "Habilidades oficiais de cada ano; a Íris preserva o verbo da habilidade." },
-  { term: "CI/CD", expansion: "Integração e Entrega Contínuas", meaning: "Testes e publicação automáticos a cada mudança no código." },
-  { term: "DUA", expansion: "Desenho Universal para a Aprendizagem", meaning: "Várias formas de acesso ao mesmo conteúdo, sem baixar a exigência." },
-  { term: "HITL", expansion: "Human in the Loop", meaning: "O professor revisa e aprova antes de qualquer exportação." },
-  { term: "LGPD", expansion: "Lei Geral de Proteção de Dados", meaning: "Protege dados pessoais; o Art. 14 trata de crianças e adolescentes." },
-  { term: "LLM", expansion: "Large Language Model", meaning: "Modelo que gera texto, como o Claude Haiku ou o Llama." },
-  { term: "ML", expansion: "Machine Learning", meaning: "Modelos que aprendem padrões a partir de dados." },
-  { term: "OCR", expansion: "Optical Character Recognition", meaning: "Leitura do texto que está dentro de uma imagem ou de um PDF escaneado." },
-  { term: "PII", expansion: "Personally Identifiable Information", meaning: "Dado pessoal: nome, CPF, e-mail, escola." },
-  { term: "RAG", expansion: "Retrieval-Augmented Generation", meaning: "Resposta apoiada em trechos buscados numa base científica, com a fonte citada." },
-  { term: "RNF", expansion: "Requisito Não Funcional", meaning: "Meta de qualidade do sistema: tempo, privacidade, acessibilidade." },
-  { term: "TRCC", expansion: "Taxa de Retenção de Conceitos-Chave", meaning: "Parte dos conceitos obrigatórios mantida no texto adaptado; meta de 95% ou mais." },
-  { term: "WCAG", expansion: "Web Content Accessibility Guidelines", meaning: "Diretrizes internacionais de acessibilidade para páginas web." },
+  { term: "ADR", expansion: "Architecture Decision Record", meaning: "Registro de uma escolha técnica, alternativa descartada e motivo." },
+  { term: "API", expansion: "Application Programming Interface", meaning: "Interface pela qual o frontend conversa com o backend." },
+  { term: "BM25", expansion: "Best Matching 25", meaning: "Busca lexical: encontra trechos pelos termos exatos da consulta." },
+  { term: "BNCC", expansion: "Base Nacional Comum Curricular", meaning: "Habilidades oficiais de cada ano; o verbo é preservado." },
+  { term: "CI/CD", expansion: "Integração e Entrega Contínuas", meaning: "Testes e deploy automáticos a cada mudança no código." },
+  { term: "DUA", expansion: "Desenho Universal para a Aprendizagem", meaning: "Múltiplas formas de acesso sem baixar a exigência." },
+  { term: "HITL", expansion: "Human in the Loop", meaning: "Revisão e aprovação docente obrigatória antes de exportar." },
+  { term: "LGPD", expansion: "Lei Geral de Proteção de Dados", meaning: "Protege dados pessoais; o Art. 14 trata de menores." },
+  { term: "LLM", expansion: "Large Language Model", meaning: "Modelo de linguagem gerador, como Claude Haiku ou Llama." },
+  { term: "ML", expansion: "Machine Learning", meaning: "Modelos que aprendem padrões diretamente a partir de dados." },
+  { term: "OCR", expansion: "Optical Character Recognition", meaning: "Extração de texto de imagens e PDFs escaneados." },
+  { term: "PII", expansion: "Personally Identifiable Information", meaning: "Dado pessoal identificável: nome, CPF, e-mail, escola." },
+  { term: "RAG", expansion: "Retrieval-Augmented Generation", meaning: "Geração ancorada em trechos científicos com fonte citada." },
+  { term: "RNF", expansion: "Requisito Não Funcional", meaning: "Meta objetiva de qualidade: privacidade, tempo, acessibilidade." },
+  { term: "TRCC", expansion: "Taxa de Retenção de Conceitos-Chave", meaning: "Fração de conceitos obrigatórios preservada (meta ≥ 95%)." },
+  { term: "WCAG", expansion: "Web Content Accessibility Guidelines", meaning: "Diretrizes internacionais de acessibilidade para a web." },
 ];
 
 export interface QuizQuestion {
   id: string;
+  topic: string;
   question: string;
   options: string[];
   correctIndex: number;
@@ -774,75 +713,159 @@ export interface QuizQuestion {
   slideRef: string;
 }
 
-/** Cinco perguntas sobre a apresentação (slide "quiz"); cada uma remete ao slide de onde sai a resposta. */
+/**
+ * Dez perguntas sobre a apresentação (slide "quiz").
+ * As quatro alternativas de cada questão têm extensão equilibrada para evitar viés de tamanho.
+ */
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
-    id: "pii",
-    question: "O que a Íris faz com o nome do aluno, a escola e o CPF antes de enviar o material para a IA?",
+    id: "efeito-muleta",
+    topic: "Problema",
+    question: "Qual é o principal risco de adaptar uma atividade escolar usando um chat de IA genérico?",
     options: [
-      "Guarda no banco, para o histórico do professor",
-      "Troca por marcadores como [ESTUDANTE], [ESCOLA] e [CPF]",
-      "Envia para a IA, para personalizar a adaptação",
-      "Pede autorização ao responsável do aluno",
+      "Aumentar o tempo de revisão ao exigir ajuste manual de margens",
+      "Simplificar demais o texto, dar a resposta e expor dados do aluno",
+      "Recusar enunciados de matemática por falta de regras locais",
+      "Alterar a fonte do documento e bloquear a exportação final em PDF",
     ],
     correctIndex: 1,
     explanation:
-      "Os dados pessoais são trocados antes de qualquer processamento; nenhum dado de aluno é guardado.",
-    slideRef: "Slide 7 · Etapa 1",
+      "Sem travas curriculares nem filtro de PII, chats genéricos entregam o gabarito (efeito muleta) e expõem dados de menores.",
+    slideRef: "Slide 2 · Problema e proposta",
   },
   {
     id: "nivel-2",
-    question: "Na questão 2x + 6 = 14, o que muda no Nível 2 (Moderado)?",
+    topic: "Andaime cognitivo",
+    question: "Na questão 2x + 6 = 14, o que muda quando o docente escolhe o Nível 2 (Moderado)?",
     options: [
-      "A resposta x = 4 aparece como dica",
-      "A verificação é retirada para simplificar",
-      "Os dois comandos viram uma lista de etapas com caixas de conferência",
-      "A equação é trocada por uma mais fácil",
+      "Os dois comandos viram etapas numeradas com caixas de conferência",
+      "A etapa de verificação é retirada para encurtar o enunciado",
+      "O valor de x aparece como pista para aliviar a memória de trabalho",
+      "A equação original é trocada por uma operação mais simples de resolver",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Muda apenas a organização visual em etapas; a habilidade BNCC permanece intacta e o gabarito nunca é revelado.",
+    slideRef: "Slide 3 · Andaime em 3 níveis",
+  },
+  {
+    id: "pii",
+    topic: "Privacidade",
+    question: "O que acontece com o nome do aluno, a escola e o CPF enviados na Etapa 1 da Íris?",
+    options: [
+      "Ficam criptografados no histórico para reuso do professor",
+      "Seguem para a IA apenas para personalizar o tom da questão",
+      "Viram [ESTUDANTE], [ESCOLA] e [CPF] antes de qualquer IA",
+      "Permanecem visíveis até o docente aceitar o termo da LGPD",
     ],
     correctIndex: 2,
-    explanation: "Muda a forma; o conteúdo e a habilidade avaliada ficam iguais, e o gabarito nunca é entregue.",
-    slideRef: "Slide 8 · Andaime",
+    explanation:
+      "O filtro local substitui dados pessoais por marcadores genéricos antes de qualquer envio à IA, sem reter dados de alunos.",
+    slideRef: "Slide 4 · Jornada em produção",
+  },
+  {
+    id: "zero-db",
+    topic: "Arquitetura",
+    question: "O que o banco PostgreSQL (Supabase) da Plataforma Íris efetivamente armazena?",
+    options: [
+      "Laudos clínicos anônimos e PDFs exportados pela escola",
+      "Perfis de alunos com código único e logs dos enunciados",
+      "Apenas os arquivos JSON portáteis criados pelos docentes",
+      "A base científica do RAG e o histórico docente sob RLS",
+    ],
+    correctIndex: 3,
+    explanation:
+      "O banco guarda somente o corpus científico (public.iris_trechos) e o histórico sanitizado do docente (docente.*), nunca dados de alunos.",
+    slideRef: "Slides 5 e 7 · Arquitetura e ADRs",
   },
   {
     id: "auditor",
-    question: "Qual é o papel do Auditor na cadeia de agentes?",
+    topic: "Multiagentes",
+    question: "O que acontece se o Auditor reprovar a minuta adaptada duas vezes seguidas?",
     options: [
-      "Buscar as fontes científicas da base",
-      "Transcrever a observação do professor por voz",
-      "Conferir se ao menos 95% dos conceitos-chave continuam no texto e, se falhar, pedir revisão humana",
-      "Escolher o nível de suporte do aluno",
+      "O sistema troca para um modelo maior sem avisar o docente",
+      "Ativa a reserva determinística e trava a exportação para revisão",
+      "O texto original é descartado e o RAG refaz toda a consulta",
+      "A prova sai como rascunho em PDF com alerta no rodapé",
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
-      "O Auditor é o freio da cadeia: depois de duas novas tentativas sem aprovação, o texto vai para revisão do professor.",
-    slideRef: "Slide 5 · Agentes",
+      "O circuit breaker fail-closed interrompe o ciclo após 2 falhas, aplica a reserva segura e exige homologação docente na Etapa 5.",
+    slideRef: "Slide 6 · Cadeia de agentes",
   },
   {
     id: "bm25",
-    question: "Por que a versão em produção usa a busca por palavra (BM25), e não a busca por sentido?",
+    topic: "Custos e escala",
+    question: "Por que a produção gratuita usa busca por palavras (BM25) em vez da busca densa?",
     options: [
-      "A busca por palavra acha mais trechos certos",
-      "A LGPD proíbe a busca por sentido",
-      "A busca por sentido não cabe nos 512 MB de memória do servidor gratuito",
-      "A busca por sentido não funciona em português",
+      "A busca por palavras superou a semântica em precisão no teste",
+      "A LGPD proíbe o uso de vetores semânticos em nuvem pública",
+      "Os modelos de embedding excedem os 512 MB do plano gratuito",
+      "O Supabase gratuito não habilita a extensão pgvector no banco",
     ],
     correctIndex: 2,
     explanation:
-      "A busca por sentido teve 2,2 vezes mais precisão, mas exige mais memória; o mesmo código a liga num servidor maior.",
-    slideRef: "Slides 6 e 10 · Decisões e custos",
+      "A busca densa (Qwen3 + mminilm) tem 2,2× mais precisão, mas exige ≥ 4 GB de RAM; o mesmo código a ativa ao escalar o servidor.",
+    slideRef: "Slides 7 e 9 · ADRs e custos",
+  },
+  {
+    id: "fail-closed",
+    topic: "Resiliência",
+    question: "Quando a API externa devolveu erro HTTP 401 em produção, como a Íris reagiu?",
+    options: [
+      "Exibiu erro 500 na tela e pediu o reenvio do arquivo",
+      "Repetiu a chamada sem pausa até a chave voltar a funcionar",
+      "Salvou o texto completo no log para depuração posterior",
+      "Acionou a reserva com 9 fontes RAG e travou a exportação",
+    ],
+    correctIndex: 3,
+    explanation:
+      "No trace 73c2798f4f29, o orquestrador evitou erro 500, manteve logs Zero-PII e entregou adaptação de reserva sujeita à revisão humana.",
+    slideRef: "Slide 10 · Observabilidade",
+  },
+  {
+    id: "sem-finetuning",
+    topic: "Evolução",
+    question: "Como a Íris evolui para novos perfis (TEA, Dislexia) sem fazer fine-tuning de LLM?",
+    options: [
+      "Reindexando fontes no RAG e ampliando o catálogo modular JSON",
+      "Usando provas de alunos para retreinar o LLM todo bimestre",
+      "Criando prompts fixos separados por diagnóstico clínico",
+      "Trocando os quatro agentes por um modelo único na nuvem",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Atualizar o corpus científico e o catálogo SSOT evita custo de treino, respeita a LGPD e dispensa mudanças no código dos agentes.",
+    slideRef: "Slide 11 · Drift e evolução",
+  },
+  {
+    id: "rag-vs-llm",
+    topic: "Evidências",
+    question: "No experimento controlado da Semana 3, qual foi o efeito de acoplar RAG ao LLM?",
+    options: [
+      "A latência caiu pela metade, mantendo a taxa de alucinação",
+      "Frases sustentadas foram de 44% a 77% e invenções a 0%",
+      "O Llama 8B local superou o Claude Haiku nos 270 pedidos",
+      "A precisão chegou a 100% e dispensou o uso de reranker",
+    ],
+    correctIndex: 1,
+    explanation:
+      "Com o RAG acoplado, a sustentação subiu +33 pontos percentuais (IC 95% exclui zero) e os fatos inventados caíram de 32% para 0%.",
+    slideRef: "Slide 12 · Baselines",
   },
   {
     id: "ancora",
-    question:
-      "A concordância entre os juízes de IA e a avaliação humana foi baixa (kappa entre −0,12 e 0,13). O que isso indica?",
+    topic: "Âncora humana",
+    question: "O que a baixa concordância entre juízes LLM e pessoas (κ de −0,12 a 0,13) comprova?",
     options: [
-      "Os juízes de IA podem substituir o professor",
-      "A revisão do professor na Etapa 5 continua indispensável",
-      "A base científica tem fontes inventadas",
-      "A meta de retenção de conceitos não foi cumprida",
+      "O Auditor falhou em sustentar a meta mínima de 95% no TRCC",
+      "A base científica traz conflitos entre MEC e diretrizes DUA",
+      "Juiz de IA não substitui a aprovação docente na Etapa 5",
+      "Modelos menores eliminam o viés ao julgar frases longas",
     ],
-    correctIndex: 1,
-    explanation: "Sem concordância com pessoas, nota de juiz de IA não basta como aprovação; quem decide é o docente.",
-    slideRef: "Slide 15 · Âncora humana",
+    correctIndex: 2,
+    explanation:
+      "A divergência empírica entre juízes automáticos e avaliadores humanos reforça que o controle final (HITL) precisa ser do professor.",
+    slideRef: "Slide 14 · Âncora humana",
   },
 ];

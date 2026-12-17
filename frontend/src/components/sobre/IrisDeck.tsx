@@ -37,7 +37,6 @@ import {
   RAG_METRICS_DETAIL,
   RNF_VALIDATION_ROWS,
   SLIDES_META,
-  SUCCESS_CRITERIA_ITEMS,
   TEAM_MEMBERS,
   TOTAL_PRESENTATION_MINUTES,
   type SlideMeta,
@@ -65,7 +64,7 @@ function formatTimer(seconds: number): string {
 function formatDurationPt(minutes: number): string {
   if (minutes === 0) return "apoio";
   if (Number.isInteger(minutes)) return `${minutes} min`;
-  return `${minutes.toFixed(minutes * 4 % 2 === 0 ? 1 : 2).replace(".", ",")} min`;
+  return `${minutes.toFixed((minutes * 4) % 2 === 0 ? 1 : 2).replace(".", ",")} min`;
 }
 
 function parseSlideHash(hash: string, total: number): number | null {
@@ -78,8 +77,8 @@ function parseSlideHash(hash: string, total: number): number | null {
 
 function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
   const titleCls = isDark ? "text-white" : "text-[#0D0221]";
-  const bodyCls = isDark ? "text-[#F5EDF0]/88" : "text-[#0D0221]/85";
-  const mutedCls = isDark ? "text-[#F5EDF0]/72" : "text-[#0D0221]/72";
+  const bodyCls = isDark ? "text-[#F5EDF0]/90" : "text-[#0D0221]/88";
+  const mutedCls = isDark ? "text-[#F5EDF0]/76" : "text-[#0D0221]/74";
   const tealCls = isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]";
   const warmCls = isDark ? "text-[#F28C6B]" : "text-[#B33717]";
   const goodCls = isDark ? "text-[#7CE0AE]" : "text-[#1E5E42]";
@@ -96,46 +95,46 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
             <h1
-              className={`text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.03em] leading-[1.03] text-balance ${titleCls}`}
+              className={`text-5xl sm:text-6xl lg:text-[4.75rem] font-extrabold tracking-[-0.03em] leading-[1.03] text-balance ${titleCls}`}
             >
               Plataforma Íris
             </h1>
-            <p className={`text-xl sm:text-2xl leading-relaxed max-w-[44ch] ${bodyCls}`}>
+            <p className={`text-xl sm:text-2xl lg:text-[1.7rem] leading-relaxed max-w-[42ch] ${bodyCls}`}>
               Adaptação pedagógica cirúrgica guiada por evidências científicas para estudantes com barreiras funcionais, preservando o rigor curricular sem armazenar dados de alunos.
             </p>
-            <div className={`pt-5 border-t space-y-1.5 text-base ${borderCls} ${bodyCls}`}>
+            <div className={`pt-5 border-t space-y-2 text-base sm:text-lg ${borderCls} ${bodyCls}`}>
               <p className={`font-bold ${titleCls}`}>
                 Residência em IA — Grupo 3 · Turma 1 (14/12)
               </p>
               <p>UnB · Lab Livre · Instituto Eldorado · Softex · MCTI</p>
-              <p className={`text-sm pt-1 ${mutedCls}`}>{TEAM_MEMBERS.join(" · ")}</p>
+              <p className={`text-base pt-1 ${mutedCls}`}>{TEAM_MEMBERS.join(" · ")}</p>
             </div>
           </div>
 
           <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center">
-            <IrisEyeMark className="w-56 sm:w-68 lg:w-76 h-auto" />
+            <IrisEyeMark className="w-60 sm:w-72 lg:w-80 h-auto" />
           </div>
         </div>
       );
 
     case "problema-contraste":
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.7rem] font-extrabold tracking-[-0.025em] leading-[1.08] max-w-[28ch] text-balance ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] max-w-[30ch] text-balance ${titleCls}`}
           >
             Adaptar atividades sem empobrecer o currículo nem expor o estudante
           </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className={`rounded-2xl border p-5 space-y-3.5 ${surfaceCls}`}>
-              <h2 className={`text-lg sm:text-xl font-extrabold flex items-center gap-2 ${warmCls}`}>
-                <ShieldAlert className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={`rounded-2xl border p-6 space-y-4 ${surfaceCls}`}>
+              <h2 className={`text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 ${warmCls}`}>
+                <ShieldAlert className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
                 Chat genérico (o risco hoje)
               </h2>
               <div
-                className={`rounded-xl p-4 font-mono text-xs sm:text-sm space-y-2 ${
-                  isDark ? "bg-black/40 text-[#F5EDF0]/90" : "bg-[#FFF5F2] text-[#0D0221]"
+                className={`rounded-xl p-4 font-mono text-sm sm:text-base leading-relaxed space-y-2 ${
+                  isDark ? "bg-black/40 text-[#F5EDF0]/92" : "bg-[#FFF5F2] text-[#0D0221]"
                 }`}
               >
                 <p className={warmCls}>
@@ -145,20 +144,24 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
                   Saída típica: &ldquo;Passe o 6 subtraindo (14 − 6 = 8) e divida por 2 para achar x = 4!&rdquo;
                 </p>
               </div>
-              <ul className={`space-y-1.5 text-sm sm:text-base list-disc pl-5 ${bodyCls}`}>
-                <li><strong className={titleCls}>Efeito muleta:</strong> infantiliza o texto e entrega a resposta pelo aluno.</li>
-                <li><strong className={titleCls}>Risco LGPD Art. 14:</strong> expõe nome, escola e laudo de menores em nuvem.</li>
+              <ul className={`space-y-2 text-base sm:text-lg leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Efeito muleta:</strong> infantiliza o texto e entrega a resposta pelo aluno.
+                </li>
+                <li>
+                  <strong className={titleCls}>Risco LGPD Art. 14:</strong> expõe nome, escola e laudo de menores em nuvem.
+                </li>
               </ul>
             </div>
 
-            <div className={`rounded-2xl border p-5 space-y-3.5 ${surfaceCls}`}>
-              <h2 className={`text-lg sm:text-xl font-extrabold flex items-center gap-2 ${goodCls}`}>
-                <ShieldCheck className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+            <div className={`rounded-2xl border p-6 space-y-4 ${surfaceCls}`}>
+              <h2 className={`text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 ${goodCls}`}>
+                <ShieldCheck className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
                 Plataforma Íris (a proposta)
               </h2>
               <div
-                className={`rounded-xl p-4 font-mono text-xs sm:text-sm space-y-2 ${
-                  isDark ? "bg-black/40 text-[#F5EDF0]/90" : "bg-[#ECFDF5] text-[#0D0221]"
+                className={`rounded-xl p-4 font-mono text-sm sm:text-base leading-relaxed space-y-2 ${
+                  isDark ? "bg-black/40 text-[#F5EDF0]/92" : "bg-[#ECFDF5] text-[#0D0221]"
                 }`}
               >
                 <p className={tealCls}>
@@ -168,58 +171,54 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
                   Saída cirúrgica: 1. Resolva 2x + 6 = 14 · 2. Verifique substituindo x.
                 </p>
               </div>
-              <ul className={`space-y-1.5 text-sm sm:text-base list-disc pl-5 ${bodyCls}`}>
-                <li><strong className={titleCls}>Público-alvo:</strong> docentes da educação básica e especialistas AEE (sem laudo).</li>
-                <li><strong className={titleCls}>Impacto:</strong> menos sobrecarga docente, <span className="font-mono font-bold">TRCC ≥ 95%</span> e Zero-Database de alunos.</li>
+              <ul className={`space-y-2 text-base sm:text-lg leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Público-alvo:</strong> docentes da educação básica e AEE (barreiras, não laudos).
+                </li>
+                <li>
+                  <strong className={titleCls}>Impacto:</strong> menos sobrecarga docente,{" "}
+                  <span className="font-mono font-bold">TRCC ≥ 95%</span> e Zero-Database de alunos.
+                </li>
               </ul>
             </div>
           </div>
         </div>
       );
 
-    case "por-que-ia-metas":
+    case "demo-andaime":
       return (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.7rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
-            Por que ML + RAG + LLMs — e nossas metas de sucesso
+            Na prática: calibração do andaime cognitivo em 3 níveis
           </h1>
+          <ScaffoldingDemoWidget isDark={isDark} printMode={printMode} />
+        </div>
+      );
 
-          <div className={`grid grid-cols-1 md:grid-cols-3 gap-5 pb-5 border-b ${borderCls}`}>
-            <div className="space-y-1">
-              <p className={`font-mono text-2xl sm:text-3xl font-extrabold ${goodCls}`}>32% → 0%</p>
-              <h2 className={`text-base font-extrabold ${titleCls}`}>Fatos inventados com RAG</h2>
-              <p className={`text-sm leading-snug ${bodyCls}`}>
-                LLMs interpretam enunciados variados; o RAG ancora cada estratégia em evidências DUA/MEC.
-              </p>
-            </div>
-            <div className="space-y-1">
-              <p className={`font-mono text-2xl sm:text-3xl font-extrabold ${tealCls}`}>OCR + Voz</p>
-              <h2 className={`text-base font-extrabold ${titleCls}`}>ML local em memória</h2>
-              <p className={`text-sm leading-snug ${bodyCls}`}>
-                Tesseract, faster-whisper, Qwen3 e mminilm processam atividades, provas e áudio sem nuvem externa.
-              </p>
-            </div>
-            <div className="space-y-1">
-              <p className={`font-mono text-2xl sm:text-3xl font-extrabold ${warmCls}`}>TRCC ≥ 95%</p>
-              <h2 className={`text-base font-extrabold ${titleCls}`}>Auditoria determinística</h2>
-              <p className={`text-sm leading-snug ${bodyCls}`}>
-                Regras LCS + Auditor fail-closed impedem simplificação excessiva ou entrega de gabarito.
-              </p>
-            </div>
+    case "demo-producao":
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1
+              className={`text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            >
+              Jornada docente em produção: 5 etapas e acessibilidade
+            </h1>
+            {!printMode && (
+              <Link
+                href="/etapa-1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C9411F] hover:bg-[#B03516] text-white text-base font-bold transition-colors"
+              >
+                <span>Abrir ao vivo (nova aba)</span>
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            )}
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {SUCCESS_CRITERIA_ITEMS.map((item) => (
-              <div key={item.code} className={`rounded-xl border p-3.5 space-y-1 ${surfaceCls}`}>
-                <p className={`font-mono text-xs font-bold ${tealCls}`}>{item.code}</p>
-                <p className={`text-sm font-extrabold leading-tight ${titleCls}`}>{item.shortTitle}</p>
-                <p className={`font-mono text-xs sm:text-sm font-extrabold ${warmCls}`}>{item.metric}</p>
-                <p className={`text-xs leading-snug ${mutedCls}`}>{item.verification}</p>
-              </div>
-            ))}
-          </div>
+          <ProductionDemoGallery isDark={isDark} printMode={printMode} />
         </div>
       );
 
@@ -228,11 +227,11 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
         <div className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1
-              className={`text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+              className={`text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
             >
               Arquitetura end-to-end e fluxo Zero-Retention
             </h1>
-            <span className={`font-mono text-xs sm:text-sm font-bold ${tealCls}`}>
+            <span className={`font-mono text-sm sm:text-base font-bold ${tealCls}`}>
               Stateless para alunos · Contratos Pydantic
             </span>
           </div>
@@ -244,7 +243,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
       return (
         <div className="space-y-5">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
             Orquestração sequencial de 4 agentes especializados
           </h1>
@@ -254,118 +253,97 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
 
     case "decisoes-adrs":
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
-            Decisões arquiteturais e alternativas descartadas
+            Decisões arquiteturais e trade-offs (ADRs)
           </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {ARCHITECTURAL_DECISIONS.map((item) => (
-              <div key={item.adr} className={`rounded-2xl border p-5 space-y-2 ${surfaceCls}`}>
+              <div key={item.adr} className={`rounded-2xl border p-6 space-y-2.5 ${surfaceCls}`}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className={`text-lg font-extrabold ${titleCls}`}>{item.topic}</h2>
-                  <span className={`font-mono text-xs font-extrabold ${warmCls}`}>{item.adr}</span>
+                  <h2 className={`text-xl sm:text-2xl font-extrabold ${titleCls}`}>{item.topic}</h2>
+                  <span className={`font-mono text-sm font-extrabold ${warmCls}`}>{item.adr}</span>
                 </div>
-                <p className={`text-sm sm:text-base font-bold ${goodCls}`}>
+                <p className={`text-base sm:text-lg font-bold leading-snug ${goodCls}`}>
                   ✓ Escolhida: {item.chosen}
                 </p>
-                <p className={`text-sm ${mutedCls}`}>
+                <p className={`text-base leading-snug ${mutedCls}`}>
                   ✕ Descartada: {item.rejected}
                 </p>
-                <p className={`text-sm leading-snug pt-1 ${bodyCls}`}>{item.why}</p>
+                <p className={`text-base sm:text-lg leading-snug pt-1 ${bodyCls}`}>{item.why}</p>
               </div>
             ))}
           </div>
         </div>
       );
 
-    case "demo-producao":
-      return (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1
-              className={`text-3xl sm:text-4xl lg:text-[2.55rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
-            >
-              Jornada real em produção: 5 etapas e acessibilidade
-            </h1>
-            {!printMode && (
-              <Link
-                href="/etapa-1"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C9411F] hover:bg-[#B03516] text-white text-sm font-bold transition-colors"
-              >
-                <span>Abrir ao vivo (nova aba)</span>
-                <ExternalLink className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-          <ProductionDemoGallery isDark={isDark} printMode={printMode} />
-        </div>
-      );
-
-    case "demo-andaime":
-      return (
-        <div className="space-y-4">
-          <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
-          >
-            Calibração ao vivo do andaime cognitivo em 3 níveis
-          </h1>
-          <ScaffoldingDemoWidget isDark={isDark} printMode={printMode} />
-        </div>
-      );
-
     case "producao-cicd":
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
-            Pipeline CI/CD, containers e deploy contínuo em nuvem
+            CI/CD, containers e deploy contínuo em nuvem
           </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className={`rounded-2xl border p-5 space-y-3 ${surfaceCls}`}>
-              <div className="flex items-center justify-between">
-                <h2 className={`text-lg font-extrabold flex items-center gap-2 ${titleCls}`}>
-                  <GitBranch className={`w-5 h-5 ${tealCls}`} aria-hidden="true" />
-                  1. CI/CD (GitHub Actions)
-                </h2>
-              </div>
-              <p className={`font-mono text-lg font-extrabold ${warmCls}`}>2.031+ testes no PR</p>
-              <ul className={`space-y-1.5 text-sm leading-snug list-disc pl-4 ${bodyCls}`}>
-                <li><strong className={titleCls}>Backend:</strong> <span className="font-mono">uv lock --check</span>, AST Zero-DB (0 violações) e 1.678 pytest.</li>
-                <li><strong className={titleCls}>Postgres Real:</strong> container <span className="font-mono">pgvector:pg16</span> + E2E Playwright com OCR/Voz.</li>
-                <li><strong className={titleCls}>Noturno:</strong> <span className="font-mono">nightly-quality.yml</span> (04:00 UTC) audita LangGraph e warnings.</li>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className={`rounded-2xl border p-6 space-y-3.5 ${surfaceCls}`}>
+              <h2 className={`text-xl font-extrabold flex items-center gap-2 ${titleCls}`}>
+                <GitBranch className={`w-5 h-5 flex-shrink-0 ${tealCls}`} aria-hidden="true" />
+                1. CI/CD (GitHub Actions)
+              </h2>
+              <p className={`font-mono text-xl sm:text-2xl font-extrabold ${warmCls}`}>2.031+ testes / PR</p>
+              <ul className={`space-y-2 text-base sm:text-[17px] leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Backend:</strong> <span className="font-mono">uv lock</span>, AST Zero-DB e 1.678 pytest.
+                </li>
+                <li>
+                  <strong className={titleCls}>Integração:</strong> <span className="font-mono">pgvector:pg16</span> + E2E Playwright (OCR/Voz).
+                </li>
+                <li>
+                  <strong className={titleCls}>Noturno:</strong> auditoria diária (04:00 UTC) de grafo e regressões.
+                </li>
               </ul>
             </div>
 
-            <div className={`rounded-2xl border p-5 space-y-3 ${surfaceCls}`}>
-              <h2 className={`text-lg font-extrabold flex items-center gap-2 ${titleCls}`}>
-                <Container className={`w-5 h-5 ${warmCls}`} aria-hidden="true" />
+            <div className={`rounded-2xl border p-6 space-y-3.5 ${surfaceCls}`}>
+              <h2 className={`text-xl font-extrabold flex items-center gap-2 ${titleCls}`}>
+                <Container className={`w-5 h-5 flex-shrink-0 ${warmCls}`} aria-hidden="true" />
                 2. Containers (Docker)
               </h2>
-              <p className={`font-mono text-lg font-extrabold ${tealCls}`}>make up em 1 comando</p>
-              <ul className={`space-y-1.5 text-sm leading-snug list-disc pl-4 ${bodyCls}`}>
-                <li><strong className={titleCls}>Compose:</strong> orquestra <span className="font-mono">pgvector:pg16</span>, backend, frontend e perfil <span className="font-mono">ollama</span>.</li>
-                <li><strong className={titleCls}>Backend:</strong> <span className="font-mono">python:3.12-slim</span>, non-root UID 1000, <span className="font-mono">INSTALL_TORCH_CPU</span> (evita 3,5 GB CUDA).</li>
-                <li><strong className={titleCls}>Frontend:</strong> multi-stage <span className="font-mono">node:24-alpine</span> em modo <span className="font-mono">standalone</span> com healthcheck.</li>
+              <p className={`font-mono text-xl sm:text-2xl font-extrabold ${tealCls}`}>make up em 1 passo</p>
+              <ul className={`space-y-2 text-base sm:text-[17px] leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Compose:</strong> sobe <span className="font-mono">pgvector</span>, API, front e perfil <span className="font-mono">ollama</span>.
+                </li>
+                <li>
+                  <strong className={titleCls}>Backend:</strong> <span className="font-mono">python:3.12-slim</span> non-root e build CPU-only (−3,5 GB).
+                </li>
+                <li>
+                  <strong className={titleCls}>Frontend:</strong> <span className="font-mono">node:24-alpine</span> multi-stage <span className="font-mono">standalone</span>.
+                </li>
               </ul>
             </div>
 
-            <div className={`rounded-2xl border p-5 space-y-3 ${surfaceCls}`}>
-              <h2 className={`text-lg font-extrabold flex items-center gap-2 ${titleCls}`}>
-                <ExternalLink className={`w-5 h-5 ${tealCls}`} aria-hidden="true" />
-                3. Deploy Contínuo (ADR-13)
+            <div className={`rounded-2xl border p-6 space-y-3.5 ${surfaceCls}`}>
+              <h2 className={`text-xl font-extrabold flex items-center gap-2 ${titleCls}`}>
+                <ExternalLink className={`w-5 h-5 flex-shrink-0 ${tealCls}`} aria-hidden="true" />
+                3. Deploy Contínuo
               </h2>
-              <p className={`font-mono text-lg font-extrabold ${goodCls}`}>dev → main protegido</p>
-              <ul className={`space-y-1.5 text-sm leading-snug list-disc pl-4 ${bodyCls}`}>
-                <li><strong className={titleCls}>Regra:</strong> <span className="font-mono">enforce-pr-source.yml</span> bloqueia promoção fora de <span className="font-mono">dev → main</span>.</li>
-                <li><strong className={titleCls}>App:</strong> Vercel Hobby (Next.js + previews) + Render Free (FastAPI + <span className="font-mono">uv</span> + BM25).</li>
-                <li><strong className={titleCls}>Dados &amp; Docs:</strong> Supabase (<span className="font-mono">sa-east-1</span>, Pooler :5432, RLS) e GitHub Pages.</li>
+              <p className={`font-mono text-xl sm:text-2xl font-extrabold ${goodCls}`}>dev → main protegido</p>
+              <ul className={`space-y-2 text-base sm:text-[17px] leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Governança:</strong> workflow trava promoção direta fora de <span className="font-mono">dev → main</span>.
+                </li>
+                <li>
+                  <strong className={titleCls}>Aplicação:</strong> Vercel (Next.js + previews) e Render (FastAPI + BM25).
+                </li>
+                <li>
+                  <strong className={titleCls}>Dados &amp; Docs:</strong> Supabase (<span className="font-mono">sa-east-1</span>, RLS) e GitHub Pages.
+                </li>
               </ul>
             </div>
           </div>
@@ -374,42 +352,39 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
 
     case "custos-build-buy":
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
-            Análise de custos e decisões construir vs. comprar
+            Custos por cenário e decisões construir vs. comprar
           </h1>
 
           {/* Todos os 3 cenários sempre visíveis (inclusive no PDF) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {COST_SCENARIOS.map((sc, idx) => (
-              <div
-                key={sc.id}
-                className={`rounded-2xl border p-4 space-y-2 ${surfaceCls}`}
-              >
+              <div key={sc.id} className={`rounded-2xl border p-5 space-y-2.5 ${surfaceCls}`}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className={`text-base font-extrabold ${titleCls}`}>{sc.label}</h2>
+                  <h2 className={`text-lg sm:text-xl font-extrabold ${titleCls}`}>{sc.label}</h2>
                   {idx === 0 && (
-                    <span className={`font-mono text-xs font-bold ${goodCls}`}>Em produção</span>
+                    <span className={`font-mono text-sm font-bold ${goodCls}`}>Em produção</span>
                   )}
                 </div>
-                <div className="flex items-baseline gap-3 font-mono tabular-nums">
-                  <span className={`text-xl font-extrabold ${tealCls}`}>{sc.infraCost}</span>
-                  <span className={`text-sm font-bold ${warmCls}`}>{sc.perExamCost}</span>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono tabular-nums">
+                  <span className={`text-2xl font-extrabold ${tealCls}`}>{sc.infraCost}</span>
+                  <span className={`text-base font-bold ${warmCls}`}>{sc.perExamCost}</span>
                 </div>
-                <p className={`font-mono text-xs font-semibold ${tealCls}`}>{sc.ragMode}</p>
-                <p className={`text-xs sm:text-sm leading-snug ${bodyCls}`}>{sc.summary}</p>
+                <p className={`font-mono text-sm font-semibold ${tealCls}`}>{sc.ragMode}</p>
+                <p className={`text-base leading-snug ${bodyCls}`}>{sc.summary}</p>
               </div>
             ))}
           </div>
 
           {/* Construir vs. Open-Source vs. Comprar */}
-          <div className={`grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t ${borderCls}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-3 gap-6 pt-5 border-t ${borderCls}`}>
             {BUILD_VS_BUY_GROUPS.map((grp) => (
-              <div key={grp.category} className="space-y-1">
+              <div key={grp.category} className="space-y-1.5">
                 <h2
-                  className={`text-base font-extrabold ${
+                  className={`text-lg sm:text-xl font-extrabold ${
                     grp.category === "Construir"
                       ? warmCls
                       : grp.category === "Open-Source Local"
@@ -419,8 +394,8 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
                 >
                   {grp.category}
                 </h2>
-                <p className={`text-sm font-semibold leading-snug ${titleCls}`}>{grp.items}</p>
-                <p className={`text-xs sm:text-sm leading-snug ${mutedCls}`}>{grp.reason}</p>
+                <p className={`text-base font-semibold leading-snug ${titleCls}`}>{grp.items}</p>
+                <p className={`text-base leading-snug ${mutedCls}`}>{grp.reason}</p>
               </div>
             ))}
           </div>
@@ -432,18 +407,18 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
         <div className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1
-              className={`text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+              className={`text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
             >
               Observabilidade Zero-PII e resiliência fail-closed
             </h1>
-            <span className={`font-mono text-xs sm:text-sm font-bold ${tealCls}`}>
+            <span className={`font-mono text-sm sm:text-base font-bold ${tealCls}`}>
               Logger em memória · X-Trace-Id
             </span>
           </div>
 
           <ProductionTelemetryBoard isDark={isDark} printMode={printMode} />
 
-          <div className={`rounded-xl px-5 py-3.5 text-sm sm:text-base leading-relaxed ${subSurfaceCls} ${bodyCls}`}>
+          <div className={`rounded-xl px-6 py-4 text-base sm:text-lg leading-relaxed ${subSurfaceCls} ${bodyCls}`}>
             <strong className={warmCls}>Caso real em produção (trace 73c2798f4f29):</strong>{" "}
             quando a API externa devolveu <span className="font-mono font-bold">HTTP 401</span> ao vivo, o orquestrador evitou erro 500, ativou a reserva determinística com 9 fontes RAG e travou a exportação exigindo revisão docente.
           </div>
@@ -452,41 +427,59 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
 
     case "drift-retreino":
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
-            Detecção de drift e ciclo de atualização sem fine-tuning
+            Detecção de drift e evolução sem fine-tuning
           </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className={`rounded-2xl border p-6 space-y-3.5 ${surfaceCls}`}>
-              <h2 className={`text-xl font-extrabold flex items-center gap-2 ${warmCls}`}>
-                <ShieldCheck className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                Detecção de drift sem dados de alunos
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={`rounded-2xl border p-6 space-y-4 ${surfaceCls}`}>
+              <h2 className={`text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 ${warmCls}`}>
+                <ShieldCheck className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
+                Detecção de drift (Zero-PII)
               </h2>
-              <p className={`text-sm ${mutedCls}`}>
-                Sinais operacionais agregados (Zero-PII) que disparam investigação:
+              <p className={`text-base ${mutedCls}`}>
+                Sinais operacionais agregados que disparam investigação:
               </p>
-              <ul className={`space-y-2.5 text-sm sm:text-base leading-snug list-disc pl-5 ${bodyCls}`}>
-                <li><strong className={titleCls}>Drift de geração:</strong> alta na taxa de reprovação do Auditor (<span className="font-mono">TRCC &lt; 0,95</span>) ou de acionamento da reserva.</li>
-                <li><strong className={titleCls}>Drift de domínio/RAG:</strong> queda sustentada em <span className="font-mono">rerank_top1_score</span> e aumento de recusas fora da base.</li>
-                <li><strong className={titleCls}>Drift de latência/custo:</strong> desvio em <span className="font-mono">inference_ms</span> e <span className="font-mono">total_tokens</span> após updates de modelo.</li>
+              <ul className={`space-y-3 text-base sm:text-lg leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Geração:</strong> alta nas reprovações do Auditor (
+                  <span className="font-mono">TRCC &lt; 0,95</span>) ou na taxa de reserva.
+                </li>
+                <li>
+                  <strong className={titleCls}>Domínio/RAG:</strong> queda sustentada em{" "}
+                  <span className="font-mono">rerank_top1_score</span> e aumento de recusas.
+                </li>
+                <li>
+                  <strong className={titleCls}>Latência e custo:</strong> desvio em{" "}
+                  <span className="font-mono">inference_ms</span> e{" "}
+                  <span className="font-mono">total_tokens</span> após updates.
+                </li>
               </ul>
             </div>
 
-            <div className={`rounded-2xl border p-6 space-y-3.5 ${surfaceCls}`}>
-              <h2 className={`text-xl font-extrabold flex items-center gap-2 ${tealCls}`}>
-                <RefreshCw className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                Estratégia de atualização e retreino
+            <div className={`rounded-2xl border p-6 space-y-4 ${surfaceCls}`}>
+              <h2 className={`text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 ${tealCls}`}>
+                <RefreshCw className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
+                Ciclo de atualização contínua
               </h2>
-              <p className={`text-sm ${mutedCls}`}>
+              <p className={`text-base ${mutedCls}`}>
                 Sem fine-tuning no MVP (custo zero de treino e proteção LGPD):
               </p>
-              <ul className={`space-y-2.5 text-sm sm:text-base leading-snug list-disc pl-5 ${bodyCls}`}>
-                <li><strong className={titleCls}>Curadoria do corpus RAG:</strong> novos documentos MEC/DUA reindexados de forma reproduzível via <span className="font-mono">banco_pg.py</span>.</li>
-                <li><strong className={titleCls}>Expansão modular:</strong> inclusão de TEA e Dislexia no catálogo JSON SSOT sem alterar código dos agentes.</li>
-                <li><strong className={titleCls}>Gate de regressão:</strong> rodar <span className="font-mono">iris.eval.bateria_final</span> + âncora humana antes de promover prompt ou LLM.</li>
+              <ul className={`space-y-3 text-base sm:text-lg leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>
+                  <strong className={titleCls}>Corpus RAG:</strong> novos documentos MEC/DUA reindexados de forma reproduzível via{" "}
+                  <span className="font-mono">banco_pg.py</span>.
+                </li>
+                <li>
+                  <strong className={titleCls}>Catálogo SSOT:</strong> inclusão de TEA e Dislexia no JSON modular sem alterar código dos agentes.
+                </li>
+                <li>
+                  <strong className={titleCls}>Gate de regressão:</strong> rodar{" "}
+                  <span className="font-mono">bateria_final</span> + âncora humana antes de promover prompts ou modelos.
+                </li>
               </ul>
             </div>
           </div>
@@ -498,11 +491,11 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
         <div className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1
-              className={`text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+              className={`text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
             >
               Avaliação: comparação controlada com baselines
             </h1>
-            <span className={`font-mono text-xs sm:text-sm font-bold ${tealCls}`}>
+            <span className={`font-mono text-sm sm:text-base font-bold ${tealCls}`}>
               Semana 3 pré-registrado · ADR-05 · ADR-11
             </span>
           </div>
@@ -515,12 +508,12 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
         <div className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1
-              className={`text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+              className={`text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
             >
-              Resultados vs. critérios (RNF) e análise de erros
+              Metas de qualidade (RNF) e análise de erros
             </h1>
-            <span className={`font-mono text-xs sm:text-sm font-bold ${tealCls}`}>
-              1.678 testes backend · 354 front/WCAG · 0 violações Zero-DB de alunos
+            <span className={`font-mono text-sm sm:text-base font-bold ${tealCls}`}>
+              1.678 testes backend · 354 front/WCAG · 0 violações Zero-DB
             </span>
           </div>
 
@@ -529,22 +522,22 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               {RNF_VALIDATION_ROWS.map((row) => (
                 <div
                   key={row.code}
-                  className="px-4 py-3 flex items-center justify-between gap-3 text-sm"
+                  className="px-5 py-3 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <p className={`font-mono font-extrabold ${titleCls}`}>{row.code}</p>
-                    <p className={`text-xs ${mutedCls}`}>Meta: {row.target}</p>
+                    <p className={`font-mono text-base font-extrabold ${titleCls}`}>{row.code}</p>
+                    <p className={`text-sm sm:text-base ${mutedCls}`}>Meta: {row.target}</p>
                   </div>
                   <div className="text-right">
-                    <p className={`font-mono font-bold ${titleCls}`}>{row.measured}</p>
+                    <p className={`font-mono text-base font-bold ${titleCls}`}>{row.measured}</p>
                     {row.status === "conforme" ? (
-                      <span className={`inline-flex items-center gap-1 text-xs font-bold ${goodCls}`}>
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span className={`inline-flex items-center gap-1 text-sm font-bold ${goodCls}`}>
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                         Conforme
                       </span>
                     ) : (
-                      <span className={`inline-flex items-center gap-1 text-xs font-bold ${warmCls}`}>
-                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span className={`inline-flex items-center gap-1 text-sm font-bold ${warmCls}`}>
+                        <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                         Em aberto
                       </span>
                     )}
@@ -553,29 +546,31 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
               ))}
             </div>
 
-            <div className={`md:col-span-6 rounded-2xl border p-5 space-y-4 ${surfaceCls}`}>
-              <h2 className={`text-base sm:text-lg font-extrabold ${titleCls}`}>
-                Principais erros mapeados e gargalo de tokens (31,7k)
-              </h2>
+            <div className={`md:col-span-6 rounded-2xl border p-6 space-y-4 flex flex-col justify-between ${surfaceCls}`}>
+              <div className="space-y-3.5">
+                <h2 className={`text-lg sm:text-xl font-extrabold ${titleCls}`}>
+                  Principais erros mapeados e gargalo de tokens (31,7k)
+                </h2>
 
-              <div className="space-y-2.5">
-                {ERROR_ANALYSIS_ITEMS.map((err) => (
-                  <div key={err.title} className={`rounded-xl p-3 ${subSurfaceCls}`}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className={`text-sm font-extrabold ${titleCls}`}>{err.title}</span>
-                      <span className={`font-mono text-xs font-extrabold ${warmCls}`}>{err.stat}</span>
+                <div className="space-y-3">
+                  {ERROR_ANALYSIS_ITEMS.map((err) => (
+                    <div key={err.title} className={`rounded-xl p-3.5 ${subSurfaceCls}`}>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className={`text-base font-extrabold ${titleCls}`}>{err.title}</span>
+                        <span className={`font-mono text-sm font-extrabold ${warmCls}`}>{err.stat}</span>
+                      </div>
+                      <p className={`text-sm sm:text-base mt-1 leading-snug ${bodyCls}`}>{err.mitigation}</p>
                     </div>
-                    <p className={`text-xs sm:text-sm mt-0.5 ${bodyCls}`}>{err.mitigation}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
 
-              <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className={bodyCls}>Estrategista RAG (63%)</span>
+              <div className="space-y-2 pt-2">
+                <div className="flex flex-wrap justify-between gap-2 text-sm font-mono">
+                  <span className={`font-bold ${bodyCls}`}>Estrategista RAG (63%)</span>
                   <span className={mutedCls}>Auditor 21% · Extrator 16%</span>
                 </div>
-                <div className={`h-3 rounded-full overflow-hidden flex ${isDark ? "bg-white/10" : "bg-[#0D0221]/10"}`}>
+                <div className={`h-3.5 rounded-full overflow-hidden flex ${isDark ? "bg-white/10" : "bg-[#0D0221]/10"}`}>
                   <div className="h-full bg-[#C9411F]" style={{ width: "63%" }} />
                   <div className="h-full bg-[#335C67]" style={{ width: "21%" }} />
                   <div className="h-full bg-[#9FD0DE]" style={{ width: "16%" }} />
@@ -588,11 +583,11 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
 
     case "limitacoes-ancora":
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h1
-            className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
+            className={`text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-[-0.025em] leading-[1.08] ${titleCls}`}
           >
-            Âncora humana e limitações declaradas
+            Âncora humana (HITL) e limites declarados
           </h1>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
@@ -603,41 +598,42 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
                   : "bg-[#0D0221] border-[#0D0221] text-[#F5EDF0]"
               }`}
             >
-              <h2 className="text-xl font-extrabold text-white">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white">
                 Concordância humano × juiz LLM (âncora #108)
               </h2>
-              <div className="grid grid-cols-2 gap-3 font-mono tabular-nums">
+              <div className="grid grid-cols-2 gap-3.5 font-mono tabular-nums">
                 <div className="rounded-xl bg-white/10 p-4">
-                  <p className="text-xs font-sans text-[#F5EDF0]/80">Frases avaliadas</p>
-                  <p className="text-2xl font-extrabold text-white mt-1">
+                  <p className="text-sm font-sans text-[#F5EDF0]/85">Frases avaliadas</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
                     {RAG_METRICS_DETAIL.humanAnchor.labeled}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/10 p-4">
-                  <p className="text-xs font-sans text-[#F5EDF0]/80">Cohen&apos;s Kappa</p>
-                  <p className="text-2xl font-extrabold text-[#F28C6B] mt-1">
+                  <p className="text-sm font-sans text-[#F5EDF0]/85">Cohen&apos;s Kappa</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-[#F28C6B] mt-1">
                     {RAG_METRICS_DETAIL.humanAnchor.kappaRange}
                   </p>
                 </div>
               </div>
-              <p className="text-sm sm:text-base leading-relaxed text-[#F5EDF0]/90">
+              <p className="text-base sm:text-lg leading-relaxed text-[#F5EDF0]/92">
                 {RAG_METRICS_DETAIL.humanAnchor.conclusion}
               </p>
             </div>
 
             <div className="md:col-span-6 space-y-4">
-              <h2 className={`text-xl font-extrabold ${titleCls}`}>
+              <h2 className={`text-xl sm:text-2xl font-extrabold ${titleCls}`}>
                 O que ainda precisa de validação pós-MVP
               </h2>
-              <ul className={`space-y-3 text-base leading-relaxed list-disc pl-5 ${bodyCls}`}>
+              <ul className={`space-y-3.5 text-base sm:text-lg leading-relaxed list-disc pl-5 ${bodyCls}`}>
                 <li>
-                  <strong className={titleCls}>Compreensão leitora real:</strong> ΔASL mede estrutura de frase, ainda sem estudo controlado com estudantes em sala.
+                  <strong className={titleCls}>Compreensão leitora real:</strong> ΔASL mede estrutura de frase; falta estudo controlado com estudantes em sala.
                 </li>
                 <li>
-                  <strong className={titleCls}>Latência em produção:</strong> RNF-07 foi medido apenas no Ollama local; falta benchmark formal na API Claude Haiku.
+                  <strong className={titleCls}>Latência em nuvem:</strong> RNF-07 foi medido no Ollama local; falta benchmark formal na API Claude Haiku.
                 </li>
                 <li>
-                  <strong className={titleCls}>Tecnologias assistivas:</strong> auditoria manual pendente com NVDA, VoiceOver e zoom 200% além do <span className="font-mono">axe-core</span>.
+                  <strong className={titleCls}>Tecnologias assistivas:</strong> auditoria manual pendente com NVDA, VoiceOver e zoom 200% além do{" "}
+                  <span className="font-mono">axe-core</span>.
                 </li>
               </ul>
             </div>
@@ -650,19 +646,19 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
             <h1
-              className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] leading-[1.06] text-balance ${titleCls}`}
+              className={`text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-[-0.03em] leading-[1.06] text-balance ${titleCls}`}
             >
               Autonomia para o estudante, controle para o docente
             </h1>
 
-            <div className="space-y-2">
-              <h2 className={`text-base font-extrabold ${tealCls}`}>
-                Próximos passos imediatos
+            <div className="space-y-2.5">
+              <h2 className={`text-lg sm:text-xl font-extrabold ${tealCls}`}>
+                Frentes imediatas de evolução
               </h2>
-              <ul className={`space-y-1.5 text-base list-disc pl-5 ${bodyCls}`}>
-                <li>Comprimir contexto do Estrategista RAG (−60% tokens, RNF-08).</li>
-                <li>Executar benchmark formal de latência na API Claude Haiku (RNF-07).</li>
-                <li>Expandir validação humana com professores de AEE e estudantes reais.</li>
+              <ul className={`space-y-2 text-lg sm:text-xl leading-snug list-disc pl-5 ${bodyCls}`}>
+                <li>Otimizar eficiência de contexto RAG e medir latência formal em nuvem.</li>
+                <li>Validar compreensão leitora em campo com docentes de AEE e estudantes.</li>
+                <li>Expandir o catálogo modular para TEA e Dislexia mantendo Zero-DB.</li>
               </ul>
             </div>
 
@@ -672,7 +668,7 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
                   href="/etapa-1"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C9411F] hover:bg-[#B03516] text-white text-sm font-bold transition-colors"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C9411F] hover:bg-[#B03516] text-white text-base font-bold transition-colors"
                 >
                   <span>Abrir demonstração ao vivo</span>
                   <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -682,13 +678,15 @@ function renderSlideBody(slideId: string, isDark: boolean, printMode = false) {
           </div>
 
           <div className="lg:col-span-5 flex flex-col items-center lg:items-end gap-5">
-            <IrisEyeMark className="w-52 sm:w-60 h-auto" />
-            <div className={`text-center lg:text-right text-sm space-y-1.5 ${mutedCls}`}>
-              <p className={`font-extrabold text-base ${titleCls}`}>
+            <IrisEyeMark className="w-56 sm:w-64 h-auto" />
+            <div className={`text-center lg:text-right text-base space-y-1.5 ${mutedCls}`}>
+              <p className={`font-extrabold text-lg sm:text-xl ${titleCls}`}>
                 Grupo 3 · Residência em IA (Turma 1)
               </p>
               <p className={bodyCls}>{TEAM_MEMBERS.join(" · ")}</p>
-              <p className={`font-mono font-bold pt-1 ${tealCls}`}>iris-two-tan.vercel.app</p>
+              <p className={`font-mono text-base sm:text-lg font-bold pt-1 ${tealCls}`}>
+                iris-two-tan.vercel.app
+              </p>
             </div>
           </div>
         </div>
@@ -805,7 +803,7 @@ export function IrisDeck() {
     window.print();
   }, []);
 
-  // Monta os 16 slides de impressão sob demanda (Ctrl+P ou botão PDF) sem poluir o DOM ao vivo
+  // Monta os slides de impressão sob demanda (Ctrl+P ou botão PDF) sem poluir o DOM ao vivo
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onBeforePrint = () => flushSync(() => setIsPrinting(true));
@@ -1010,7 +1008,7 @@ export function IrisDeck() {
                 window.history.back();
               }
             }}
-            className={`min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold transition-colors ${
+            className={`min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm sm:text-base font-bold transition-colors ${
               isDark
                 ? "text-[#F5EDF0]/90 hover:bg-white/10"
                 : "text-[#0D0221]/90 hover:bg-[#0D0221]/8"
@@ -1026,7 +1024,7 @@ export function IrisDeck() {
             aria-hidden="true"
           />
           <span
-            className={`hidden md:inline text-sm font-semibold truncate ${
+            className={`hidden md:inline text-sm sm:text-base font-semibold truncate ${
               isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"
             }`}
           >
@@ -1041,7 +1039,7 @@ export function IrisDeck() {
               onClick={toggleTheme}
               aria-pressed={isDark}
               aria-label={isDark ? "Ativar tema claro nos slides (tecla T)" : "Ativar tema escuro nos slides (tecla T)"}
-              className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm sm:text-base font-semibold transition-colors ${
                 isDark
                   ? "text-[#F5EDF0]/90 hover:bg-white/10"
                   : "text-[#0D0221]/90 hover:bg-[#0D0221]/8"
@@ -1062,7 +1060,7 @@ export function IrisDeck() {
             onClick={() => setOverviewOpen(true)}
             aria-expanded={overviewOpen}
             aria-label="Abrir índice de slides (tecla G)"
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm sm:text-base font-semibold transition-colors ${
               isDark
                 ? "text-[#F5EDF0]/90 hover:bg-white/10"
                 : "text-[#0D0221]/90 hover:bg-[#0D0221]/8"
@@ -1076,7 +1074,7 @@ export function IrisDeck() {
             type="button"
             onClick={handlePrint}
             aria-label="Exportar apresentação em PDF (tema claro otimizado)"
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm sm:text-base font-semibold transition-colors ${
               isDark
                 ? "text-[#F5EDF0]/90 hover:bg-white/10"
                 : "text-[#0D0221]/90 hover:bg-[#0D0221]/8"
@@ -1092,7 +1090,7 @@ export function IrisDeck() {
             onClick={() => setHelpOpen(true)}
             aria-expanded={helpOpen}
             aria-label="Atalhos e modo apresentador (tecla ?)"
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-sm sm:text-base font-semibold transition-colors ${
               isDark
                 ? "text-[#F5EDF0]/90 hover:bg-white/10"
                 : "text-[#0D0221]/90 hover:bg-[#0D0221]/8"
@@ -1109,7 +1107,7 @@ export function IrisDeck() {
                 ? "Sair da tela cheia (tecla F)"
                 : "Entrar em tela cheia (tecla F)"
             }
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm sm:text-base font-semibold transition-colors ${
               isDark
                 ? "text-[#F5EDF0]/90 hover:bg-white/10"
                 : "text-[#0D0221]/90 hover:bg-[#0D0221]/8"
@@ -1129,7 +1127,7 @@ export function IrisDeck() {
       {presenterHudOpen && (
         <aside
           aria-label="Painel do apresentador (cronômetro e ritmo)"
-          className={`print:hidden px-4 sm:px-8 py-2 border-b text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3 ${
+          className={`print:hidden px-4 sm:px-8 py-2 border-b text-sm flex flex-wrap items-center justify-between gap-3 ${
             isDark
               ? "bg-[#160A30] border-white/14 text-[#F5EDF0]"
               : "bg-white border-[#0D0221]/14 text-[#0D0221]"
@@ -1176,11 +1174,11 @@ export function IrisDeck() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
             {PRESENTATION_TIME_PLAN.map((slot) => (
               <span
                 key={slot.block}
-                className={`px-2 py-1 rounded font-mono ${
+                className={`px-2.5 py-1 rounded font-mono ${
                   slot.block === currentSlide.speakerBlock
                     ? "bg-[#C9411F] text-white font-bold"
                     : isDark
@@ -1198,12 +1196,12 @@ export function IrisDeck() {
       {/* Palco principal — items-start + my-auto impede corte irreversível no topo em projetores 720p */}
       <main
         id="conteudo-principal"
-        className="print:hidden flex-1 flex items-start justify-center px-5 sm:px-10 lg:px-14 py-4 lg:py-6 overflow-y-auto"
+        className="print:hidden flex-1 flex items-start justify-center px-5 sm:px-8 lg:px-12 py-4 lg:py-5 overflow-y-auto"
       >
         <section
           key={currentSlide.id}
           aria-label={`Slide ${currentSlide.number}: ${currentSlide.title}`}
-          className="w-full max-w-7xl mx-auto my-auto iris-slide-enter"
+          className="w-full max-w-[90rem] mx-auto my-auto iris-slide-enter"
         >
           {renderSlideBody(currentSlide.id, isDark, false)}
         </section>
@@ -1215,13 +1213,13 @@ export function IrisDeck() {
           isDark ? "border-white/10" : "border-[#0D0221]/10"
         }`}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-[90rem] mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="font-mono text-sm font-bold tabular-nums">
+            <span className="font-mono text-sm sm:text-base font-bold tabular-nums">
               {String(currentSlide.number).padStart(2, "0")} / {String(total).padStart(2, "0")}
             </span>
             <div
-              className={`hidden sm:block w-36 md:w-56 h-1.5 rounded-full overflow-hidden ${
+              className={`hidden sm:block w-36 md:w-56 h-2 rounded-full overflow-hidden ${
                 isDark ? "bg-white/12" : "bg-[#0D0221]/12"
               }`}
               aria-hidden="true"
@@ -1239,7 +1237,7 @@ export function IrisDeck() {
               onClick={prevSlide}
               disabled={currentIndex === 0}
               aria-label="Slide anterior"
-              className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
+              className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
                 isDark
                   ? "bg-white/10 hover:bg-white/18 text-white"
                   : "bg-[#0D0221]/8 hover:bg-[#0D0221]/14 text-[#0D0221]"
@@ -1254,7 +1252,7 @@ export function IrisDeck() {
               onClick={nextSlide}
               disabled={currentIndex === total - 1}
               aria-label="Próximo slide"
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-[#C9411F] hover:bg-[#B03516] text-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm sm:text-base font-bold bg-[#C9411F] hover:bg-[#B03516] text-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
             >
               <span>Próximo</span>
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -1276,10 +1274,10 @@ export function IrisDeck() {
             role="dialog"
             aria-modal="true"
             aria-label="Índice de slides da apresentação"
-            className="max-w-5xl mx-auto space-y-6"
+            className="max-w-6xl mx-auto space-y-6"
           >
             <div className="flex items-center justify-between gap-4 border-b border-white/15 pb-4">
-              <h2 className="text-xl font-extrabold text-white">
+              <h2 className="text-2xl font-extrabold text-white">
                 Índice da apresentação ({total} slides · {TOTAL_PRESENTATION_MINUTES.toFixed(0)} min)
               </h2>
               <button
@@ -1292,7 +1290,7 @@ export function IrisDeck() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {SLIDES_META.map((slide, idx) => {
                 const isCurrent = idx === currentIndex;
                 return (
@@ -1303,17 +1301,17 @@ export function IrisDeck() {
                       goTo(idx);
                       closeOverview();
                     }}
-                    className={`min-h-[92px] text-left rounded-xl p-3.5 border transition-colors flex flex-col justify-between gap-2 ${
+                    className={`min-h-[96px] text-left rounded-xl p-4 border transition-colors flex flex-col justify-between gap-2 ${
                       isCurrent
                         ? "bg-[#C9411F] text-white border-[#C9411F]"
                         : "bg-[#160A30] text-[#F5EDF0] border-white/14 hover:border-[#9FD0DE]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                    <div className="flex items-center justify-between gap-2 text-sm font-mono">
                       <span>{String(slide.number).padStart(2, "0")}</span>
                       <span className="opacity-85">{formatDurationPt(slide.durationMin)}</span>
                     </div>
-                    <p className="text-sm font-bold leading-snug">{slide.title}</p>
+                    <p className="text-base font-bold leading-snug">{slide.title}</p>
                   </button>
                 );
               })}
@@ -1335,10 +1333,10 @@ export function IrisDeck() {
             role="dialog"
             aria-modal="true"
             aria-label="Atalhos de teclado e modo apresentador"
-            className="w-full max-w-lg rounded-2xl bg-[#160A30] border border-white/15 p-6 text-[#F5EDF0] space-y-5"
+            className="w-full max-w-xl rounded-2xl bg-[#160A30] border border-white/15 p-6 text-[#F5EDF0] space-y-5"
           >
             <div className="flex items-center justify-between gap-4 border-b border-white/14 pb-3">
-              <h2 className="text-lg font-extrabold text-white">Atalhos da apresentação</h2>
+              <h2 className="text-xl font-extrabold text-white">Atalhos da apresentação</h2>
               <button
                 type="button"
                 onClick={closeHelp}
@@ -1349,7 +1347,7 @@ export function IrisDeck() {
               </button>
             </div>
 
-            <dl className="grid grid-cols-2 gap-3 text-sm">
+            <dl className="grid grid-cols-2 gap-3 text-base">
               {[
                 ["← / → / Espaço", "Navegar slides (passador)"],
                 ["G", "Abrir índice de slides"],
@@ -1358,9 +1356,9 @@ export function IrisDeck() {
                 ["T", "Alternar tema escuro / claro"],
                 ["F", "Entrar / sair de tela cheia"],
               ].map(([key, desc]) => (
-                <div key={key} className="rounded-xl bg-white/6 p-3">
+                <div key={key} className="rounded-xl bg-white/6 p-3.5">
                   <dt className="font-mono font-bold text-[#9FD0DE]">{key}</dt>
-                  <dd className="text-xs sm:text-sm text-[#F5EDF0]/85 mt-0.5">{desc}</dd>
+                  <dd className="text-sm sm:text-base text-[#F5EDF0]/88 mt-0.5">{desc}</dd>
                 </div>
               ))}
             </dl>
@@ -1371,7 +1369,7 @@ export function IrisDeck() {
                 setPresenterHudOpen((v) => !v);
                 closeHelp();
               }}
-              className="w-full min-h-[44px] rounded-xl bg-[#C9411F] hover:bg-[#B03516] text-white text-sm font-bold transition-colors"
+              className="w-full min-h-[44px] rounded-xl bg-[#C9411F] hover:bg-[#B03516] text-white text-base font-bold transition-colors"
             >
               {presenterHudOpen ? "Ocultar HUD do apresentador" : "Ativar HUD do apresentador (cronômetro e blocos)"}
             </button>
@@ -1387,10 +1385,10 @@ export function IrisDeck() {
               key={`print-${slide.id}`}
               className="iris-print-slide px-10 py-8 flex flex-col justify-between bg-[#F5EDF0] text-[#0D0221]"
             >
-              <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-center">
+              <div className="max-w-[90rem] mx-auto w-full flex-1 flex flex-col justify-center">
                 {renderSlideBody(slide.id, false, true)}
               </div>
-              <div className="max-w-7xl mx-auto w-full pt-3 mt-4 border-t border-[#0D0221]/14 flex items-center justify-between text-xs font-mono text-[#0D0221]/70">
+              <div className="max-w-[90rem] mx-auto w-full pt-3 mt-4 border-t border-[#0D0221]/14 flex items-center justify-between text-sm font-mono text-[#0D0221]/75">
                 <span>Plataforma Íris · Grupo 3 · Residência em IA (Turma 1)</span>
                 <span>
                   {slide.criterionLabel} · {String(slide.number).padStart(2, "0")} / {String(total).padStart(2, "0")}
