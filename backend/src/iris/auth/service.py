@@ -16,7 +16,7 @@ from iris.auth.security import (
     resolve_jwt_secret,
     verify_password,
 )
-from iris.config import IrisSettings, get_settings
+from iris.config import IrisSettings, get_settings, is_admin_email
 from iris.storage.database import PostgresConnectionManager
 from iris.storage.repositories import RefreshTokenRepository, TeacherRecord, TeacherRepository
 
@@ -180,6 +180,27 @@ class AuthService:
         teacher = self.teachers.get_by_id(str(payload["sub"]))
         if teacher is None or not teacher.ativo:
             raise AuthError("Conta docente não encontrada ou inativa.", code="INVALID_ACCOUNT", status_code=401)
+        return teacher
+
+    def is_admin(self, teacher: TeacherRecord) -> bool:
+        """Verifica se a conta docente pertence à lista `IRIS_ADMIN_EMAILS`."""
+        return is_admin_email(teacher.email, self.settings)
+
+    def authenticate_admin_bearer(self, authorization_header: str | None) -> TeacherRecord:
+        """Valida JWT Bearer e exige que o usuário autenticado seja administrador."""
+        teacher = self.authenticate_bearer(authorization_header)
+        if not self.is_admin(teacher):
+            if not self.settings.admin_emails:
+                raise AuthError(
+                    "Nenhum administrador configurado em IRIS_ADMIN_EMAILS.",
+                    code="ADMIN_NOT_CONFIGURED",
+                    status_code=403,
+                )
+            raise AuthError(
+                "Acesso restrito a administradores da plataforma Íris.",
+                code="ADMIN_REQUIRED",
+                status_code=403,
+            )
         return teacher
 
     def complete_google_callback(self, *, code: str, signed_state: str) -> tuple[str, str]:

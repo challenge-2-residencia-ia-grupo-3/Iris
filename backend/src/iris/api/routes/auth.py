@@ -93,6 +93,15 @@ try:
         except Exception as exc:  # noqa: BLE001
             raise _translate_error(exc) from exc
 
+    def require_admin_teacher(
+        authorization: str | None = Header(default=None),
+        auth: AuthService = Depends(get_auth_service),
+    ) -> TeacherRecord:
+        try:
+            return auth.authenticate_admin_bearer(authorization)
+        except Exception as exc:  # noqa: BLE001
+            raise _translate_error(exc) from exc
+
     @router.get("/providers", summary="Provedores de autenticação habilitados")
     async def providers(auth: AuthService = Depends(get_auth_service)) -> dict[str, Any]:
         return auth.providers_status()
@@ -152,6 +161,18 @@ try:
             return teacher.publico(providers=providers_list)
         except Exception as exc:  # noqa: BLE001
             raise _translate_error(exc) from exc
+
+    @router.get("/admin-me", summary="Valida sessão JWT de administrador para o painel de qualidade")
+    async def get_admin_me(
+        teacher: TeacherRecord = Depends(require_admin_teacher),
+    ) -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "is_admin": True,
+            "id": teacher.id,
+            "email": teacher.email,
+            "nome_exibicao": teacher.nome_exibicao,
+        }
 
     @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT, summary="Exclui conta e todo histórico (LGPD)")
     async def delete_me(
@@ -214,3 +235,4 @@ try:
 except ImportError:  # pragma: no cover
     router = None  # type: ignore[assignment]
     require_authenticated_teacher = None  # type: ignore[assignment]
+    require_admin_teacher = None  # type: ignore[assignment]
