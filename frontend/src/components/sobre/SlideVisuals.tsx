@@ -44,7 +44,7 @@ function renderInlineBold(text: string, isDark: boolean): React.ReactNode {
 }
 
 /**
- * Slide 4 — Diagrama nativo temático da arquitetura e fluxo de dados (≥ 14px no projetor).
+ * Slide 5 — Diagrama nativo temático da arquitetura e fluxo de dados (tipografia projetor ≥ 16px).
  */
 export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
   const surface = isDark
@@ -52,7 +52,7 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
     : "bg-white border-[#0D0221]/14";
   const subSurface = isDark ? "bg-white/6" : "bg-[#F5EDF0]/80";
   const titleCls = isDark ? "text-white" : "text-[#0D0221]";
-  const bodyCls = isDark ? "text-[#F5EDF0]/88" : "text-[#0D0221]/84";
+  const bodyCls = isDark ? "text-[#F5EDF0]/90" : "text-[#0D0221]/86";
   const tealCls = isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]";
   const warmCls = isDark ? "text-[#F28C6B]" : "text-[#B33717]";
 
@@ -61,7 +61,7 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
       step: "01",
       title: "Interface Docente",
       tech: "Next.js 14 · Vercel",
-      detail: "5 etapas, WCAG 2.1/2.2 AA, Central A11y e sessionStorage (sem cookies).",
+      detail: "5 etapas, WCAG 2.1/2.2 AA e sessionStorage sem cookies.",
       icon: Layers,
       accent: tealCls,
     },
@@ -69,7 +69,7 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
       step: "02",
       title: "Ingestão + PII Gate",
       tech: "OCR · Whisper · Scrubber",
-      detail: "PDF, DOCX, scans e voz em memória. Descarte imediato de PII (Zero-Retention).",
+      detail: "PDF, DOCX, scans e voz em memória. Descarte imediato de PII.",
       icon: ShieldCheck,
       accent: warmCls,
     },
@@ -77,7 +77,7 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
       step: "03",
       title: "Motor Multiagente",
       tech: "FastAPI · 4 Agentes",
-      detail: "Extrator → Estrategista RAG → Adaptador ↔ Auditor fail-closed (max 2×).",
+      detail: "Pipeline sequencial com trava curricular e circuito fail-closed.",
       icon: Sparkles,
       accent: warmCls,
     },
@@ -85,7 +85,7 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
       step: "04",
       title: "Dados & Evidências",
       tech: "Supabase pgvector · BM25",
-      detail: "1.881 chunks DUA/MEC (public) + histórico sanitizado (docente.* sob RLS).",
+      detail: "1.881 chunks DUA/MEC + histórico docente sanitizado sob RLS.",
       icon: Database,
       accent: tealCls,
     },
@@ -93,28 +93,28 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
       step: "05",
       title: "Revisão & Saída",
       tech: "PDF · DOCX · Perfil .json",
-      detail: "Aprovação docente obrigatória (HITL), cabeçalho neutro e Perfil Portátil local.",
+      detail: "Homologação humana (HITL), PDF neutro e Perfil Portátil local.",
       icon: FileCheck2,
       accent: tealCls,
     },
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {nodes.map((node, idx) => {
           const Icon = node.icon;
           return (
             <div
               key={node.step}
-              className={`rounded-2xl border p-4 flex flex-col justify-between gap-2.5 ${surface}`}
+              className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3 ${surface}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className={`font-mono text-xs font-extrabold ${tealCls}`}>
+                <span className={`font-mono text-sm font-extrabold ${tealCls}`}>
                   {node.step}
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <Icon className={`w-4 h-4 ${node.accent}`} aria-hidden="true" />
+                  <Icon className={`w-5 h-5 ${node.accent}`} aria-hidden="true" />
                   {idx < nodes.length - 1 && (
                     <ArrowRight
                       className={`hidden lg:inline w-4 h-4 ${
@@ -126,14 +126,14 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
                 </div>
               </div>
               <div>
-                <h2 className={`text-base font-extrabold leading-snug ${titleCls}`}>
+                <h2 className={`text-lg font-extrabold leading-snug ${titleCls}`}>
                   {node.title}
                 </h2>
-                <p className={`font-mono text-xs font-bold mt-0.5 ${tealCls}`}>
+                <p className={`font-mono text-sm font-bold mt-1 ${tealCls}`}>
                   {node.tech}
                 </p>
               </div>
-              <p className={`text-sm leading-snug ${bodyCls}`}>{node.detail}</p>
+              <p className={`text-base leading-snug ${bodyCls}`}>{node.detail}</p>
             </div>
           );
         })}
@@ -141,23 +141,23 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
 
       {/* Divisão clara ML Local × LLMs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className={`rounded-xl p-4 flex items-start gap-3 ${subSurface}`}>
-          <Cpu className={`w-5 h-5 mt-0.5 flex-shrink-0 ${tealCls}`} aria-hidden="true" />
-          <p className={`text-sm sm:text-base leading-snug ${bodyCls}`}>
-            <strong className={titleCls}>ML Local (sem nuvem externa):</strong> Tesseract OCR (pt-BR),{" "}
+        <div className={`rounded-xl p-4 sm:p-5 flex items-start gap-3 ${subSurface}`}>
+          <Cpu className={`w-6 h-6 mt-0.5 flex-shrink-0 ${tealCls}`} aria-hidden="true" />
+          <p className={`text-base sm:text-lg leading-snug ${bodyCls}`}>
+            <strong className={titleCls}>ML Local (sem nuvem externa):</strong> Tesseract OCR,{" "}
             <span className="font-mono">faster-whisper</span> (voz),{" "}
-            <span className="font-mono">Qwen3-Embedding-0.6B</span> +{" "}
+            <span className="font-mono">Qwen3-0.6B</span> +{" "}
             <span className="font-mono">mminilm</span> (Docker) e{" "}
             <span className="font-mono">BM25</span> (512 MB).
           </p>
         </div>
 
-        <div className={`rounded-xl p-4 flex items-start gap-3 ${subSurface}`}>
-          <Sparkles className={`w-5 h-5 mt-0.5 flex-shrink-0 ${warmCls}`} aria-hidden="true" />
-          <p className={`text-sm sm:text-base leading-snug ${bodyCls}`}>
+        <div className={`rounded-xl p-4 sm:p-5 flex items-start gap-3 ${subSurface}`}>
+          <Sparkles className={`w-6 h-6 mt-0.5 flex-shrink-0 ${warmCls}`} aria-hidden="true" />
+          <p className={`text-base sm:text-lg leading-snug ${bodyCls}`}>
             <strong className={titleCls}>LLMs + Guardrails (ADR-11):</strong>{" "}
             <span className="font-mono">claude-haiku-5-5</span> (opt-in) ou{" "}
-            <span className="font-mono">llama3.1:8b</span> local sob contratos Pydantic e trava determinística LCS/TRCC.
+            <span className="font-mono">llama3.1:8b</span> local sob Pydantic e trava determinística LCS/TRCC.
           </p>
         </div>
       </div>
@@ -166,55 +166,55 @@ export function ArchitectureDiagramNative({ isDark }: WidgetThemeProps) {
 }
 
 /**
- * Slide 5 — Pipeline visual completo dos 4 agentes visíveis simultaneamente (sem abas).
+ * Slide 6 — Pipeline visual completo dos 4 agentes visíveis simultaneamente (sem abas).
  */
 export function MultiAgentPipelineStatic({ isDark }: WidgetThemeProps) {
   const surface = isDark
     ? "bg-[#160A30] border-white/15"
     : "bg-white border-[#0D0221]/14";
   const titleCls = isDark ? "text-white" : "text-[#0D0221]";
-  const bodyCls = isDark ? "text-[#F5EDF0]/88" : "text-[#0D0221]/84";
+  const bodyCls = isDark ? "text-[#F5EDF0]/90" : "text-[#0D0221]/86";
   const tealCls = isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]";
   const warmCls = isDark ? "text-[#F28C6B]" : "text-[#B33717]";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {MULTI_AGENT_NODES.map((node, index) => (
           <div
             key={node.id}
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-3 ${surface}`}
+            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${surface}`}
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className={`font-mono text-sm font-extrabold ${tealCls}`}>
+                <span className={`font-mono text-base font-extrabold ${tealCls}`}>
                   0{node.step}
                 </span>
                 {index < MULTI_AGENT_NODES.length - 1 ? (
                   <ArrowRight
-                    className={`w-4 h-4 ${isDark ? "text-white/45" : "text-[#0D0221]/40"}`}
+                    className={`w-5 h-5 ${isDark ? "text-white/45" : "text-[#0D0221]/40"}`}
                     aria-hidden="true"
                   />
                 ) : (
-                  <span className={`inline-flex items-center gap-1 font-mono text-xs font-bold ${warmCls}`}>
-                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className={`inline-flex items-center gap-1 font-mono text-sm font-bold ${warmCls}`}>
+                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     max 2×
                   </span>
                 )}
               </div>
-              <h2 className={`text-lg font-extrabold leading-snug ${titleCls}`}>
+              <h2 className={`text-xl font-extrabold leading-snug ${titleCls}`}>
                 {node.name}
               </h2>
-              <p className={`font-mono text-xs ${tealCls}`}>{node.module}</p>
-              <p className={`text-sm leading-snug ${bodyCls}`}>{node.role}</p>
+              <p className={`font-mono text-sm ${tealCls}`}>{node.module}</p>
+              <p className={`text-base leading-snug ${bodyCls}`}>{node.role}</p>
             </div>
 
-            <div className="space-y-2 pt-3 border-t border-current/10">
-              <p className={`text-xs sm:text-sm leading-snug ${warmCls}`}>
+            <div className="space-y-2.5 pt-3 border-t border-current/10">
+              <p className={`text-sm sm:text-base leading-snug ${warmCls}`}>
                 <strong>Guardrail:</strong> {node.guardrail}
               </p>
               <p
-                className={`rounded-lg px-2.5 py-2 font-mono text-xs leading-snug ${
+                className={`rounded-lg px-3 py-2 font-mono text-sm leading-snug ${
                   isDark ? "bg-black/45 text-[#9FD0DE]" : "bg-[#0D0221] text-[#F5EDF0]"
                 }`}
               >
@@ -225,15 +225,15 @@ export function MultiAgentPipelineStatic({ isDark }: WidgetThemeProps) {
         ))}
       </div>
 
-      <p className={`text-sm leading-relaxed ${bodyCls}`}>
-        <strong className={titleCls}>Ciclo fail-closed (ADR-12):</strong> se o Auditor reprovar a minuta após 2 retentativas, o orquestrador aciona a saída de reserva determinística e trava a exportação até a aprovação docente na Etapa 5.
+      <p className={`text-base sm:text-lg leading-relaxed ${bodyCls}`}>
+        <strong className={titleCls}>Ciclo fail-closed (ADR-12):</strong> se o Auditor reprovar a minuta após 2 retentativas, o orquestrador aciona a reserva determinística e trava a exportação até a aprovação docente na Etapa 5.
       </p>
     </div>
   );
 }
 
 /**
- * Slide 7 — Galeria interativa de prints reais em produção (começa na Etapa 1; WAI-ARIA tabs completo).
+ * Slide 4 — Galeria interativa de prints reais em produção (começa na Etapa 1; WAI-ARIA tabs completo).
  */
 export function ProductionDemoGallery({ isDark, printMode = false }: WidgetThemeProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -244,7 +244,7 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
     ? "bg-[#160A30] border-white/15"
     : "bg-white border-[#0D0221]/14";
   const titleCls = isDark ? "text-white" : "text-[#0D0221]";
-  const bodyCls = isDark ? "text-[#F5EDF0]/88" : "text-[#0D0221]/84";
+  const bodyCls = isDark ? "text-[#F5EDF0]/90" : "text-[#0D0221]/86";
   const tealCls = isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]";
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
@@ -272,7 +272,7 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
     return (
       <div className="grid grid-cols-2 gap-4">
         {featured.map((shot) => (
-          <figure key={shot.id} className={`rounded-xl border p-2.5 space-y-1.5 ${surface}`}>
+          <figure key={shot.id} className={`rounded-xl border p-3 space-y-2 ${surface}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={shot.imagePath}
@@ -283,8 +283,8 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
               className="w-full aspect-[16/9] max-h-40 object-contain rounded-lg bg-[#F5EDF0]"
             />
             <figcaption className="flex items-baseline justify-between gap-2">
-              <span className={`text-xs font-extrabold ${titleCls}`}>{shot.stepLabel}</span>
-              <span className={`text-[11px] font-mono ${tealCls}`}>{shot.badge}</span>
+              <span className={`text-sm font-extrabold ${titleCls}`}>{shot.stepLabel}</span>
+              <span className={`text-xs font-mono ${tealCls}`}>{shot.badge}</span>
             </figcaption>
           </figure>
         ))}
@@ -315,7 +315,7 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
               tabIndex={active ? 0 : -1}
               onClick={() => setSelectedIndex(idx)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition-colors ${
                 active
                   ? "bg-[#C9411F] text-white"
                   : isDark
@@ -337,7 +337,7 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
       >
         <div className="lg:col-span-8">
           <div
-            className={`rounded-2xl overflow-hidden border p-1.5 ${
+            className={`rounded-2xl overflow-hidden border p-2 ${
               isDark
                 ? "bg-[#160A30] border-white/15"
                 : "bg-white border-[#0D0221]/14 shadow-sm"
@@ -349,23 +349,23 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
               alt={current.imageAlt}
               width={1280}
               height={720}
-              className="w-full aspect-[16/9] max-h-[340px] object-contain mx-auto rounded-xl"
+              className="w-full aspect-[16/9] max-h-[360px] object-contain mx-auto rounded-xl"
             />
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-3">
+        <div className="lg:col-span-4 space-y-3.5">
           <span
-            className={`inline-block font-mono text-xs font-bold px-3 py-1 rounded-md ${
+            className={`inline-block font-mono text-sm font-bold px-3.5 py-1.5 rounded-md ${
               isDark ? "bg-white/10 text-[#9FD0DE]" : "bg-[#335C67]/12 text-[#1D4E59]"
             }`}
           >
             {current.badge}
           </span>
-          <h2 className={`text-xl sm:text-2xl font-extrabold leading-snug ${titleCls}`}>
+          <h2 className={`text-2xl sm:text-[1.75rem] font-extrabold leading-snug ${titleCls}`}>
             {current.title}
           </h2>
-          <p className={`text-base leading-relaxed ${bodyCls}`}>{current.oneLiner}</p>
+          <p className={`text-lg sm:text-xl leading-relaxed ${bodyCls}`}>{current.oneLiner}</p>
         </div>
       </div>
     </div>
@@ -373,7 +373,7 @@ export function ProductionDemoGallery({ isDark, printMode = false }: WidgetTheme
 }
 
 /**
- * Slide 8 — Simulador ao vivo dos 3 níveis de andaime sobre Q13 (começa em Original 0; WAI-ARIA completo).
+ * Slide 3 — Simulador ao vivo dos 3 níveis de andaime sobre Q13 (começa em Original 0; WAI-ARIA completo).
  */
 export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetThemeProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -412,21 +412,21 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
             }`}
           >
             <div className="flex items-baseline justify-between gap-2">
-              <p className={`text-sm font-extrabold ${isDark ? "text-white" : "text-[#0D0221]"}`}>
+              <p className={`text-base font-extrabold ${isDark ? "text-white" : "text-[#0D0221]"}`}>
                 {variant.label}
               </p>
               <span className={`font-mono text-xs font-bold ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`}>
                 {variant.deltaAsl}
               </span>
             </div>
-            <div className="space-y-1 text-xs leading-relaxed">
+            <div className="space-y-1.5 text-sm leading-relaxed">
               {variant.lines.map((line, i) => (
                 <p key={i} className="flex items-start gap-2">
                   {line.stepNumber && <span className="font-bold">{line.stepNumber}</span>}
                   {line.checkbox && (
                     <span
                       aria-hidden="true"
-                      className="mt-0.5 inline-block w-3 h-3 rounded-sm border border-current flex-shrink-0"
+                      className="mt-1 inline-block w-3.5 h-3.5 rounded-sm border border-current flex-shrink-0"
                     />
                   )}
                   <span>{renderInlineBold(line.text, isDark)}</span>
@@ -446,15 +446,15 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
       }`}
     >
       <div
-        className={`flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b ${
+        className={`flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b ${
           isDark ? "border-white/12 bg-white/[0.03]" : "border-[#0D0221]/10 bg-[#0D0221]/[0.025]"
         }`}
       >
         <div>
-          <p className={`text-sm sm:text-base font-bold ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`}>
+          <p className={`text-base sm:text-lg font-bold ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`}>
             {SCAFFOLDING_DEMO_Q13.discipline}
           </p>
-          <p className={`text-xs sm:text-sm ${isDark ? "text-[#F5EDF0]/75" : "text-[#0D0221]/75"}`}>
+          <p className={`text-sm sm:text-base ${isDark ? "text-[#F5EDF0]/78" : "text-[#0D0221]/78"}`}>
             Barreira ativa: {SCAFFOLDING_DEMO_Q13.selectedBarrier}
           </p>
         </div>
@@ -480,7 +480,7 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveIndex(idx)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition-colors ${
                   selected
                     ? "bg-[#C9411F] text-white"
                     : isDark
@@ -499,26 +499,26 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
         id={`q13-panel-${current.level}`}
         role="tabpanel"
         aria-labelledby={`q13-tab-${current.level}`}
-        className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+        className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
       >
-        <div className="lg:col-span-7 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className={`text-sm sm:text-base font-semibold ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`}>
+        <div className="lg:col-span-7 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={`text-base sm:text-lg font-semibold ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`}>
               {current.rule}
             </p>
-            <span className={`font-mono text-xs sm:text-sm font-bold ${isDark ? "text-[#F28C6B]" : "text-[#B33717]"}`}>
+            <span className={`font-mono text-sm sm:text-base font-bold ${isDark ? "text-[#F28C6B]" : "text-[#B33717]"}`}>
               {current.deltaAsl}
             </span>
           </div>
           <div
-            className={`rounded-xl border p-5 space-y-3 text-base sm:text-lg leading-relaxed ${
+            className={`rounded-xl border p-5 sm:p-6 space-y-3.5 text-lg sm:text-xl leading-relaxed ${
               isDark
                 ? "bg-[#0D0221]/70 border-white/12 text-[#F5EDF0]"
                 : "bg-[#F5EDF0]/70 border-[#0D0221]/10 text-[#0D0221]"
             }`}
           >
             {current.lines.map((line, i) => (
-              <p key={i} className="flex items-start gap-2.5">
+              <p key={i} className="flex items-start gap-3">
                 {line.stepNumber && (
                   <span className={`font-mono font-extrabold ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`}>
                     {line.stepNumber}
@@ -527,7 +527,7 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
                 {line.checkbox && (
                   <span
                     aria-hidden="true"
-                    className={`mt-1.5 inline-block w-4 h-4 rounded border-2 flex-shrink-0 ${
+                    className={`mt-1.5 inline-block w-5 h-5 rounded border-2 flex-shrink-0 ${
                       isDark ? "border-[#9FD0DE]" : "border-[#1D4E59]"
                     }`}
                   />
@@ -544,23 +544,23 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
           }`}
         >
           <div>
-            <p className={`text-sm sm:text-base font-bold flex items-center gap-2 mb-2.5 ${isDark ? "text-white" : "text-[#0D0221]"}`}>
+            <p className={`text-base sm:text-lg font-bold flex items-center gap-2 mb-3 ${isDark ? "text-white" : "text-[#0D0221]"}`}>
               <ShieldCheck className={`w-5 h-5 ${isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]"}`} aria-hidden="true" />
               Trava curricular preservada
             </p>
             <div className="flex flex-wrap gap-2">
-              <span className={`font-mono text-xs sm:text-sm px-3 py-1.5 rounded-md font-semibold ${isDark ? "bg-[#335C67]/35 text-[#CDE9F0]" : "bg-[#335C67]/12 text-[#1D3B44]"}`}>
+              <span className={`font-mono text-sm sm:text-base px-3.5 py-1.5 rounded-md font-semibold ${isDark ? "bg-[#335C67]/35 text-[#CDE9F0]" : "bg-[#335C67]/12 text-[#1D3B44]"}`}>
                 BNCC: {SCAFFOLDING_DEMO_Q13.bnccVerb}
               </span>
               {current.preservedLock.map((term) => (
-                <span key={term} className={`font-mono text-xs sm:text-sm px-3 py-1.5 rounded-md font-medium ${isDark ? "bg-white/10 text-[#F5EDF0]" : "bg-[#0D0221]/8 text-[#0D0221]"}`}>
+                <span key={term} className={`font-mono text-sm sm:text-base px-3.5 py-1.5 rounded-md font-medium ${isDark ? "bg-white/10 text-[#F5EDF0]" : "bg-[#0D0221]/8 text-[#0D0221]"}`}>
                   {term}
                 </span>
               ))}
             </div>
           </div>
 
-          <p className={`text-sm sm:text-base leading-relaxed ${isDark ? "text-[#F5EDF0]/85" : "text-[#0D0221]/85"}`}>
+          <p className={`text-base sm:text-lg leading-relaxed ${isDark ? "text-[#F5EDF0]/88" : "text-[#0D0221]/88"}`}>
             {current.antiCrutchNote}
           </p>
         </div>
@@ -570,7 +570,7 @@ export function ScaffoldingDemoWidget({ isDark, printMode = false }: WidgetTheme
 }
 
 /**
- * Slide 11 — Blocos nativos legíveis (≥ 13px) de telemetria real em produção.
+ * Slide 10 — Blocos nativos legíveis (≥ 14px) de telemetria real em produção.
  */
 export function ProductionTelemetryBoard({ isDark }: WidgetThemeProps) {
   const cardSurface = isDark
@@ -588,7 +588,7 @@ export function ProductionTelemetryBoard({ isDark }: WidgetThemeProps) {
       accent: tealCls,
       code: `{
   "status": "ok",
-  "zero_student_database": true,
+  "zero_student_db": true,
   "llm_model": "claude-haiku-5-5",
   "rag_backend": "bm25",
   "total_chunks": 1881
@@ -611,19 +611,19 @@ export function ProductionTelemetryBoard({ isDark }: WidgetThemeProps) {
   "logger": "iris.operational",
   "trace_id": "73c2798f4f29",
   "model": "deterministic-fallback",
-  "pii_retained_in_log": false,
+  "pii_in_log": false,
   "exported_pdf": "89819 bytes"
 }`,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
       {blocks.map((block) => (
-        <div key={block.title} className={`rounded-2xl border p-4 space-y-2.5 ${cardSurface}`}>
-          <h2 className={`text-sm sm:text-base font-extrabold ${block.accent}`}>{block.title}</h2>
+        <div key={block.title} className={`rounded-2xl border p-5 space-y-3 ${cardSurface}`}>
+          <h2 className={`text-base sm:text-lg font-extrabold ${block.accent}`}>{block.title}</h2>
           <pre
-            className={`rounded-xl border p-3.5 font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto ${codeBox}`}
+            className={`rounded-xl border p-4 font-mono text-sm sm:text-[15px] leading-relaxed overflow-x-auto ${codeBox}`}
           >
             <code>{block.code}</code>
           </pre>
@@ -634,37 +634,37 @@ export function ProductionTelemetryBoard({ isDark }: WidgetThemeProps) {
 }
 
 /**
- * Slide 13 — Gráficos de barras nativos comparando Baselines × Íris (semântica de direção + teto 82%).
+ * Slide 12 — Gráficos de barras nativos comparando Baselines × Íris (semântica de direção + teto 82%).
  */
 export function BaselinesChartGrid({ isDark }: WidgetThemeProps) {
   const cardSurface = isDark
     ? "bg-[#160A30] border-white/15"
     : "bg-white border-[#0D0221]/14";
   const titleCls = isDark ? "text-white" : "text-[#0D0221]";
-  const bodyCls = isDark ? "text-[#F5EDF0]/88" : "text-[#0D0221]/84";
+  const bodyCls = isDark ? "text-[#F5EDF0]/90" : "text-[#0D0221]/86";
   const tealCls = isDark ? "text-[#9FD0DE]" : "text-[#1D4E59]";
   const goodTextCls = isDark ? "text-[#7CE0AE]" : "text-[#1E5E42]";
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
       {BASELINE_BAR_METRICS.map((m) => {
         const isZeroWin = m.betterDirection === "lower" && m.irisPct === 0;
         return (
-          <div key={m.id} className={`rounded-2xl border p-5 space-y-3 ${cardSurface}`}>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className={`text-base sm:text-lg font-extrabold ${titleCls}`}>{m.label}</h2>
-              <span className={`font-mono text-xs ${tealCls}`}>{m.context}</span>
+          <div key={m.id} className={`rounded-2xl border p-6 space-y-3.5 ${cardSurface}`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className={`text-lg sm:text-xl font-extrabold ${titleCls}`}>{m.label}</h2>
+              <span className={`font-mono text-sm ${tealCls}`}>{m.context}</span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {/* Baseline */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs sm:text-sm">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-sm sm:text-base">
                   <span className={bodyCls}>{m.baselineLabel}</span>
                   <span className={`font-mono font-bold ${bodyCls}`}>{m.baselineDisplay}</span>
                 </div>
                 <div
-                  className={`relative h-3 rounded-full overflow-hidden ${
+                  className={`relative h-3.5 rounded-full overflow-hidden ${
                     isDark ? "bg-white/12" : "bg-[#0D0221]/10"
                   }`}
                 >
@@ -691,8 +691,8 @@ export function BaselinesChartGrid({ isDark }: WidgetThemeProps) {
               </div>
 
               {/* Íris */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs sm:text-sm">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-sm sm:text-base">
                   <span className={`font-bold ${titleCls}`}>{m.irisLabel}</span>
                   <span className={`font-mono font-extrabold ${goodTextCls}`}>
                     {m.irisDisplay}
@@ -700,7 +700,7 @@ export function BaselinesChartGrid({ isDark }: WidgetThemeProps) {
                   </span>
                 </div>
                 <div
-                  className={`relative h-3 rounded-full overflow-hidden ${
+                  className={`relative h-3.5 rounded-full overflow-hidden ${
                     isDark ? "bg-white/12" : "bg-[#0D0221]/10"
                   }`}
                 >
@@ -725,10 +725,10 @@ export function BaselinesChartGrid({ isDark }: WidgetThemeProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base">
               <p className={`font-semibold ${tealCls}`}>{m.note}</p>
               {m.ceilingLabel && (
-                <span className={`font-mono text-xs ${bodyCls}`}>┆ {m.ceilingLabel}</span>
+                <span className={`font-mono text-sm ${bodyCls}`}>┆ {m.ceilingLabel}</span>
               )}
             </div>
           </div>
